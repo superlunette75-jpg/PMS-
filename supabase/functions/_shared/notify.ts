@@ -160,6 +160,7 @@ export async function notifyCheckin(db: Db, stayId: string) {
     `👤 ${esc(name)}${g.phone_e164 ? " · 📱 " + esc(g.phone_e164) : ""}${g.email ? " · " + esc(g.email) : ""}`,
     `🗓 Arrivée ${frDate(st.arrival)} → départ ${frDate(st.departure)} · ${st.people} voyageur(s)${st.suite ? " · Suite " + esc(st.suite) : ""}`,
     `${esc(g.nationality || "")}${g.country ? " · " + esc(g.country) : ""}${g.city ? " · " + esc(g.city) : ""}`,
+    `🛂 Passeports : ${(st.travellers || []).length}/${st.adults ?? (st.travellers || []).length} adulte(s)${st.children ? " · " + st.children + " enfant(s)" : ""} · photos dans l'appli > Clients`,
     `Transfert aéroport : ${esc(st.transfer_wish || "?")}${st.flight_out ? " · vol retour " + String(st.flight_out).slice(0, 5) : ""}${st.checkout_time ? " · départ riad " + String(st.checkout_time).slice(0, 5) : ""}`,
     `Motif : ${esc(st.purpose || "")}${st.purpose_other ? " (" + esc(st.purpose_other) + ")" : ""} · Connu via : ${esc(st.source || "")}${st.source_other ? " (" + esc(st.source_other) + ")" : ""}`,
     `Langue : ${LANG_FR[g.lang] || g.lang || "français"} · Offres privées : ${g.offers_optin ? "oui" : "non"}`,

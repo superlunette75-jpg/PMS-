@@ -22,9 +22,9 @@
   var API = { base: "https://xysskjvpotmpekmtgzhp.supabase.co/functions/v1", alsoWhatsApp: true };
   /* Dîner à la Kasbah : prix par personne en MAD. Modifier ici pour toutes les pages. */
   var DINNER_MAD = 495;
-  function api(path, body, method) {
+  function api(path, body, method, ms) {
     var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+    var timer = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 15000);
     var opts = { method: method || (body ? "POST" : "GET"), headers: { "Content-Type": "application/json" }, signal: ctrl ? ctrl.signal : undefined };
     if (body) opts.body = JSON.stringify(body);
     return fetch(API.base.replace(/\/$/, "") + path, opts).then(function (r) {

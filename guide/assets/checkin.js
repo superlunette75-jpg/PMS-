@@ -81,11 +81,69 @@
       transferTitle: "سائق في انتظاركم بالمطار؟", transferText: "نقل خاص بسيارة فاخرة: 200 درهم من 8:00 إلى 20:00، و300 درهم من 20:00 إلى 8:00.", toTransfer: "نظّم نقلي", later: "العودة إلى الدليل" }
   };
 
+  /* Passeports : obligatoires au Maroc pour chaque voyageur de 18 ans et plus (fiche de police). */
+  var P = {
+    fr: { s4: "Passeports", passNote: "Obligatoire au Maroc : le numéro et une photo du passeport de chaque voyageur de 18 ans et plus. Ils restent confidentiels et servent uniquement à la fiche de police.",
+      adults: "Adultes (18 ans et plus)", children: "Enfants (moins de 18 ans)", you: "Vous", traveller: "Voyageur", passport: "Numéro de passeport", photoBtn: "Prendre ou choisir la photo",
+      photoHint: "La page avec la photo, bien lisible et sans reflet.", photoChange: "Changer la photo", photoBusy: "Préparation…", photoOk: "Photo ajoutée", errPass: "Passeport à compléter : ", errPhoto: "Cette photo n'a pas pu être lue. Essayez-en une autre." },
+    en: { s4: "Passports", passNote: "Required in Morocco: the passport number and a photo of the passport of every guest aged 18 or over. They are kept confidential and only used for the police registration form.",
+      adults: "Adults (18 and over)", children: "Children (under 18)", you: "You", traveller: "Guest", passport: "Passport number", photoBtn: "Take or choose the photo",
+      photoHint: "The page with the photo, easy to read and without glare.", photoChange: "Change the photo", photoBusy: "Preparing…", photoOk: "Photo added", errPass: "Passport to complete: ", errPhoto: "This photo could not be read. Please try another one." },
+    es: { s4: "Pasaportes", passNote: "Obligatorio en Marruecos: el número y una foto del pasaporte de cada viajero de 18 años o más. Son confidenciales y solo sirven para la ficha de policía.",
+      adults: "Adultos (18 años o más)", children: "Niños (menores de 18)", you: "Tú", traveller: "Viajero", passport: "Número de pasaporte", photoBtn: "Hacer o elegir la foto",
+      photoHint: "La página con la foto, legible y sin reflejos.", photoChange: "Cambiar la foto", photoBusy: "Preparando…", photoOk: "Foto añadida", errPass: "Pasaporte por completar: ", errPhoto: "No se ha podido leer esta foto. Prueba con otra." },
+    de: { s4: "Reisepässe", passNote: "In Marokko vorgeschrieben: Passnummer und ein Foto des Reisepasses jedes Reisenden ab 18 Jahren. Sie bleiben vertraulich und dienen nur dem Meldeschein für die Polizei.",
+      adults: "Erwachsene (ab 18 Jahren)", children: "Kinder (unter 18)", you: "Sie", traveller: "Reisende(r)", passport: "Reisepassnummer", photoBtn: "Foto aufnehmen oder auswählen",
+      photoHint: "Die Seite mit dem Foto, gut lesbar und ohne Spiegelung.", photoChange: "Foto ändern", photoBusy: "Wird vorbereitet…", photoOk: "Foto hinzugefügt", errPass: "Reisepass unvollständig: ", errPhoto: "Dieses Foto konnte nicht gelesen werden. Bitte ein anderes versuchen." },
+    ar: { s4: "جوازات السفر", passNote: "إلزامي في المغرب: رقم جواز السفر وصورة منه لكل مسافر يبلغ 18 سنة فما فوق. تبقى سرية وتُستخدم فقط لبطاقة الشرطة.",
+      adults: "البالغون (18 سنة فما فوق)", children: "الأطفال (أقل من 18 سنة)", you: "أنتم", traveller: "المسافر", passport: "رقم جواز السفر", photoBtn: "التقاط الصورة أو اختيارها",
+      photoHint: "الصفحة التي تحمل الصورة، واضحة ودون انعكاس.", photoChange: "تغيير الصورة", photoBusy: "جارٍ التحضير…", photoOk: "تمت إضافة الصورة", errPass: "جواز سفر غير مكتمل: ", errPhoto: "تعذّرت قراءة هذه الصورة. جرّبوا صورة أخرى." }
+  };
+  Object.keys(P).forEach(function (l) { Object.keys(P[l]).forEach(function (k) { T[l][k] = P[l][k]; }); });
+
   var g0 = RT.getGuest() || {};
   var state = { first: g0.first || "", last: g0.last || "", nationality: g0.nationality || "", country: g0.country || "", city: g0.city || "",
     email: g0.email || "", mobile: g0.mobile || "", people: g0.people || 2, arrival: g0.arrival || "", departure: g0.departure || "",
     checkout: g0.checkout || "", flightOut: g0.flightOut || "", transfer: g0.transfer || "", purpose: g0.purpose || "", purposeOther: g0.purposeOther || "",
-    source: g0.source || "", sourceOther: g0.sourceOther || "", offers: !!g0.offers, consent: false, trap: "", error: "", busy: false, stayToken: g0.stayToken || "" };
+    source: g0.source || "", sourceOther: g0.sourceOther || "", offers: !!g0.offers, consent: false, trap: "", error: "", busy: false, stayToken: g0.stayToken || "",
+    adults: g0.adults || g0.people || 2, children: g0.children || 0, travellers: [] };
+  function tv(i) { return state.travellers[i] || (state.travellers[i] = { first: "", last: "", passport: "", photo: "" }); }
+  function cleanPassport(v) { return String(v || "").toUpperCase().replace(/\s+/g, ""); }
+
+  function stepper(key, min) {
+    return '<div class="field"><span>' + "%LABEL%" + '</span><div class="stepper big"><button type="button" data-step="' + key + '" data-d="-1" aria-label="−"' + (state[key] > min ? "" : " disabled") + '>−</button><output data-out="' + key + '" aria-live="polite">' + state[key] + '</output><button type="button" data-step="' + key + '" data-d="1" aria-label="+">+</button></div></div>';
+  }
+  function tfield(i, key, label, extra) {
+    return '<label class="field"><span>' + esc(label) + '</span><input type="text" data-tv="' + i + '" data-tk="' + key + '" value="' + esc(tv(i)[key]) + '"' + (extra || "") + "></label>";
+  }
+  function photoBox(i, t, busy) {
+    var ph = tv(i).photo;
+    return (ph ? '<img src="' + ph + '" alt="">' : "") + '<label class="button button-line pass-pick"><input class="sr-file" type="file" accept="image/*" data-photo="' + i + '">' + esc(busy ? t.photoBusy : ph ? t.photoChange : t.photoBtn) + "</label><small>" + esc(ph ? t.photoOk : t.photoHint) + "</small>";
+  }
+  function passHtml(t) {
+    var h = "<h2>" + esc(t.s4) + '</h2><p class="pass-note">' + esc(t.passNote) + "</p>";
+    for (var i = 0; i < state.adults; i++) {
+      h += '<div class="pass-card"><h3>' + esc(i === 0 ? t.you : t.traveller + " " + (i + 1)) + '</h3><div class="fields two">' +
+        (i > 0 ? tfield(i, "first", t.first, ' autocomplete="off"') + tfield(i, "last", t.last, ' autocomplete="off"') : "") +
+        tfield(i, "passport", t.passport, ' autocapitalize="characters" autocomplete="off" spellcheck="false"') + "</div>" +
+        '<div class="pass-photo" data-photo-box="' + i + '">' + photoBox(i, t) + "</div></div>";
+    }
+    return h;
+  }
+  /* Photo réduite sur le téléphone (1600 px, JPEG) avant l'envoi : rapide même en 4G faible. */
+  function shrink(file) {
+    return new Promise(function (ok, ko) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement("canvas");
+        c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        var d = c.toDataURL("image/jpeg", 0.82); if (d.length > 1000) ok(d); else ko(new Error("empty"));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ko(new Error("decode")); };
+      img.src = url;
+    });
+  }
 
   function field(key, label, type, extra, cls) {
     return '<label class="field' + (cls ? " " + cls : "") + '"><span>' + esc(label) + '</span><input type="' + type + '" data-key="' + key + '" value="' + esc(state[key]) + '"' + (extra || "") + "></label>";
@@ -109,9 +167,10 @@
       '<label class="trap" aria-hidden="true">Site<input type="text" tabindex="-1" autocomplete="off" data-key="trap"></label></div>';
     h += '<div class="category"><h2>' + esc(t.s2) + '</h2><div class="fields two">' +
       field("arrival", t.arrival, "date", " required") + field("departure", t.departure, "date", " required") +
-      '<div class="field"><span>' + esc(t.people) + '</span><div class="stepper big"><button type="button" data-people="-1" aria-label="−"' + (state.people > 1 ? "" : " disabled") + '>−</button><output data-people-out aria-live="polite">' + state.people + '</output><button type="button" data-people="1" aria-label="+">+</button></div></div>' +
+      stepper("adults", 1).replace("%LABEL%", esc(t.adults)) + stepper("children", 0).replace("%LABEL%", esc(t.children)) +
       field("checkout", t.checkout, "time") + field("flightOut", t.flightOut, "time") + "</div>" +
       '<div class="field choice-field"><span>' + esc(t.transfer) + "</span>" + choices("transfer", ["yes", "no", "maybe"], [t.yes, t.no, t.maybe]) + "</div></div>";
+    h += '<div class="category" data-pass>' + passHtml(t) + "</div>";
     h += '<div class="category"><h2>' + esc(t.s3) + "</h2>" +
       '<div class="field choice-field"><span>' + esc(t.purpose) + "</span>" + choices("purpose", PURPOSES, t.purposes) +
       '<div class="reveal" data-reveal="purpose"' + (state.purpose === "other" ? "" : " hidden") + ">" + field("purposeOther", t.otherPh, "text", "", "sr-label") + "</div></div>" +
@@ -133,6 +192,12 @@
     if (m.length) return { msg: t.missing + m.join(", "), key: null };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(state.email.trim())) return { msg: t.errEmail, key: "email" };
     if (state.departure <= state.arrival) return { msg: t.errDates, key: "departure" };
+    var bad = [];
+    for (var i = 0; i < state.adults; i++) {
+      var x = tv(i);
+      if ((i > 0 && (!x.first.trim() || !x.last.trim())) || !/^[A-Z0-9<-]{5,20}$/.test(cleanPassport(x.passport)) || !x.photo) bad.push(i === 0 ? t.you : t.traveller + " " + (i + 1));
+    }
+    if (bad.length) return { msg: t.errPass + bad.join(", "), key: null };
     if (!state.consent) return { msg: t.errConsent, key: null };
     return null;
   }
@@ -143,19 +208,29 @@
   var TRANSFER_FR = { yes: "Oui", no: "Non", maybe: "Pas encore décidé" };
 
   /* Une ligne de la Google Sheet. Les clés deviennent les en-têtes des colonnes. */
-  function payload(lang) {
+  function basePayload(lang) {
     return {
       "Prénom": state.first.trim(), "Nom": state.last.trim(), "Nationalité": state.nationality.trim(), "Pays": state.country.trim(), "Ville": state.city.trim(),
-      "E-mail": state.email.trim(), "Mobile": state.mobile.trim(), "Voyageurs": state.people,
+      "E-mail": state.email.trim(), "Mobile": state.mobile.trim(), "Voyageurs": state.adults + state.children, "Adultes": state.adults, "Enfants": state.children,
       "Arrivée": state.arrival, "Départ": state.departure, "Heure départ riad": state.checkout, "Heure du vol": state.flightOut,
       "Transfert aéroport": TRANSFER_FR[state.transfer] || "", "Motif du séjour": purposeText(), "Connu via": sourceText(),
       "Offres privées": state.offers ? "Oui" : "Non", "Langue": LANG_FR[lang], "Certifié exact": "Oui"
     };
   }
+  function payload(lang) {
+    var p = basePayload(lang);
+    for (var i = 0; i < state.adults; i++) {
+      var x = tv(i);
+      p["Voyageur " + (i + 1)] = i === 0 ? fullName() : (x.first.trim() + " " + x.last.trim()).trim();
+      p["Passeport " + (i + 1)] = cleanPassport(x.passport);
+    }
+    p["Photos passeport"] = "Appli équipe > Clients";
+    return p;
+  }
   function waMessage(lang) {
     var p = payload(lang), L = ["Bonjour, voici mon check-in en ligne pour le Riad Kasbah La Moun.", "", "*CHECK-IN EN LIGNE*"];
     Object.keys(p).forEach(function (k) {
-      var v = p[k]; if (v === "" || k === "Certifié exact") return;
+      var v = p[k]; if (v === "" || k === "Certifié exact" || k === "Photos passeport") return;
       if (k === "Arrivée" || k === "Départ") v = RT.frDate(v);
       L.push(k + " : " + v);
     });
@@ -169,9 +244,10 @@
       return Promise.resolve("wa");
     }
     var guest = { first: state.first, last: state.last, nationality: state.nationality, country: state.country, city: state.city, email: state.email, mobile: state.mobile,
-      people: state.people, arrival: state.arrival, departure: state.departure, checkout: state.checkout, flightOut: state.flightOut, transfer: state.transfer,
-      purpose: state.purpose, purposeOther: state.purposeOther, source: state.source, sourceOther: state.sourceOther, offers: state.offers, lang: lang, trap: state.trap };
-    return RT.api("/checkin", { guest: guest, sheet: payload(lang), stayToken: state.stayToken }).then(function (r) {
+      people: state.adults + state.children, adults: state.adults, children: state.children, arrival: state.arrival, departure: state.departure, checkout: state.checkout, flightOut: state.flightOut, transfer: state.transfer,
+      purpose: state.purpose, purposeOther: state.purposeOther, source: state.source, sourceOther: state.sourceOther, offers: state.offers, lang: lang, trap: state.trap,
+      travellers: state.travellers.slice(0, state.adults).map(function (x, i) { return { first: i === 0 ? state.first : x.first.trim(), last: i === 0 ? state.last : x.last.trim(), passport: cleanPassport(x.passport), photo: x.photo }; }) };
+    return RT.api("/checkin", { guest: guest, sheet: payload(lang), stayToken: state.stayToken }, "POST", 90000).then(function (r) {
       if (r.stayToken) state.stayToken = r.stayToken;
       return "api";
     });
@@ -179,7 +255,7 @@
 
   function remember() {
     RT.saveGuest({ first: state.first.trim(), last: state.last.trim(), nationality: state.nationality.trim(), country: state.country.trim(), city: state.city.trim(),
-      email: state.email.trim(), mobile: state.mobile.trim(), people: state.people, arrival: state.arrival, departure: state.departure, checkout: state.checkout,
+      email: state.email.trim(), mobile: state.mobile.trim(), people: state.adults + state.children, adults: state.adults, children: state.children, arrival: state.arrival, departure: state.departure, checkout: state.checkout,
       flightOut: state.flightOut, transfer: state.transfer, purpose: state.purpose, purposeOther: state.purposeOther, source: state.source, sourceOther: state.sourceOther,
       offers: state.offers, done: true, stayToken: state.stayToken || "" });
   }
@@ -204,11 +280,13 @@
     if (b) { b.disabled = state.busy; b.textContent = state.busy ? t.sending : t.send; }
   }
   root.addEventListener("click", function (ev) {
-    var s = ev.target.closest && ev.target.closest("[data-people]");
+    var s = ev.target.closest && ev.target.closest("[data-step]");
     if (s) {
-      state.people = Math.max(1, Math.min(20, state.people + Number(s.getAttribute("data-people"))));
-      root.querySelector("[data-people-out]").textContent = state.people;
-      root.querySelector('[data-people="-1"]').disabled = state.people <= 1;
+      var k = s.getAttribute("data-step"), min = k === "adults" ? 1 : 0;
+      state[k] = Math.max(min, Math.min(20, state[k] + Number(s.getAttribute("data-d"))));
+      root.querySelector('[data-out="' + k + '"]').textContent = state[k];
+      root.querySelector('[data-step="' + k + '"][data-d="-1"]').disabled = state[k] <= min;
+      if (k === "adults") root.querySelector("[data-pass]").innerHTML = passHtml(T[RT.getLang()]);
       return;
     }
     if (!(ev.target.closest && ev.target.closest("[data-send]")) || state.busy) return;
@@ -228,6 +306,15 @@
   });
   function onField(ev) {
     var el = ev.target;
+    if (el.hasAttribute && el.hasAttribute("data-photo")) {
+      if (ev.type !== "change" || !el.files || !el.files[0]) return;
+      var i = Number(el.getAttribute("data-photo")), t = T[RT.getLang()], box = root.querySelector('[data-photo-box="' + i + '"]');
+      box.innerHTML = photoBox(i, t, true); box.classList.add("busy");
+      shrink(el.files[0]).then(function (d) { tv(i).photo = d; box.classList.remove("busy"); box.innerHTML = photoBox(i, t); },
+        function () { box.classList.remove("busy"); box.innerHTML = photoBox(i, t); state.error = t.errPhoto; refresh(); });
+      return;
+    }
+    if (el.hasAttribute && el.hasAttribute("data-tv")) { tv(Number(el.getAttribute("data-tv")))[el.getAttribute("data-tk")] = el.value; if (state.error) { state.error = ""; refresh(); } return; }
     if (el.hasAttribute && el.hasAttribute("data-choice")) {
       var k = el.getAttribute("data-choice"); state[k] = el.value;
       var r = root.querySelector('[data-reveal="' + k + '"]'); if (r) r.hidden = el.value !== "other";

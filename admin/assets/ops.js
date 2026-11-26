@@ -182,11 +182,30 @@
     app.innerHTML = head("Clients", "Check-ins en ligne : arrivées, départs, présents. Recherche par nom ou téléphone.") +
       '<form id="search" class="row" style="margin-bottom:14px"><input class="input" name="q" placeholder="Nom ou téléphone" style="flex:1"><button class="btn" type="submit">Chercher</button></form><div id="clist"><p class="muted">Chargement…</p></div>';
     function show(title, rows) {
-      return "<h2>" + title + " (" + rows.length + ")</h2>" + (rows.length ? "<div class='card'><table class='stack'><thead><tr><th>Client</th><th>Séjour</th><th>Suite</th><th>Pers.</th><th>Transfert</th><th>Contact</th></tr></thead><tbody>" + rows.map(function (s) {
-        var g = s.guests || {};
-        return "<tr><td data-label='Client'>" + esc([g.first_name, g.last_name].filter(Boolean).join(" ")) + "<br><span class='small muted'>" + esc(g.nationality || "") + (g.lang && g.lang !== "fr" ? " · " + esc(g.lang) : "") + "</span></td><td data-label='Séjour'>" + LM.fmtDay(s.arrival) + " → " + LM.fmtDay(s.departure) + (s.checkout_time ? "<br><span class='small muted'>départ " + String(s.checkout_time).slice(0, 5) + "</span>" : "") + "</td><td data-label='Suite'>" + esc(s.suite || "—") + "</td><td data-label='Personnes'>" + s.people + "</td><td data-label='Transfert'>" + esc({ yes: "souhaité", no: "non", maybe: "?" }[s.transfer_wish] || "—") + (s.flight_out ? "<br><span class='small muted'>vol " + String(s.flight_out).slice(0, 5) + "</span>" : "") + "</td><td data-label='Contact'>" + (g.phone_e164 ? '<a href="' + LM.wa(g.phone_e164) + '" target="_blank" rel="noreferrer">' + esc(g.phone_e164) + "</a>" : "") + (g.email ? "<br><span class='small'>" + esc(g.email) + "</span>" : "") + "</td></tr>";
+      return "<h2>" + title + " (" + rows.length + ")</h2>" + (rows.length ? "<div class='card'><table class='stack'><thead><tr><th>Client</th><th>Séjour</th><th>Suite</th><th>Pers.</th><th>Transfert</th><th>Passeports</th><th>Contact</th></tr></thead><tbody>" + rows.map(function (s) {
+        var g = s.guests || {}; seen[s.id] = s;
+        var tr = s.travellers || [], need = s.adults || tr.length;
+        return "<tr><td data-label='Client'>" + esc([g.first_name, g.last_name].filter(Boolean).join(" ")) + "<br><span class='small muted'>" + esc(g.nationality || "") + (g.lang && g.lang !== "fr" ? " · " + esc(g.lang) : "") + "</span></td><td data-label='Séjour'>" + LM.fmtDay(s.arrival) + " → " + LM.fmtDay(s.departure) + (s.checkout_time ? "<br><span class='small muted'>départ " + String(s.checkout_time).slice(0, 5) + "</span>" : "") + "</td><td data-label='Suite'>" + esc(s.suite || "—") + "</td><td data-label='Personnes'>" + s.people + "</td><td data-label='Transfert'>" + esc({ yes: "souhaité", no: "non", maybe: "?" }[s.transfer_wish] || "—") + (s.flight_out ? "<br><span class='small muted'>vol " + String(s.flight_out).slice(0, 5) + "</span>" : "") + "</td><td data-label='Passeports'>" +
+          (tr.length ? '<button class="btn" data-pass="' + s.id + '">🛂 ' + tr.length + "/" + need + "</button>" : "<span class='muted'>—</span>") + "</td><td data-label='Contact'>" + (g.phone_e164 ? '<a href="' + LM.wa(g.phone_e164) + '" target="_blank" rel="noreferrer">' + esc(g.phone_e164) + "</a>" : "") + (g.email ? "<br><span class='small'>" + esc(g.email) + "</span>" : "") + "</td></tr>";
       }).join("") + "</tbody></table></div>" : "<p class='muted'>Personne.</p>");
     }
+    var seen = {};
+    /* Passeports d'un séjour : nom, numéro et photo de chaque adulte (liens de 10 minutes vers le stockage privé). */
+    function passPanel(st) {
+      var tr = st.travellers || [], g = st.guests || {};
+      LM.openPanel("<h2>Passeports · " + esc([g.first_name, g.last_name].filter(Boolean).join(" ")) + "</h2><p class='small muted'>Arrivée " + LM.fmtDay(st.arrival) + " · " + (st.adults || tr.length) + " adulte(s)" + (st.children ? ", " + st.children + " enfant(s)" : "") + ". Documents confidentiels : pour la fiche de police uniquement.</p>" +
+        tr.map(function (x, i) { return "<div class='card'><b>" + (i + 1) + ". " + esc([x.first, x.last].filter(Boolean).join(" ")) + "</b><div class='kv'><span>Passeport</span><b>" + esc(x.passport || "—") + "</b></div><div data-ph='" + i + "' class='small muted'>Chargement de la photo…</div></div>"; }).join(""));
+      tr.forEach(function (x, i) {
+        if (!x.photo) return;
+        sb.storage.from("passports").createSignedUrl(x.photo, 600).then(function (r) {
+          var box = document.querySelector("[data-ph='" + i + "']"); if (!box) return;
+          box.innerHTML = r.error || !r.data ? "Photo indisponible." : '<a href="' + r.data.signedUrl + '" target="_blank" rel="noreferrer"><img src="' + r.data.signedUrl + '" alt="Passeport ' + (i + 1) + '" style="display:block;width:100%;max-width:520px;margin-top:10px;border-radius:8px"></a>';
+        });
+      });
+    }
+    document.getElementById("clist").addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-pass]"); if (b && seen[b.getAttribute("data-pass")]) passPanel(seen[b.getAttribute("data-pass")]);
+    });
     var sel = "*, guests(*)";
     Promise.all([sb.from("stays").select(sel).eq("arrival", d), sb.from("stays").select(sel).eq("departure", d), sb.from("stays").select(sel).lte("arrival", d).gt("departure", d).order("arrival")]).then(function (r) {
       document.getElementById("clist").innerHTML = show("Arrivées aujourd'hui", r[0].data || []) + show("Départs aujourd'hui", r[1].data || []) + show("Dans la maison", r[2].data || []);

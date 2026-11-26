@@ -76,6 +76,10 @@ Refuser → le client suit le statut dans « Mon séjour » → rappels automati
 - **iCal** : un lien d'export par suite (Réglages > Octorate). Synchronisation toutes les heures (`pg_cron` job `lamoun-ical`) : complète la suite des réservations venues par e-mail, ajoute les séjours inconnus (`source = ical`), annule ceux qui disparaissent du calendrier. Les fermetures (« Not available », « Closed ») sont ignorées.
 - Migration : `0003_octorate.sql`.
 
+## 2 quater. Passeports (check-in en ligne)
+
+Le check-in demande le nombre d'adultes (18 ans et plus) et d'enfants, puis pour chaque adulte : nom, numéro de passeport et photo du passeport (obligatoire, fiche de police). Les photos sont réduites sur le téléphone puis rangées dans le stockage privé `passports` (migration `0004_passports.sql`) : seules la réception et les gérants peuvent les ouvrir, dans Clients > colonne Passeports. La Google Sheet reçoit les noms et numéros (colonnes Voyageur N / Passeport N), pas les photos.
+
 ## 3. Développement local
 `.claude/launch.json` lance `guide/` sur http://127.0.0.1:8787 et `admin/` sur http://127.0.0.1:8788 (serveur Python intégré). Sans `API.base`, le guide fonctionne en mode WhatsApp ; avec un projet Supabase de test, tout le circuit se teste en local.
 
