@@ -1,0 +1,166 @@
+/* Kasbah La Moun: page CSS on top of the design kit (assets/system.css). Only what the kit lacks:
+   the logo, the stay fields, the ticket selector (after trawelt.com's card reel), the suite tiles on the brand band,
+   the add-ons split and the agency area. */
+
+/* the riad's own logo in the nav and the footer */
+.nav__logo img { width: 32px; height: 32px; display: block; }
+.nav__logo { gap: var(--s-3); }
+.ground-brand h2, .ground-brand h3 { color: var(--p-inv-ink); }
+.ground-brand .link { color: var(--p-inv-ink); }
+
+/* ---------- stay fields: arrival, departure, guests ---------- */
+.stay { display: grid; grid-template-columns: 1fr 1fr 112px; gap: var(--s-3); align-items: end; }
+.stay .field { gap: var(--s-2); }
+.stay label { font-size: var(--t-small); font-weight: 500; }
+.stay input, .stay select { height: 48px; width: 100%; padding: 0 var(--s-4); border: 1px solid color-mix(in srgb, currentColor 32%, transparent); border-radius: var(--r-sm); background: var(--p-bg); color: var(--p-ink); font: 400 16px/1 var(--font-text); }
+.ground-brand .stay label { color: var(--p-inv-ink); }
+.ground-brand .stay input, .ground-brand .stay select { border-color: transparent; }
+
+/* ---------- the ticket ---------- */
+.ticket-track { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap, 24px); align-items: center; }
+.ticket-side { grid-column: span 3; display: grid; gap: var(--s-3); padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.ticket-side__media { opacity: .5; transition: opacity 300ms var(--ease); }
+.ticket-side:hover .ticket-side__media, .ticket-side:focus-visible .ticket-side__media { opacity: .9; }
+.ticket-side__label { font: 400 var(--t-card)/1.3 var(--font-display); }
+.ticket-side__media { display: block; aspect-ratio: 4 / 3; overflow: hidden; }
+.ticket-side__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 600ms var(--ease); }
+.ticket-side:hover .ticket-side__media img { transform: scale(1.03); }
+.ticket { --tk-bg: var(--p-bg); --tk-cut: var(--p-accent); grid-column: span 6; display: grid; color: var(--p-ink); outline: none; }
+.ticket__part { background: var(--tk-bg); position: relative; padding: var(--s-5) var(--s-6); }
+.ticket__part:first-child { border-radius: var(--r-md) var(--r-md) 0 0; }
+.ticket__part:last-child { border-radius: 0 0 var(--r-md) var(--r-md); }
+/* the tear line: a dashed rule with a half-round notch cut at each end, in the band's colour */
+.ticket__part + .ticket__part { border-top: 1.5px dashed color-mix(in srgb, var(--p-ink) 28%, transparent); }
+.ticket__part + .ticket__part::before, .ticket__part + .ticket__part::after { content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--tk-cut); }
+.ticket__part + .ticket__part::before { left: -8px; }
+.ticket__part + .ticket__part::after { right: -8px; }
+.ticket__stub { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
+.ticket__lead { font: 400 28px/1.1 var(--font-display); letter-spacing: var(--display-tracking); }
+.ticket__tools { display: flex; align-items: center; gap: var(--s-2); color: var(--p-muted); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.ticket__btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--p-ink) 22%, transparent); background: transparent; color: var(--p-ink); cursor: pointer; transition: background 200ms var(--ease), transform 120ms var(--ease); }
+.ticket__btn:hover { background: color-mix(in srgb, var(--p-ink) 7%, transparent); }
+.ticket__btn:active { transform: scale(.94); }
+.ticket__btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ticket__btn[data-t-pause] svg path { fill: currentColor; stroke-width: 1.8; }
+.ticket__body { display: grid; gap: var(--s-3); }
+.ticket__name { font: 400 30px/1.1 var(--font-display); letter-spacing: var(--display-tracking); display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; }
+.ticket__name small { font: 400 var(--t-small)/1.4 var(--font-text); color: var(--p-muted); letter-spacing: 0; }
+.ticket__media { aspect-ratio: 2 / 1; overflow: hidden; margin: 0; }
+.ticket__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ticket__facts { color: var(--p-ink); font-size: 16px; line-height: 1.5; }
+.ticket__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+.ticket__price { font: 400 var(--t-card)/1.3 var(--font-text); }
+.ticket__price b { font-weight: 500; }
+.ticket__price small { display: block; color: var(--p-muted); font-size: var(--t-small); }
+.ticket__foot .btn { flex: none; }
+.ticket-controls { display: none; }
+
+/* the suites ticket sits on the brand band; the add-ons ticket on the page's surface */
+#extras .ticket { --tk-bg: var(--p-surface); --tk-cut: var(--p-bg); grid-column: 7 / span 6; }
+#extras .ticket__media { aspect-ratio: 16 / 9; }
+
+/* ---------- suites: two screens on the brand band ---------- */
+#suites .section-head--split { align-items: end; }
+#suites .stay { width: min(100%, 588px); }
+#suites .ticket-track { margin-top: var(--s-6); }
+#suites .tile__media { aspect-ratio: 4 / 3; }
+#suites .tile { cursor: pointer; }
+#suites .tile__facts { color: var(--muted); font-size: 16px; margin-top: calc(-1 * var(--s-2)); }
+#suites .tile__head h3 { font: 400 var(--t-card)/1.3 var(--font-display); font-size: 24px; }
+#suites .tile__price { color: var(--muted); }
+#suites .tile button { all: unset; display: grid; gap: var(--s-4); cursor: pointer; }
+#suites .tile button:focus-visible { outline: 2px solid var(--p-inv-ink); outline-offset: 4px; }
+
+/* ---------- the house: two photographs ---------- */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--grid-gap, 24px); margin-top: var(--s-7); }
+.pair > figure { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; }
+.pair img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.house-facts { margin-top: var(--s-3); color: var(--ink); font-size: 16px; max-width: 62ch; }
+
+/* ---------- add-ons split ---------- */
+#extras .grid { align-items: start; }
+#extras .extras-copy { grid-column: 1 / span 5; display: grid; gap: var(--s-5); align-content: start; }
+#extras .extras-list { list-style: none; padding: 0; margin: 0; display: grid; }
+#extras .extras-list li { display: flex; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+#extras .extras-list li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.ticket .stay--mini { grid-template-columns: 1fr 112px; }
+
+/* ---------- the visit panel's photograph ---------- */
+#visit .pl-photo { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; }
+#visit .pl-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#visit .visit__col p { font-size: 16px; }
+
+/* ---------- footer ---------- */
+.footer__contact { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
+
+@media (max-width: 1023px) {
+  .ticket-side { display: none; }
+  .ticket, #extras .ticket { grid-column: 1 / -1; }
+  #extras .extras-copy { grid-column: 1 / -1; }
+  #suites .section-head--split { display: grid; gap: var(--s-5); }
+  #suites .stay { width: 100%; }
+}
+@media (max-width: 639px) {
+  .ticket__part { padding: var(--s-4); }
+  .ticket__name { font-size: 26px; }
+  .ticket__lead { font-size: 22px; }
+  .ticket__foot .btn { width: 100%; }
+  .stay { grid-template-columns: 1fr 1fr; }
+  .stay .field:last-child { grid-column: 1 / -1; }
+  .pair { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket-side__media img, .ticket-side { transition: none; }
+}
+
+/* inside the ticket the page's own tokens come back, whatever band it sits on */
+.ticket { --bg: var(--tk-bg); --ink: var(--p-ink); --muted: var(--p-muted); --action: var(--p-action); --action-ink: var(--p-action-ink);
+  --line: color-mix(in oklab, var(--p-ink) 14%, transparent); --line-strong: color-mix(in oklab, var(--p-ink) 28%, transparent); }
+
+/* ---------- fitting the screens (layout check) ---------- */
+/* the ticket's photograph gives way on short screens so the ticket always ends inside its screen */
+.ticket__media, #extras .ticket__media { aspect-ratio: auto; height: clamp(150px, calc(100svh - 610px), 300px); }
+#visit .pl-photo { aspect-ratio: 1 / 1; }
+#suites .section-head--split > h2 { flex: 1 1 300px; min-width: 0; }
+@media (min-width: 640px) and (max-width: 1023px) {
+  #suites [data-suite-grid] > .tile { grid-column: span 3; }
+  #suites .tile__head { display: grid; gap: 0; }
+  #suites .tile__head h3 { font-size: 20px; }
+  #suites .tile__facts { font-size: 14px; }
+  .pair > figure { aspect-ratio: 4 / 5; }
+  #extras .extras-list { display: none; }
+  .ticket__media, #extras .ticket__media { height: 220px; }
+}
+@media (max-width: 639px) {
+  /* on a phone: the eight suites two by two, photograph and name only (the ticket above holds the facts and rates) */
+  #suites [data-suite-grid] > .tile { grid-column: span 6; }
+  #suites .tile__price, #suites .tile__facts { display: none; }
+  #suites .tile button { gap: var(--s-2); }
+  #suites .tile__head h3 { font-size: 18px; }
+  .ticket__media { height: 160px; }
+  #extras .extras-list { display: none; }
+  #extras .ticket__media { height: 300px; }
+}
+
+.stay { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 112px; }
+.stay input, .stay select { min-width: 0; }
+@media (max-width: 1023px) { #suites .section-head--split { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 639px) { .stay { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* 1024 to 1279: a wider ticket so its foot stays on one line, narrower neighbours, a narrower stay form */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ticket-side { grid-column: span 2; }
+  #suites .ticket { grid-column: span 8; }
+  #suites .stay { width: 440px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 88px; }
+  #suites .ticket-track { margin-top: var(--s-5); }
+}
+/* short screens: a tighter ticket */
+@media (max-height: 820px) and (min-width: 1024px) {
+  .ticket__part { padding: var(--s-4) var(--s-5); }
+  #suites .ticket-track { margin-top: var(--s-5); }
+}
+
+@media (max-height: 820px) and (min-width: 1024px) { #extras .extras-list { display: none; } #extras .ticket__media { height: 240px; } }
+/* the riad's name is fourteen letters: the kit's close word is sized for a short name */
+.close__word { font-size: clamp(40px, 9.6vw, 150px); line-height: 1.05; }
+@media (max-width: 639px) { .close__word { font-size: 10.5vw; } }
+@media (min-width: 640px) and (max-width: 1023px) { #visit .pl-photo { aspect-ratio: 16 / 9; } }

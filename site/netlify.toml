@@ -1,0 +1,22 @@
+# Kasbah La Moun website (public + agency area). Static, no build: publish this folder.
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/agencies"
+  to = "/agences/"
+  status = 301
+[[redirects]]
+  from = "/agencies/*"
+  to = "/agences/"
+  status = 301
+
+[[headers]]
+  for = "/agences/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"

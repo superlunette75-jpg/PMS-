@@ -1,0 +1,41 @@
+/* Kasbah La Moun, agency area: the code form, the 14-night grid and the suites table. */
+.ag-login { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-3) var(--s-4); align-items: end; max-width: 588px; }
+.ag-login .field { grid-column: 1; }
+.ag-login .btn { grid-column: 2; }
+.ag-login .form__status, .ag-login .t-small { grid-column: 1 / -1; }
+.ag-login input { height: 48px; padding: 0 var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--p-bg); font: 400 16px/1 var(--font-text); width: 100%; }
+.hero--place .ag-login { margin-top: 0; }
+.ag-rule { color: var(--muted); font-size: 16px; margin-top: var(--s-2); }
+.ag-weeks { display: flex; align-items: center; gap: var(--s-3); font-size: 16px; }
+.ground-brand .ag-weeks .ticket__btn { color: var(--p-inv-ink); border-color: color-mix(in oklab, var(--p-inv-ink) 35%, transparent); }
+.ag-grid-wrap { margin-top: var(--s-6); overflow-x: auto; }
+.ag-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
+.ag-grid th, .ag-grid td { padding: 6px 4px; line-height: 1.25; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ag-grid thead th { font-weight: 500; font-size: var(--t-small); }
+.ag-grid thead th span { display: block; color: var(--muted); font-weight: 400; }
+.ag-grid thead th.we { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.ag-grid tbody th { text-align: left; font-weight: 400; }
+.ag-grid tbody th button { all: unset; cursor: pointer; font: 400 18px/1.2 var(--font-display); }
+.ag-grid tbody th button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ag-grid tbody th button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.ag-grid td small { display: block; font-size: 13px; color: var(--muted); }
+.ag-grid td.taken, .ag-grid td.na { color: var(--muted); }
+.ag-note { margin-top: var(--s-4); color: var(--muted); }
+.ag-lead { max-width: 46ch; color: var(--muted); font-size: 16px; }
+.ag-table-wrap { margin-top: var(--s-7); overflow-x: auto; }
+.ag-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.ag-table th, .ag-table td { padding: var(--s-3) var(--s-3) var(--s-3) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ag-table thead th { font-size: var(--t-small); font-weight: 500; color: var(--muted); }
+.ag-table tbody th { font-weight: 500; white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+@media (max-width: 639px) { .ag-login { grid-template-columns: 1fr; } .ag-login .btn { grid-column: 1; width: 100%; } }
+
+.ag-about { display: grid; gap: var(--s-6); align-content: start; }
+.ag-points { list-style: none; margin: 0; padding: 0; display: grid; }
+.ag-points li { display: grid; grid-template-columns: 9rem 1fr; gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+.ag-points li span:first-child { font-weight: 500; }
+.develop { margin: 0; overflow: hidden; height: min(560px, var(--ly-fit, 560px)); }
+.develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 1023px) { .develop { height: auto; aspect-ratio: 4 / 3; margin-top: var(--s-7); } }
+@media (max-width: 639px) { .ag-points li { grid-template-columns: 1fr; gap: var(--s-1); } }

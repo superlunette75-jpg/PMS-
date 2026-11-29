@@ -1,0 +1,84 @@
+# Kasbah La Moun : contexte partagé entre le site web et le PMS
+
+Ce fichier relie deux conversations Claude :
+- **la conversation PMS**, qui s'occupe du dossier `kasbah-la-moun/` (guide client, appli équipe, Supabase, Telegram, Octorate) ;
+- **la conversation Site web**, qui s'occupe du site public et du site des agences.
+
+Chaque conversation lit ce fichier avant de commencer, puis l'enrichit quand elle prend une décision ou change quelque chose qui concerne l'autre. Elle le fait dans « Décisions », « Contrat technique » ou « Journal ». Aucun secret ne va ici (clés API, mots de passe, jetons) : ils restent dans `~/.lamoun-secrets`.
+
+Dernière mise à jour : 2026-11-29, par la conversation Site web.
+
+## 1. Le riad
+
+- Riad Kasbah La Moun : 8 suites, Marrakech, dans le quartier royal de la Kasbah. Les propriétaires sont Mouna et Nicolas ; Usama est à la réception.
+- Site actuel : https://www.kasbahlamoun.com, Instagram `kasbahlamoun`, e-mail contact@kasbahlamoun.com.
+- WhatsApp des demandes : +212 669 159 387.
+- Textes, photos et charte : les textes du guide client, en 5 langues, sont dans `kasbah-la-moun/guide/assets/*.js`. La charte est claire, ivoire et ardoise (`guide/assets/styles.css`). Les logos sont dans `guide/assets/logo.png` et `logo-mark.png`.
+
+## 2. Ce qui existe déjà (PMS)
+
+| Élément | Où |
+|---|---|
+| Guide client (check-in en ligne avec passeports, transfert, spa, dîner, « Mon séjour ») | https://kasbah-la-moun-l.netlify.app (dépôt `Lamoun-guide`) |
+| Appli équipe (agenda, demandes, clients, tableau de bord, réglages) | https://lamoun-equip.netlify.app (dépôt `Lamoun-ekip`) |
+| Serveur | Supabase, projet `xysskjvpotmpekmtgzhp`, fonctions sur `https://xysskjvpotmpekmtgzhp.supabase.co/functions/v1/…` |
+| Réservations des chambres | **Octorate** (channel manager depuis le 18/11/2026). Chaque e-mail Octorate est transmis par un script Gmail et crée ou met à jour la réservation dans le PMS (table `lh_reservations`). Les liens iCal des suites sont aussi synchronisés chaque heure. |
+| Lien du check-in | Un lien unique, placé dans le message automatique d'Octorate. Zheo ne veut pas de liens pré-remplis. |
+| Équipe prévenue | Bot Telegram et notifications de l'appli |
+
+**Conséquence pour le site :** une réservation faite sur le moteur Octorate arrive toute seule dans le PMS, par l'e-mail d'Octorate. Le site n'a rien à envoyer au PMS pour les réservations.
+
+## 3. Décisions (prises par Zheo)
+
+1. **Moteur de réservation : celui d'Octorate.** On ne construit pas notre propre moteur. Le site affiche le moteur, en lien ou intégré, et Octorate encaisse et confirme.
+2. **Prix : PriceLabs fixe les prix et les envoie à Octorate.** Le site public peut afficher les prix de PriceLabs, mais le moteur Octorate fait foi au moment de réserver.
+3. **Deux sites :**
+   - **Site public**, pour les clients directs : présentation, suites, photos, prix, bouton « Réserver » vers le moteur Octorate.
+   - **Site agences** : protégé par un code envoyé aux agences. Les agences y consultent elles-mêmes les prix.
+4. **Prix agences = prix PriceLabs moins 20 %** (taux fixe, réglable). À confirmer avec Zheo : s'agit-il d'une remise (l'agence paie 80 %) ou d'une commission (l'agence revend au prix public et garde 20 %) ? Le calcul est le même, mais pas le texte affiché.
+
+## 4. Points techniques à respecter (recommandations de la conversation PMS)
+
+1. **La clé PriceLabs ne va jamais dans le navigateur.**
+   - Les prix passent par une petite fonction serveur, qui lit l'API PriceLabs et garde le résultat en cache quelques heures.
+   - L'API PriceLabs coûte 1 $ par annonce et par mois, avec des limites de 60 requêtes par minute et 1000 par heure. On s'identifie avec l'en-tête `X-API-Key`, et les prix se lisent avec `POST /v1/listing_prices`.
+2. **Le code des agences se vérifie sur le serveur, pas dans la page.**
+   - Un mot de passe écrit dans le JavaScript d'un site statique se lit en deux clics, et les prix à −20 % avec.
+   - La fonction ne renvoie les prix agences que si le code est bon.
+   - Mieux : un code par agence, que l'on peut retirer à une agence sans changer celui des autres. Les codes iraient dans une table `agencies` du Supabase de Kasbah, et l'appli équipe pourrait les gérer plus tard.
+3. **Que l'agence paie vraiment −20 % sur le moteur.** Le moteur Octorate affiche le tarif public. Deux solutions, à décider avec Octorate et le riad :
+   - un plan tarifaire dérivé « Agences −20 % » dans Octorate, accessible par un code promo dans le moteur ;
+   - pas de réservation en ligne pour les agences : elles envoient une demande (e-mail ou WhatsApp) et la réception réserve.
+4. **Prix affiché ≠ prix réservé** : PriceLabs met un moment à pousser vers Octorate. Écrire « à partir de » sur le site ; le prix final est celui du moteur.
+5. **Devise** : le PMS compte en MAD et garde à part les montants en euros. Choisir une devise d'affichage et l'écrire clairement.
+6. **Hébergement** : Netlify, comme le guide et l'appli équipe. La fonction des prix peut vivre dans le Supabase de Kasbah (voir 5) ou en fonction Netlify, au choix.
+
+## 5. Contrat technique entre les deux conversations (construit le 2026-11-29, pas encore déployé)
+
+La conversation Site web a écrit la fonction (`supabase/functions/prices`) et la migration `0005_site_prices.sql` ; le site (`kasbah-la-moun/site/`) les utilise. Réponse en plus du contrat : `discount` et `bookingCode` (code promo Octorate de l'agence, facultatif).
+
+```
+GET  https://xysskjvpotmpekmtgzhp.supabase.co/functions/v1/prices?from=2026-12-01&to=2026-12-31
+     -> public : prix du site public
+POST https://xysskjvpotmpekmtgzhp.supabase.co/functions/v1/prices   corps { "code": "<code agence>", "from": "...", "to": "..." }
+     -> prix agences (prix public × (1 − remise)), 401 si le code est faux
+
+Réponse : { ok: true, currency: "EUR", audience: "public" | "agency", agency?: "Nom",
+            rooms: [ { id, name, days: [ { date: "2026-12-01", price: 180, minStay: 2, available: true } ] } ],
+            updatedAt: "2026-11-29T10:00:00Z" }
+```
+
+À fournir par Zheo avant la construction : la clé API PriceLabs (rangée dans `~/.lamoun-secrets`, jamais dans la conversation), le lien du moteur Octorate, la liste des suites telles qu'elles apparaissent dans PriceLabs et Octorate, et le taux agence définitif.
+
+## 6. Questions ouvertes
+
+- Remise ou commission pour les agences ? Un code par agence, ou un code unique ?
+- Les agences réservent-elles en ligne (code promo Octorate), ou par demande ?
+- Le moteur Octorate est-il intégré dans la page, ou ouvert dans un nouvel onglet ?
+- Devise affichée : EUR, MAD, ou les deux ?
+- Domaine : le site remplace-t-il kasbahlamoun.com ? Le site agences sera-t-il sur `agences.kasbahlamoun.com` ?
+
+## 7. Journal (chaque conversation ajoute une ligne quand elle change quelque chose qui concerne l'autre)
+
+- 2026-11-29, PMS : création de ce fichier. Rien n'est encore construit pour les prix.
+- 2026-11-29, Site web : site construit dans `kasbah-la-moun/site/` (public + `/agences/`), fonction `supabase/functions/prices` et migration `0005_site_prices.sql` écrites et testées en local (PriceLabs simulé). Rien n'est déployé. Suites identifiées par `paix harmonie gratitude lumiere abondance clemence amour joie`. Codes agences : table `agencies`, un code haché par agence, remise 20 % par défaut. Le site renvoie vers `checkinUrl` et `ordersUrl` du guide.
