@@ -307,3 +307,6 @@ html.gal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .glass::before { transition: none; } .glass--space { transition: none; } }
 .glass-band--hosts .glass--panel { align-self: flex-end; }
 @media (max-width: 639px) { .glass-band--hosts .glass--panel { align-self: stretch; } }
+/* the hosts panel on the right half of the grid, from the split line to the right edge */
+.glass-band--hosts .glass--panel { align-self: flex-end; width: calc(50% - 12px); max-width: none; }
+@media (max-width: 1023px) { .glass-band--hosts .glass--panel { align-self: stretch; width: auto; } }
