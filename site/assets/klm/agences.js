@@ -93,7 +93,7 @@
         body: function (s) {
           return '<p class="ticket__name">Suite ' + esc(s.name) + " <small>" + esc(s.cls) + " · " + esc(s.ar) + "</small></p>" +
             '<p class="ticket__facts">' + esc(facts(s)) + "</p>" +
-            '<figure class="ticket__media"><img src="' + IMG + s.img + '-a-m.jpg" width="900" height="600" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
+            '<figure class="ticket__media"><img src="' + IMG + s.img + '-a-m.jpg" srcset="' + IMG + s.img + '-a-s.jpg 600w, ' + IMG + s.img + '-a-m.jpg 900w" sizes="(max-width: 639px) calc(100vw - 48px), 420px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
         },
         foot: foot,
         side: function (s) { return { label: s.name, img: IMG + s.img + "-a-s.jpg" }; }

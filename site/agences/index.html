@@ -42,7 +42,7 @@
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="../"><img src="../img/logo-mark.png" alt="" width="32" height="32">Kasbah La Moun</a>
+    <a class="nav__logo" href="../"><img src="../img/logo-mark-96.png" alt="" width="32" height="32">Kasbah La Moun</a>
     <nav class="nav__links" aria-label="Agency area">
       <div class="nav__item" data-when="in"><a class="nav__link" href="#book">Rates</a></div>
       <div class="nav__item" data-when="in"><a class="nav__link" href="#calendar">Calendar</a></div>
@@ -58,7 +58,7 @@
 <main id="top">
   <!-- signed out: the agency code. The code is checked by the server (Supabase function "prices"), never in this page. -->
   <section class="hero hero--place" data-enter aria-labelledby="ag-h" id="login" data-when="out">
-    <img class="hero__bg" src="../img/salon-arch.jpg" srcset="../img/salon-arch-m.jpg 900w, ../img/salon-arch.jpg 1800w" sizes="100vw" alt="A white arch with drawn curtains opening on the riad's salon and its chandelier" style="--ly-pos: 50% 45%" fetchpriority="high" data-source="client" data-subject="the salon">
+    <picture class="hero__bg" style="--ly-pos: 50% 45%"><source media="(max-width: 639px)" srcset="../img/salon-arch-m.jpg"><img src="../img/salon-arch.jpg" width="1600" height="1066" alt="A white arch with drawn curtains opening on the riad's salon and its chandelier" fetchpriority="high" decoding="async" data-source="client" data-subject="the salon"></picture>
     <div class="wrap"><div class="hero-text">
       <div class="hero__text">
         <h1 id="ag-h">Agency rates for eight suites in Marrakech</h1>
@@ -179,9 +179,9 @@
   </div>
 </footer>
 
-<script src="../assets/klm/config.js"></script>
-<script src="../assets/klm/klm.js"></script>
-<script src="../assets/klm/agences.js"></script>
+<script src="../assets/klm/config.js" defer></script>
+<script src="../assets/klm/klm.js" defer></script>
+<script src="../assets/klm/agences.js" defer></script>
 <script type="module" src="../assets/system.js"></script>
 <script type="module" src="../assets/motion/motion.js"></script>
 <script type="module" src="../assets/layout/layout.js"></script>

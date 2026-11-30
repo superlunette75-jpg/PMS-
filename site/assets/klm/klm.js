@@ -124,15 +124,13 @@
     this.clip = document.createElement("div"); this.clip.className = "reel__clip"; this.clip.appendChild(this.wtrack);
     this.win.innerHTML = ""; this.win.appendChild(this.clip); /* the track slides inside the window's padding, never under it */
     this.wcards = $$(".reel__wcard", this.wtrack);
-    if (this.strip) {
-      this.track = document.createElement("div"); this.track.className = "reel__track";
-      this.track.innerHTML = all.map(function (it, j) {
-        var s = opts.side(it);
-        return '<button type="button" class="reel__card" tabindex="-1" data-at="' + j + '"><span class="reel__label">' + esc(s.label) + '</span><span class="reel__media"><img src="' + s.img + '" alt="" width="600" height="400" loading="lazy"></span></button>';
-      }).join("");
-      this.strip.innerHTML = ""; this.strip.appendChild(this.track);
-      this.track.addEventListener("click", function (e) { var b = e.target.closest("[data-at]"); if (b) { self.stop(); self.to(Number(b.getAttribute("data-at"))); } });
+    /* the dimmed strip only exists where it shows (640 px and up): a phone never downloads its photographs */
+    var wide = window.matchMedia ? matchMedia("(min-width: 640px)") : { matches: true };
+    if (this.strip && !wide.matches) {
+      var strip = this.strip; this.strip = null;
+      if (wide.addEventListener) wide.addEventListener("change", function once() { if (!wide.matches || self.track) return; wide.removeEventListener("change", once); self.strip = strip; self.buildStrip(all); self.layout(); });
     }
+    if (this.strip) this.buildStrip(all);
     this.pos = this.n; this.cur = -1;
     $$("[data-t-step]", root).forEach(function (b) { b.addEventListener("click", function () { self.stop(); self.to(self.pos + Number(b.getAttribute("data-t-step"))); }); });
     root.addEventListener("keydown", function (e) {
@@ -140,10 +138,34 @@
       if (e.key === "ArrowRight") { self.stop(); self.to(self.pos + 1); }
       if (e.key === "ArrowLeft") { self.stop(); self.to(self.pos - 1); }
     });
-    /* a swipe on the ticket's window */
-    var x0 = null;
-    this.win.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
-    this.win.addEventListener("pointerup", function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { self.stop(); self.to(self.pos + (dx < 0 ? 1 : -1)); } });
+    /* drag: the cards follow the finger (or the mouse) and snap to the nearest card on release */
+    var drag = null;
+    this.win.addEventListener("pointerdown", function (e) {
+      if (e.button > 0) return;
+      clearTimeout(self.settleT); self.settle(); self.stop();
+      drag = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, on: false, id: e.pointerId };
+    });
+    this.win.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; } /* a vertical scroll: let the page scroll */
+        if (Math.abs(dx) < 8) return;
+        drag.on = true; try { self.win.setPointerCapture(e.pointerId); } catch (err) {} self.root.classList.add("is-dragging");
+      }
+      drag.dx = dx; self.place(false, dx);
+    });
+    var release = function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag; drag = null; self.root.classList.remove("is-dragging");
+      if (!d.on) return;
+      var v = d.dx / Math.max(1, performance.now() - d.t); /* px per ms */
+      var step = Math.abs(d.dx) > self.ww * 0.22 || Math.abs(v) > 0.35 ? (d.dx < 0 ? 1 : -1) : 0;
+      self.to(self.pos + step);
+    };
+    this.win.addEventListener("pointerup", release);
+    this.win.addEventListener("pointercancel", release);
+    this.win.addEventListener("click", function (e) { if (self.root.classList.contains("is-dragging")) e.preventDefault(); }, true);
     root.addEventListener("pointerenter", function () { self.hover = true; });
     root.addEventListener("pointerleave", function () { self.hover = false; });
     root.addEventListener("focusin", function (e) { if (!e.target.closest("[data-t-pause]")) self.stop(); });
@@ -153,6 +175,16 @@
     if (opts.auto && !reduced()) this.start();
     else if (this.pauseBtn) this.pauseBtn.hidden = true;
   }
+  Ticket.prototype.buildStrip = function (all) {
+    var self = this, opts = this.o;
+    this.track = document.createElement("div"); this.track.className = "reel__track";
+      this.track.innerHTML = all.map(function (it, j) {
+        var s = opts.side(it);
+        return '<button type="button" class="reel__card" tabindex="-1" data-at="' + j + '"><span class="reel__label">' + esc(s.label) + '</span><span class="reel__media"><img src="' + s.img + '" alt="" width="600" height="400" loading="lazy"></span></button>';
+      }).join("");
+      this.strip.innerHTML = ""; this.strip.appendChild(this.track);
+      this.track.addEventListener("click", function (e) { var b = e.target.closest("[data-at]"); if (b) { self.stop(); self.to(Number(b.getAttribute("data-at"))); } });
+  };
   Ticket.prototype.layout = function () {
     var w = this.clip.clientWidth;
     this.ww = w; this.wgap = 48;
@@ -164,18 +196,22 @@
     }
     this.place(false);
   };
-  Ticket.prototype.place = function (animate) {
+  Ticket.prototype.place = function (animate, drag) {
     var t = animate && !reduced() ? "transform " + MOVE_MS + "ms " + EASE : "none";
+    drag = drag || 0;
     this.wtrack.style.transition = t;
-    this.wtrack.style.transform = "translate3d(" + (-this.pos * (this.ww + this.wgap)) + "px,0,0)";
+    this.wtrack.style.transform = "translate3d(" + (-this.pos * (this.ww + this.wgap) + drag) + "px,0,0)";
     if (this.track) {
       var cs = getComputedStyle(this.track), card = parseFloat(cs.getPropertyValue("--card")) || 282, gap = parseFloat(cs.columnGap) || 56;
       var mid = this.strip.clientWidth / 2;
       this.track.style.transition = t;
-      this.track.style.transform = "translate3d(" + (mid - this.pos * (card + gap) - card / 2) + "px,0,0)";
+      this.track.style.transform = "translate3d(" + (mid - this.pos * (card + gap) - card / 2 + drag * (card + gap) / (this.ww + this.wgap)) + "px,0,0)";
     }
     var self = this;
-    this.wcards.forEach(function (c, j) { var on = j === self.pos; c.setAttribute("aria-hidden", on ? "false" : "true"); c.classList.toggle("is-on", on); });
+    this.wcards.forEach(function (c, j) {
+      var on = j === self.pos; c.setAttribute("aria-hidden", on ? "false" : "true"); c.classList.toggle("is-on", on);
+      if (self.moved && Math.abs(j - self.pos) <= 1) { var im = c.querySelector("img[loading=lazy]"); if (im) im.loading = "eager"; }
+    });
   };
   /* back into the middle copy of the list, without a visible jump */
   Ticket.prototype.settle = function () {
@@ -196,6 +232,7 @@
   };
   Ticket.prototype.to = function (p) {
     var self = this, d = p - this.pos;
+    this.moved = true; /* from the first move on, the next photographs load ahead of the reel */
     clearTimeout(this.settleT);
     this.settle(); /* a move made mid-way starts from the middle copy */
     this.pos = Math.max(0, Math.min(3 * this.n - 1, this.pos + d));

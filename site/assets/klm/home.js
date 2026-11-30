@@ -37,7 +37,7 @@
     body: function (s) {
       return '<p class="ticket__name">Suite ' + esc(s.name) + " <small>" + esc(s.cls) + " · " + esc(s.ar) + "</small></p>" +
         '<p class="ticket__facts">' + esc(facts(s)) + "</p>" +
-        '<figure class="ticket__media"><img src="img/' + s.img + '-a-m.jpg" width="900" height="600" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
+        '<figure class="ticket__media"><img src="img/' + s.img + '-a-m.jpg" srcset="img/' + s.img + '-a-s.jpg 600w, img/' + s.img + '-a-m.jpg 900w" sizes="(max-width: 639px) calc(100vw - 48px), 420px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
     },
     foot: function (s) { return priceLine(s) + bookBtn(s); },
     side: function (s) { return { label: s.name, img: "img/" + s.img + "-a-s.jpg" }; }
@@ -56,7 +56,7 @@
     body: function (x) {
       return '<p class="ticket__name">' + esc(x.name) + "</p>" +
         '<p class="ticket__facts">' + esc(x.text) + " " + esc(x.price) + ".</p>" +
-        '<figure class="ticket__media"><img src="img/' + x.img + '-m.jpg" width="900" height="600" alt="' + esc(x.alt) + '" loading="lazy"></figure>';
+        '<figure class="ticket__media"><img src="img/' + x.img + '-m.jpg" srcset="img/' + x.img + '-s.jpg 600w, img/' + x.img + '-m.jpg 900w" sizes="(max-width: 1023px) calc(100vw - 48px), 540px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(x.alt) + '" loading="lazy"></figure>';
     },
     foot: function (x) {
       var st = stay.get();

@@ -164,3 +164,14 @@
 @media (min-width: 640px) and (max-width: 1023px) { #visit .pl-photo { aspect-ratio: 16 / 9; } }
 @media (max-width: 639px) { .reel__strip { display: none; } }
 #suites, #book { overflow-x: clip; }
+
+/* ---------- phone and speed ---------- */
+/* nothing may widen the page: no sideways scroll on any phone */
+html, body { overflow-x: clip; overscroll-behavior-x: none; max-width: 100%; }
+@supports not (overflow: clip) { body { overflow-x: hidden; } }
+.nav, .actionbar { max-width: 100%; }
+.reel__window { cursor: grab; user-select: none; -webkit-user-select: none; }
+.reel.is-dragging .reel__window { cursor: grabbing; }
+.reel__wcard img { -webkit-user-drag: none; pointer-events: none; }
+.reel__wtrack, .reel__track { backface-visibility: hidden; }
+@media (max-width: 359px) { .nav__logo { font-size: 17px; gap: var(--s-2); } .nav__actions .btn { padding-inline: var(--s-4); } }
