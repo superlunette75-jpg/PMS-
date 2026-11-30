@@ -82,3 +82,4 @@ Réponse : { ok: true, currency: "EUR", audience: "public" | "agency", agency?: 
 
 - 2026-11-29, PMS : création de ce fichier. Rien n'est encore construit pour les prix.
 - 2026-11-29, Site web : site construit dans `kasbah-la-moun/site/` (public + `/agences/`), fonction `supabase/functions/prices` et migration `0005_site_prices.sql` écrites et testées en local (PriceLabs simulé). Rien n'est déployé. Suites identifiées par `paix harmonie gratitude lumiere abondance clemence amour joie`. Codes agences : table `agencies`, un code haché par agence, remise 20 % par défaut. Le site renvoie vers `checkinUrl` et `ordersUrl` du guide.
+- 2026-11-30, Site web : migration 0005 appliquée et fonction `prices` déployée sur Supabase ; secret `PRICELABS_LISTINGS` posé (8 annonces PriceLabs Octorate `696960___9537xx`). Manque le secret `PRICELABS_API_KEY` (à poser par Zheo). Moteur Octorate branché : `result.xhtml?siteKey=octosite696960&checkin&checkout&pax`.

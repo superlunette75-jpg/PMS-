@@ -107,9 +107,9 @@
             <div class="field"><label for="st-g">Guests</label><select id="st-g" name="adults"><option>1</option><option selected>2</option><option>3</option></select></div>
           </div>
         </div>
-        <div class="ticket-track" data-ticket="suites">
-          <button class="ticket-side" type="button" data-t-prev></button>
-          <div class="ticket" tabindex="-1">
+        <div class="reel" data-ticket="suites">
+          <div class="reel__strip" data-t-strip aria-hidden="true"></div>
+          <div class="ticket">
             <div class="ticket__part ticket__stub">
               <p class="ticket__lead">Reserve</p>
               <div class="ticket__tools">
@@ -118,10 +118,9 @@
                 <button class="ticket__btn" type="button" data-t-step="1" aria-label="Next suite"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
               </div>
             </div>
-            <div class="ticket__part ticket__body" data-t-body aria-live="polite"></div>
+            <div class="ticket__part reel__window" data-t-window aria-live="polite"></div>
             <div class="ticket__part ticket__foot" data-t-foot></div>
           </div>
-          <button class="ticket-side" type="button" data-t-next></button>
         </div>
       </div>
       <div class="group" id="calendar">

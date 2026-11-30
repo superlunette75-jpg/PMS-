@@ -16,16 +16,22 @@
 .ground-brand .stay label { color: var(--p-inv-ink); }
 .ground-brand .stay input, .ground-brand .stay select { border-color: transparent; }
 
-/* ---------- the ticket ---------- */
-.ticket-track { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap, 24px); align-items: center; }
-.ticket-side { grid-column: span 3; display: grid; gap: var(--s-3); padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
-.ticket-side__media { opacity: .5; transition: opacity 300ms var(--ease); }
-.ticket-side:hover .ticket-side__media, .ticket-side:focus-visible .ticket-side__media { opacity: .9; }
-.ticket-side__label { font: 400 var(--t-card)/1.3 var(--font-display); }
-.ticket-side__media { display: block; aspect-ratio: 4 / 3; overflow: hidden; }
-.ticket-side__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 600ms var(--ease); }
-.ticket-side:hover .ticket-side__media img { transform: scale(1.03); }
-.ticket { --tk-bg: var(--p-bg); --tk-cut: var(--p-accent); grid-column: span 6; display: grid; color: var(--p-ink); outline: none; }
+/* ---------- the reel (after trawelt.com): a dimmed strip of every card behind, the ticket in front ---------- */
+.reel { position: relative; }
+.reel__strip { position: absolute; top: var(--strip-top, 96px); left: 50%; width: 100vw; transform: translateX(-50%); overflow: hidden; opacity: .4; z-index: 0; }
+.reel__track { --card: 282px; display: flex; column-gap: 56px; width: max-content; will-change: transform; }
+.reel__card { flex: 0 0 var(--card); display: grid; gap: var(--s-3); padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.reel__label { font: 400 var(--t-card)/1.3 var(--font-display); font-size: 24px; }
+.reel__media { display: block; aspect-ratio: 3 / 2; overflow: hidden; }
+.reel__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reel__window { overflow: hidden; touch-action: pan-y; padding-inline: 0 !important; }
+.reel__wtrack { display: flex; width: max-content; will-change: transform; }
+.reel__wcard { display: grid; gap: var(--s-3); align-content: start; flex: none; padding-inline: var(--s-6); box-sizing: border-box; }
+@media (max-width: 639px) { .reel__wcard { padding-inline: var(--s-4); } }
+@media (max-height: 820px) and (min-width: 1024px) { .reel__wcard { padding-inline: var(--s-5); } }
+.reel:not(.reel--solo) .ticket { position: relative; z-index: 1; width: min(100%, 460px); margin-inline: auto; }
+.reel--solo .ticket { width: 100%; }
+.ticket { --tk-bg: var(--p-bg); --tk-cut: var(--p-accent); display: grid; color: var(--p-ink); outline: none; }
 .ticket__part { background: var(--tk-bg); position: relative; padding: var(--s-5) var(--s-6); }
 .ticket__part:first-child { border-radius: var(--r-md) var(--r-md) 0 0; }
 .ticket__part:last-child { border-radius: 0 0 var(--r-md) var(--r-md); }
@@ -42,7 +48,6 @@
 .ticket__btn:active { transform: scale(.94); }
 .ticket__btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .ticket__btn[data-t-pause] svg path { fill: currentColor; stroke-width: 1.8; }
-.ticket__body { display: grid; gap: var(--s-3); }
 .ticket__name { font: 400 30px/1.1 var(--font-display); letter-spacing: var(--display-tracking); display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; }
 .ticket__name small { font: 400 var(--t-small)/1.4 var(--font-text); color: var(--p-muted); letter-spacing: 0; }
 .ticket__media { aspect-ratio: 2 / 1; overflow: hidden; margin: 0; }
@@ -53,16 +58,16 @@
 .ticket__price b { font-weight: 500; }
 .ticket__price small { display: block; color: var(--p-muted); font-size: var(--t-small); }
 .ticket__foot .btn { flex: none; }
-.ticket-controls { display: none; }
 
 /* the suites ticket sits on the brand band; the add-ons ticket on the page's surface */
-#extras .ticket { --tk-bg: var(--p-surface); --tk-cut: var(--p-bg); grid-column: 7 / span 6; }
+#extras .ticket { --tk-bg: var(--p-surface); --tk-cut: var(--p-bg); }
+#extras .reel { grid-column: 7 / span 6; }
 #extras .ticket__media { aspect-ratio: 16 / 9; }
 
 /* ---------- suites: two screens on the brand band ---------- */
 #suites .section-head--split { align-items: end; }
 #suites .stay { width: min(100%, 588px); }
-#suites .ticket-track { margin-top: var(--s-6); }
+#suites .reel { margin-top: var(--s-6); }
 #suites .tile__media { aspect-ratio: 4 / 3; }
 #suites .tile { cursor: pointer; }
 #suites .tile__facts { color: var(--muted); font-size: 16px; margin-top: calc(-1 * var(--s-2)); }
@@ -94,8 +99,7 @@
 .footer__contact { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
 
 @media (max-width: 1023px) {
-  .ticket-side { display: none; }
-  .ticket, #extras .ticket { grid-column: 1 / -1; }
+  #extras .reel { grid-column: 1 / -1; }
   #extras .extras-copy { grid-column: 1 / -1; }
   #suites .section-head--split { display: grid; gap: var(--s-5); }
   #suites .stay { width: 100%; }
@@ -108,9 +112,6 @@
   .stay { grid-template-columns: 1fr 1fr; }
   .stay .field:last-child { grid-column: 1 / -1; }
   .pair { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ticket-side__media img, .ticket-side { transition: none; }
 }
 
 /* inside the ticket the page's own tokens come back, whatever band it sits on */
@@ -148,15 +149,13 @@
 @media (max-width: 639px) { .stay { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 /* 1024 to 1279: a wider ticket so its foot stays on one line, narrower neighbours, a narrower stay form */
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .ticket-side { grid-column: span 2; }
-  #suites .ticket { grid-column: span 8; }
   #suites .stay { width: 440px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 88px; }
-  #suites .ticket-track { margin-top: var(--s-5); }
+  #suites .reel { margin-top: var(--s-5); }
 }
 /* short screens: a tighter ticket */
 @media (max-height: 820px) and (min-width: 1024px) {
   .ticket__part { padding: var(--s-4) var(--s-5); }
-  #suites .ticket-track { margin-top: var(--s-5); }
+  #suites .reel { margin-top: var(--s-5); }
 }
 
 @media (max-height: 820px) and (min-width: 1024px) { #extras .extras-list { display: none; } #extras .ticket__media { height: 240px; } }
@@ -164,3 +163,5 @@
 .close__word { font-size: clamp(40px, 9.6vw, 150px); line-height: 1.05; }
 @media (max-width: 639px) { .close__word { font-size: 10.5vw; } }
 @media (min-width: 640px) and (max-width: 1023px) { #visit .pl-photo { aspect-ratio: 16 / 9; } }
+@media (max-width: 639px) { .reel__strip { display: none; } }
+#suites, #book { overflow-x: clip; }

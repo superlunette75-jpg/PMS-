@@ -94,8 +94,9 @@
   function bookingUrl(suite, stay) {
     stay = stay || {};
     if (C.octorateUrl) {
-      return C.octorateUrl.replace("{checkin}", stay.checkin || "").replace("{checkout}", stay.checkout || "")
-        .replace("{adults}", stay.adults || 2).replace("{children}", stay.children || 0).replace("{lang}", "EN");
+      var u = C.octorateUrl.replace("{checkin}", stay.checkin || "").replace("{checkout}", stay.checkout || "")
+        .replace("{adults}", stay.adults || 2).replace("{children}", stay.children || 0).replace("{lang}", "en");
+      return u.replace(/[?&][a-z]+=(?=&|$)/gi, "").replace(/\.xhtml&/, ".xhtml?"); /* no empty checkin=&checkout= */
     }
     var lines = ["Hello, I would like to book suite " + suite.name + " (" + suite.cls + ")."];
     if (stay.checkin && stay.checkout) lines.push("Arrival " + longDate(stay.checkin) + ", departure " + longDate(stay.checkout) + ".");
@@ -103,44 +104,125 @@
     return wa(lines.join("\n"));
   }
 
-  /* ---------- the ticket selector (after trawelt.com's card reel: the middle card swaps, its neighbours slide) ----------
-     root: [data-ticket]. Inside: [data-t-prev] [data-t-next] side buttons, [data-t-body] the card's middle,
-     [data-t-foot] its foot, [data-t-step="-1|1"] arrows, [data-t-pause] the pause button, [data-t-count].
-     opts.items, opts.body(item) -> html, opts.foot(item, i) -> html, opts.side(item) -> {label, img, alt},
-     opts.auto: ms between swaps until the visitor touches the ticket (0: never). */
+  /* ---------- the reel (after trawelt.com's card reel) ----------
+     Two tracks move as one: behind, a dimmed strip of every card running across the screen; in front, the ticket,
+     whose window holds a second track of the same cards. One move slides both by one card (0.6 s, ease), so each card
+     brightens as it crosses the ticket. The list repeats three times and jumps back silently, so the reel never ends.
+     root: [data-ticket]. Inside: [data-t-strip] (optional), [data-t-window], [data-t-foot], [data-t-step="-1|1"],
+     [data-t-pause], [data-t-count]. opts.items, opts.body(item) -> html, opts.foot(item, i) -> html,
+     opts.side(item) -> {label, img}, opts.auto: ms between moves until the visitor touches the reel (0: never). */
+  var MOVE_MS = 600, EASE = "cubic-bezier(.25,.1,.25,1)";
   function Ticket(root, opts) {
-    this.root = root; this.o = opts; this.i = 0; this.n = opts.items.length;
-    this.body = $("[data-t-body]", root); this.foot = $("[data-t-foot]", root);
-    this.prev = $("[data-t-prev]", root); this.next = $("[data-t-next]", root);
-    this.count = $("[data-t-count]", root); this.pauseBtn = $("[data-t-pause]", root);
     var self = this;
-    $$("[data-t-step]", root).forEach(function (b) { b.addEventListener("click", function () { self.stop(); self.go(self.i + Number(b.getAttribute("data-t-step"))); }); });
-    if (this.prev) this.prev.addEventListener("click", function () { self.stop(); self.go(self.i - 1); });
-    if (this.next) this.next.addEventListener("click", function () { self.stop(); self.go(self.i + 1); });
+    this.root = root; this.o = opts; this.n = opts.items.length;
+    this.win = $("[data-t-window]", root); this.foot = $("[data-t-foot]", root);
+    this.strip = $("[data-t-strip]", root); this.count = $("[data-t-count]", root); this.pauseBtn = $("[data-t-pause]", root);
+    var all = [], k;
+    for (k = 0; k < 3 * this.n; k++) all.push(opts.items[k % this.n]);
+    this.wtrack = document.createElement("div"); this.wtrack.className = "reel__wtrack";
+    this.wtrack.innerHTML = all.map(function (it) { return '<div class="reel__wcard">' + opts.body(it) + "</div>"; }).join("");
+    this.win.innerHTML = ""; this.win.appendChild(this.wtrack);
+    this.wcards = $$(".reel__wcard", this.wtrack);
+    if (this.strip) {
+      this.track = document.createElement("div"); this.track.className = "reel__track";
+      this.track.innerHTML = all.map(function (it, j) {
+        var s = opts.side(it);
+        return '<button type="button" class="reel__card" tabindex="-1" data-at="' + j + '"><span class="reel__label">' + esc(s.label) + '</span><span class="reel__media"><img src="' + s.img + '" alt="" width="600" height="400" loading="lazy"></span></button>';
+      }).join("");
+      this.strip.innerHTML = ""; this.strip.appendChild(this.track);
+      this.track.addEventListener("click", function (e) { var b = e.target.closest("[data-at]"); if (b) { self.stop(); self.to(Number(b.getAttribute("data-at"))); } });
+    }
+    this.pos = this.n; this.cur = -1;
+    $$("[data-t-step]", root).forEach(function (b) { b.addEventListener("click", function () { self.stop(); self.to(self.pos + Number(b.getAttribute("data-t-step"))); }); });
     root.addEventListener("keydown", function (e) {
       if (e.target.closest("input, select, textarea")) return;
-      if (e.key === "ArrowRight") { self.stop(); self.go(self.i + 1); }
-      if (e.key === "ArrowLeft") { self.stop(); self.go(self.i - 1); }
+      if (e.key === "ArrowRight") { self.stop(); self.to(self.pos + 1); }
+      if (e.key === "ArrowLeft") { self.stop(); self.to(self.pos - 1); }
     });
-    root.addEventListener("focusin", function () { self.stop(); });
-    root.addEventListener("pointerdown", function () { self.stop(); });
+    /* a swipe on the ticket's window */
+    var x0 = null;
+    this.win.addEventListener("pointerdown", function (e) { x0 = e.clientX; });
+    this.win.addEventListener("pointerup", function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { self.stop(); self.to(self.pos + (dx < 0 ? 1 : -1)); } });
+    root.addEventListener("pointerenter", function () { self.hover = true; });
+    root.addEventListener("pointerleave", function () { self.hover = false; });
+    root.addEventListener("focusin", function (e) { if (!e.target.closest("[data-t-pause]")) self.stop(); });
     if (this.pauseBtn) this.pauseBtn.addEventListener("click", function () { self.timer ? self.stop() : self.start(true); });
-    this.paint(0, false);
-    if (opts.auto && !reduced()) this.start(); /* the reel turns from load, as on trawelt.com, until the visitor touches it */
+    if (window.ResizeObserver) new ResizeObserver(function () { self.layout(); }).observe(root);
+    this.layout(); this.settle();
+    if (opts.auto && !reduced()) this.start();
     else if (this.pauseBtn) this.pauseBtn.hidden = true;
   }
-  Ticket.prototype.start = function (byHand) {
-    var self = this; this.halt(); if (byHand) this.touched = false;
+  Ticket.prototype.layout = function () {
+    var w = this.win.clientWidth; /* each card carries the window's side padding, so cards meet edge to edge */
+    this.ww = w; this.wgap = 0;
+    this.wtrack.style.gap = this.wgap + "px";
+    this.wcards.forEach(function (c) { c.style.width = w + "px"; });
+    if (this.track) {
+      var ticket = $(".ticket", this.root);
+      this.root.style.setProperty("--strip-top", (ticket.offsetTop + this.win.offsetTop + 2) + "px");
+    }
+    this.place(false);
+  };
+  Ticket.prototype.place = function (animate) {
+    var t = animate && !reduced() ? "transform " + MOVE_MS + "ms " + EASE : "none";
+    this.wtrack.style.transition = t;
+    this.wtrack.style.transform = "translate3d(" + (-this.pos * (this.ww + this.wgap)) + "px,0,0)";
+    if (this.track) {
+      var cs = getComputedStyle(this.track), card = parseFloat(cs.getPropertyValue("--card")) || 282, gap = parseFloat(cs.columnGap) || 56;
+      var mid = this.strip.clientWidth / 2;
+      this.track.style.transition = t;
+      this.track.style.transform = "translate3d(" + (mid - this.pos * (card + gap) - card / 2) + "px,0,0)";
+    }
+    var self = this;
+    this.wcards.forEach(function (c, j) { var on = j === self.pos; c.setAttribute("aria-hidden", on ? "false" : "true"); c.classList.toggle("is-on", on); });
+  };
+  /* back into the middle copy of the list, without a visible jump */
+  Ticket.prototype.settle = function () {
+    var p = this.pos;
+    if (p < this.n) p += this.n; else if (p >= 2 * this.n) p -= this.n;
+    if (p !== this.pos) { this.pos = p; this.place(false); void this.wtrack.offsetWidth; }
+    this.info();
+  };
+  Ticket.prototype.info = function () {
+    var i = ((this.pos % this.n) + this.n) % this.n;
+    if (i === this.cur) return;
+    this.cur = i;
+    var it = this.o.items[i];
+    if (this.count) this.count.textContent = (i + 1) + " / " + this.n;
+    this.foot.innerHTML = this.o.foot(it, i);
+    if (this.foot.animate && !reduced()) this.foot.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 360, easing: "ease-out" });
+    if (this.o.onPaint) this.o.onPaint(it, this);
+  };
+  Ticket.prototype.to = function (p) {
+    var self = this, d = p - this.pos;
+    clearTimeout(this.settleT);
+    this.settle(); /* a move made mid-way starts from the middle copy */
+    this.pos = Math.max(0, Math.min(3 * this.n - 1, this.pos + d));
+    this.place(true);
+    this.info();
+    this.settleT = setTimeout(function () { self.settle(); }, reduced() ? 0 : MOVE_MS + 30);
+  };
+  Ticket.prototype.select = function (id) {
+    var k; for (k = 0; k < this.n; k++) if (this.o.items[k].id === id) break;
+    if (k === this.n) return;
+    this.stop(); this.settle();
+    var best = k + this.n, self = this;
+    [k, k + this.n, k + 2 * this.n].forEach(function (c) { if (Math.abs(c - self.pos) < Math.abs(best - self.pos)) best = c; });
+    this.to(best);
+  };
+  Ticket.prototype.refresh = function () { this.cur = -1; this.info(); };
+  Ticket.prototype.start = function () {
+    var self = this; this.halt();
     this.timer = setInterval(function () {
-      /* turn only while the ticket is on screen and the tab is in front, so nobody arrives mid-swap */
+      /* only while the reel is on screen, the tab in front and the pointer elsewhere */
       var r = self.root.getBoundingClientRect();
-      if (document.hidden || r.bottom < 0 || r.top > innerHeight) return;
-      self.go(self.i + 1, true);
+      if (document.hidden || self.hover || r.bottom < 0 || r.top > innerHeight) return;
+      self.to(self.pos + 1);
     }, this.o.auto);
     this.setPause(true);
   };
   Ticket.prototype.halt = function () { clearInterval(this.timer); this.timer = null; this.setPause(false); };
-  Ticket.prototype.stop = function () { this.touched = true; this.halt(); };
+  Ticket.prototype.stop = function () { this.halt(); };
   Ticket.prototype.setPause = function (running) {
     if (!this.pauseBtn) return;
     this.pauseBtn.setAttribute("aria-pressed", running ? "false" : "true");
@@ -148,44 +230,6 @@
     this.pauseBtn.innerHTML = running
       ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9"/></svg>'
       : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg>';
-  };
-  Ticket.prototype.go = function (i, auto) { this.paint(((i % this.n) + this.n) % this.n, true, i < this.i && !auto ? -1 : 1); };
-  Ticket.prototype.select = function (id) { for (var k = 0; k < this.n; k++) if (this.o.items[k].id === id) { this.stop(); this.paint(k, true, k < this.i ? -1 : 1); return; } };
-  Ticket.prototype.refresh = function () { this.foot.innerHTML = this.o.foot(this.o.items[this.i], this.i); if (this.o.onPaint) this.o.onPaint(this.o.items[this.i], this); };
-  Ticket.prototype.paint = function (i, animate, dir) {
-    var self = this, it = this.o.items[i];
-    var swap = function () {
-      self.i = i;
-      self.body.innerHTML = self.o.body(it);
-      self.foot.innerHTML = self.o.foot(it, i);
-      [[self.prev, i - 1], [self.next, i + 1]].forEach(function (p) {
-        if (!p[0]) return;
-        var s = self.o.side(self.o.items[((p[1] % self.n) + self.n) % self.n]);
-        p[0].innerHTML = '<span class="ticket-side__label">' + esc(s.label) + '</span><span class="ticket-side__media"><img src="' + s.img + '" alt="" width="600" height="400" loading="lazy"></span>';
-        p[0].setAttribute("aria-label", (p[1] < i ? "Previous: " : "Next: ") + s.label);
-      });
-      if (self.count) self.count.textContent = (i + 1) + " / " + self.n;
-      if (self.o.onPaint) self.o.onPaint(it, self);
-    };
-    if (!animate || reduced() || !this.body.animate) { this.tok = (this.tok || 0) + 1; swap(); return; }
-    dir = dir || 1;
-    var out = { transform: "translateX(" + (-28 * dir) + "px)", opacity: 0 }, inn = { transform: "translateX(" + (28 * dir) + "px)", opacity: 0 };
-    /* the card's middle slides; the neighbours only fade, so they never leave their columns */
-    var moving = [this.body, this.prev, this.next].filter(Boolean);
-    var fadeOut = { opacity: 0 }, fadeIn = { opacity: 0 };
-    var anims = moving.map(function (el, k) { return el.animate([{ transform: "none", opacity: 1 }, k ? fadeOut : out], { duration: 220, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }); });
-    /* the latest choice wins: a swap still on its way is dropped */
-    var tok = this.tok = (this.tok || 0) + 1;
-    setTimeout(function () {
-      if (tok !== self.tok) return;
-      swap();
-      moving.forEach(function (el, k) {
-        anims[k].cancel();
-        el.animate([k ? fadeIn : inn, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.16,1,.3,1)", delay: k * 40, fill: "backwards" });
-      });
-      var img = $("img", self.body);
-      if (img) img.animate([{ transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 900, easing: "cubic-bezier(.16,1,.3,1)" });
-    }, 220);
   };
 
   /* ---------- the stay fields (arrival, departure, guests) ---------- */

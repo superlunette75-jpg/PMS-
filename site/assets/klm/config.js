@@ -9,7 +9,7 @@ window.KLM_CONFIG = {
      guests go: {checkin} {checkout} (YYYY-MM-DD) {adults} {children} {lang}. Example of the usual shape:
      "https://book.octorate.com/octobook/site/reservation/result.xhtml?codice=XXXXX&checkin={checkin}&checkout={checkout}&pax={adults}&lang={lang}"
      Left empty, "Book this suite" opens WhatsApp with the suite and the dates written out for the reception. */
-  octorateUrl: "",
+  octorateUrl: "https://book.octorate.com/octobook/site/reservation/result.xhtml?siteKey=octosite696960&lang={lang}&checkin={checkin}&checkout={checkout}&pax={adults}",
 
   /* Contacts from the riad. */
   whatsapp: "212669159387",

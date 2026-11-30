@@ -33,7 +33,7 @@
 
   /* ---- the suites ticket ---- */
   var suites = new K.Ticket($("[data-ticket=suites]"), {
-    items: K.SUITES, auto: 3200,
+    items: K.SUITES, auto: 3000,
     body: function (s) {
       return '<p class="ticket__name">Suite ' + esc(s.name) + " <small>" + esc(s.cls) + " · " + esc(s.ar) + "</small></p>" +
         '<p class="ticket__facts">' + esc(facts(s)) + "</p>" +
