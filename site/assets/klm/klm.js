@@ -121,7 +121,8 @@
     for (k = 0; k < 3 * this.n; k++) all.push(opts.items[k % this.n]);
     this.wtrack = document.createElement("div"); this.wtrack.className = "reel__wtrack";
     this.wtrack.innerHTML = all.map(function (it) { return '<div class="reel__wcard">' + opts.body(it) + "</div>"; }).join("");
-    this.win.innerHTML = ""; this.win.appendChild(this.wtrack);
+    this.clip = document.createElement("div"); this.clip.className = "reel__clip"; this.clip.appendChild(this.wtrack);
+    this.win.innerHTML = ""; this.win.appendChild(this.clip); /* the track slides inside the window's padding, never under it */
     this.wcards = $$(".reel__wcard", this.wtrack);
     if (this.strip) {
       this.track = document.createElement("div"); this.track.className = "reel__track";
@@ -153,8 +154,8 @@
     else if (this.pauseBtn) this.pauseBtn.hidden = true;
   }
   Ticket.prototype.layout = function () {
-    var w = this.win.clientWidth; /* each card carries the window's side padding, so cards meet edge to edge */
-    this.ww = w; this.wgap = 0;
+    var w = this.clip.clientWidth;
+    this.ww = w; this.wgap = 48;
     this.wtrack.style.gap = this.wgap + "px";
     this.wcards.forEach(function (c) { c.style.width = w + "px"; });
     if (this.track) {
