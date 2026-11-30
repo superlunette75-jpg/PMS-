@@ -44,13 +44,13 @@
   var suites = new K.Ticket($("[data-ticket=suites]"), {
     items: K.SUITES, auto: 3000,
     body: function (s) {
-      var m = R + "img/" + K.photo(s, "-m") + ".jpg", sm = R + "img/" + K.photo(s, "-s") + ".jpg";
+      var m = R + "img/" + K.photo(s, "-m") + ".webp", sm = R + "img/" + K.photo(s, "-s") + ".webp";
       return '<p class="ticket__name">' + esc(T("suite_name", { name: s.name })) + " <small>" + esc(s.cls) + " · " + esc(s.ar) + "</small></p>" +
         '<p class="ticket__facts">' + esc(facts(s)) + ' <button class="link ticket__photos" type="button" data-gallery="' + s.id + '">' + T("see_photos", { n: K.galleryCount(s.id) }) + "</button></p>" +
-        '<figure class="ticket__media" data-gallery="' + s.id + '"><img src="' + m + '" srcset="' + sm + " 600w, " + m + ' 900w" sizes="(max-width: 639px) calc(100vw - 48px), 420px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
+        '<figure class="ticket__media" data-gallery="' + s.id + '"><img src="' + m + '" srcset="' + sm + " 800w, " + m + ' 1200w" sizes="(max-width: 639px) calc(100vw - 48px), 420px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
     },
     foot: function (s) { return priceLine(s) + bookBtn(s); },
-    side: function (s) { return { label: s.name, img: R + "img/" + K.photo(s, "-s") + ".jpg" }; }
+    side: function (s) { return { label: s.name, img: R + "img/" + K.photo(s, "-s") + ".webp" }; }
   });
 
   /* ---- live availability: only the suites free on the chosen dates ---- */
@@ -133,10 +133,10 @@
   var extras = new K.Ticket($("[data-ticket=extras]"), {
     items: K.EXTRAS, auto: 0,
     body: function (x) {
-      var m = R + "img/" + x.img + "-m.jpg", sm = R + "img/" + x.img + "-s.jpg";
+      var m = R + "img/" + x.img + "-m.webp", sm = R + "img/" + x.img + "-s.webp";
       return '<p class="ticket__name">' + esc(x.name) + "</p>" +
         '<p class="ticket__facts">' + esc(x.text) + " " + esc(x.price) + ".</p>" +
-        '<figure class="ticket__media"><img src="' + m + '" srcset="' + sm + " 600w, " + m + ' 900w" sizes="(max-width: 1023px) calc(100vw - 48px), 540px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(x.alt) + '"></figure>';
+        '<figure class="ticket__media"><img src="' + m + '" srcset="' + sm + " 800w, " + m + ' 1200w" sizes="(max-width: 1023px) calc(100vw - 48px), 540px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(x.alt) + '"></figure>';
     },
     foot: function (x) {
       var st = stay.get();
@@ -146,7 +146,7 @@
       return '<p class="ticket__price">' + esc(x.price) + "<small>" + T("confirm_wa") + "</small></p>" +
         '<a class="btn btn--primary" href="' + esc(K.wa(lines.join("\n"))) + '" target="_blank" rel="noopener">' + T("send_request") + "</a>";
     },
-    side: function (x) { return { label: x.name, img: R + "img/" + x.img + "-s.jpg" }; }
+    side: function (x) { return { label: x.name, img: R + "img/" + x.img + "-s.webp" }; }
   });
   stay.on(function () { extras.refresh(); });
   $$("[data-extra]").forEach(function (a) { a.addEventListener("click", function () { extras.select(a.getAttribute("data-extra")); }); });

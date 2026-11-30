@@ -50,3 +50,9 @@ Publier le dossier `site/` (fichier `netlify.toml` inclus : redirection `/agenci
 - Quand le client choisit ses dates, le site demande à la fonction `prices?action=avail` quelles suites sont libres : elle lit la page publique du moteur Octorate (les offres schema.org), garde la réponse 10 minutes, et renvoie le prix total (non remboursable) et le prix avec annulation gratuite. Le site n'affiche que les suites libres.
 - « Réserver cette suite » ouvre le moteur sur la suite seule (`&room=`, numéros dans `config.js` > `octorateRooms`) avec les dates et la langue.
 - Si Octorate change sa page, la fonction répond une erreur et le site dit simplement que le moteur affiche les disponibilités.
+
+## Photos (WebP, nettes et légères)
+Toutes les photos du site sont en WebP, refaites depuis les fichiers d'origine (archive et dossier « Par pièce »), pas depuis des copies : 2400 px pour les grandes photos pleine largeur (avec une version 1600 et 1000 px que le navigateur choisit selon l'écran), 1800/1200/800 px pour les suites, 1800 px pour les galeries. La liste « photo du site → fichier d'origine » est dans `scripts/site_images.json`.
+Pour ajouter ou refaire une photo : ajoutez la ligne dans ce fichier, puis
+`npm i --prefix ~/.cache/klm-img sharp` (une seule fois) et `NODE_PATH=~/.cache/klm-img/node_modules node scripts/build_site_images.mjs` (`--force` pour tout refaire).
+Sans outil : squoosh.app (WebP, qualité 75 environ) donne le même résultat, une photo à la fois.

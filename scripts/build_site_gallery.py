@@ -1,3 +1,4 @@
+# NOTE: photos are now WebP, built from the originals by scripts/build_site_images.mjs; this script only writes gallery.js.
 # Builds the suite galleries for the website: wide-angle shots (retouched, Downloads/archive) first,
 # then the riad's own selection (KLM sub-folders). Output: site/img/g/<suite>/NN-{l,t}.jpg, the main
 # wide photo site/img/<sN>-w{,-m,-s}.jpg, and site/assets/klm/gallery.js.
@@ -36,14 +37,14 @@ for s, ids in WIDE.items():
     srcs += [("klm", f) for f in sorted(glob.glob(f"{TR}/{KLM[s]}/*/*.jpg"))]
     items = []
     for n, (kind, src) in enumerate(srcs, 1):
-        l, t = f"{d}/{n:02d}-l.jpg", f"{d}/{n:02d}-t.jpg"
-        if not os.path.exists(l): sips(src, l, 1600, 62)
-        if not os.path.exists(t): sips(src, t, 520, 60)
-        w, h = dims(t); items.append({"l": f"img/g/{s}/{n:02d}-l.jpg", "t": f"img/g/{s}/{n:02d}-t.jpg", "w": w, "h": h, "wide": kind == "wide"})
+        l, t = f"{d}/{n:02d}-l.webp", f"{d}/{n:02d}-t.webp"
+        # the photos themselves are built as WebP by scripts/build_site_images.mjs (list: scripts/site_images.json)
+        if not os.path.exists(t): sys.exit(f"missing {t}: add g/{os.path.basename(d)}/{n:02d}-l -> {src} to scripts/site_images.json, then run build_site_images.mjs")
+        w, h = dims(t); items.append({"l": f"img/g/{s}/{n:02d}-l.webp", "t": f"img/g/{s}/{n:02d}-t.webp", "w": w, "h": h, "wide": kind == "wide"})
     out[s] = items
     if ids:  # the main wide photo, used on the ticket and the tile
         src = hf(ids[0]); b = f"{SITE}/img/s{NUM[s]}-w"
-        sips(src, b + ".jpg", 1600, 62); sips(src, b + "-m.jpg", 900, 64); sips(src, b + "-s.jpg", 600, 62)
+        pass  # main wide photo: built by scripts/build_site_images.mjs
     print(s, len(items))
 with open(f"{SITE}/assets/klm/gallery.js", "w") as f:
     f.write("/* Suite galleries, built by a script from the riad's photographs: wide shots first. Do not edit by hand. */\n")

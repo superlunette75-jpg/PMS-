@@ -94,10 +94,10 @@
         body: function (s) {
           return '<p class="ticket__name">' + esc(T("suite_name", { name: s.name })) + " <small>" + esc(s.cls) + " · " + esc(s.ar) + "</small></p>" +
             '<p class="ticket__facts">' + esc(facts(s)) + ' <button class="link ticket__photos" type="button" data-gallery="' + s.id + '">' + T("see_photos", { n: K.galleryCount(s.id) }) + "</button></p>" +
-            '<figure class="ticket__media"><img src="' + IMG + K.photo(s, "-m") + '.jpg" srcset="' + IMG + K.photo(s, "-s") + '.jpg 600w, ' + IMG + K.photo(s, "-m") + '.jpg 900w" sizes="(max-width: 639px) calc(100vw - 48px), 420px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
+            '<figure class="ticket__media"><img src="' + IMG + K.photo(s, "-m") + '.webp" srcset="' + IMG + K.photo(s, "-s") + '.webp 800w, ' + IMG + K.photo(s, "-m") + '.webp 1200w" sizes="(max-width: 639px) calc(100vw - 48px), 420px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
         },
         foot: foot,
-        side: function (s) { return { label: s.name, img: IMG + K.photo(s, "-s") + ".jpg" }; }
+        side: function (s) { return { label: s.name, img: IMG + K.photo(s, "-s") + ".webp" }; }
       });
       $("[data-ticket=suites]").addEventListener("click", function (e) { var g = e.target.closest("[data-gallery]"); if (g && K.openGallery) K.openGallery(g.getAttribute("data-gallery")); });
       state.stay.on(function () {

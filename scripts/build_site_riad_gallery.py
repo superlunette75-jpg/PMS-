@@ -1,3 +1,4 @@
+# NOTE: photos are now WebP, built from the originals by scripts/build_site_images.mjs; this script only writes gallery.js.
 # Galleries of the riad's shared spaces + the hosts photo. Adds to site/assets/klm/gallery.js (keeps the suites).
 import glob, json, os, subprocess, sys
 SITE = "/Users/zheo/Desktop/Casteliyo claude/kasbah-la-moun/site"
@@ -31,17 +32,14 @@ for k, sp in SPACES.items():
         srcs += files
     items = []
     for n, src in enumerate(srcs, 1):
-        l, t = f"{d}/{n:02d}-l.jpg", f"{d}/{n:02d}-t.jpg"
-        if not os.path.exists(l): sips(src, l, 1600, 62)
-        if not os.path.exists(t): sips(src, t, 520, 60)
-        w, h = dims(t); items.append({"l": f"img/g/{k}/{n:02d}-l.jpg", "t": f"img/g/{k}/{n:02d}-t.jpg", "w": w, "h": h, "wide": n <= len(sp["wide"])})
+        l, t = f"{d}/{n:02d}-l.webp", f"{d}/{n:02d}-t.webp"
+        # the photos themselves are built as WebP by scripts/build_site_images.mjs (list: scripts/site_images.json)
+        if not os.path.exists(t): sys.exit(f"missing {t}: add g/{os.path.basename(d)}/{n:02d}-l -> {src} to scripts/site_images.json, then run build_site_images.mjs")
+        w, h = dims(t); items.append({"l": f"img/g/{k}/{n:02d}-l.webp", "t": f"img/g/{k}/{n:02d}-t.webp", "w": w, "h": h, "wide": n <= len(sp["wide"])})
     data[k] = items
     print(k, len(items))
 # the hosts in the palm patio, and full-width riad photographs for the glass sections
-sips(HOSTS, f"{SITE}/img/hosts.jpg", 1800, 62); sips(HOSTS, f"{SITE}/img/hosts-m.jpg", 1000, 62)
-for name, i in (("riad-patio-wide", "1124_144016"), ("riad-night", "1124_154105"), ("riad-pool-wide", "1124_184508")):
-    src = hf(i)
-    if src: sips(src, f"{SITE}/img/{name}.jpg", 1800, 60); sips(src, f"{SITE}/img/{name}-m.jpg", 1000, 60)
+# (the hosts photo and the full-width riad photos are built by scripts/build_site_images.mjs)
 with open(f"{SITE}/assets/klm/gallery.js", "w") as f:
     f.write("/* Galleries of the suites and of the riad's shared spaces, built by scripts/build_site_gallery.py and riad.py. Do not edit by hand. */\n")
     f.write("window.KLM_GALLERY = " + json.dumps(data, separators=(",", ":")) + ";\n")

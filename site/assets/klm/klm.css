@@ -261,14 +261,32 @@ html.gal-open { overflow: hidden; }
 .btn.btn--glass:hover { background: #fff; transform: translateY(-1px); }
 .btn.btn--glass:active { transform: scale(.97); }
 
-/* the hero's booking bar, over the photograph (desktop and tablet) */
-.glass--book { position: absolute; z-index: 2; right: max(var(--gut, 120px), calc((100vw - 1200px) / 2)); top: calc(var(--nav) + var(--photo) - 24px); transform: translateY(-100%); width: min(640px, calc(100vw - 2 * var(--gut, 48px))); padding: 18px 20px 20px; }
+/* the hero: the palm patio over the whole first screen; the words, the button and the booking bar on one
+   liquid-glass panel at the bottom left */
+.hero--full { --photo: 0px; position: relative; color: #fff; background: #2b3a35; }
+.hero--full > .hero__bg { position: absolute; inset: var(--nav) 0 0 0; z-index: 0; display: block; overflow: hidden; }
+.hero--full > .hero__bg > img { display: block; width: 100%; height: 100%; max-width: none; border-radius: 0; object-fit: cover; object-position: var(--ly-pos, 50% 55%); }
+.hero--full > .wrap { position: relative; z-index: 1; }
+.hero--full > .wrap > .hero-text { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.glass--hero { width: min(660px, 100%); padding: 28px 28px 24px; display: grid; gap: 14px; }
+.glass--hero h1 { margin: 0; color: #fff; font-size: clamp(36px, 1.9vw + 26px, 54px); line-height: 1.08; max-width: 19ch; text-wrap: balance; }
+.glass--hero .hero__lead { margin: 0; color: rgba(255, 255, 255, .92); font-size: 18px; line-height: 1.5; max-width: 44ch; }
+.hero__book { margin-top: 4px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .24); }
+.hero__cta { display: none; }
+.glass--hero > .hero__cta { margin-top: 6px; }
+@media (max-width: 1023px) { .hero__book { display: none; } .hero__cta { display: flex; } }
+@media (max-width: 639px) {
+  main > .hero--full { padding: calc(var(--nav) + 16px) 0 calc(16px + var(--bar, 0px)); }
+  .glass--hero { padding: 22px 20px 20px; border-radius: 20px; gap: 12px; }
+  .glass--hero h1 { font-size: 34px; line-height: 1.12; }
+  .glass--hero .hero__lead { font-size: 16px; }
+  .hero__cta .btn { flex: 1; }
+}
 .glass__title { font: 400 22px/1.2 var(--font-display); margin: 0 0 10px; color: #fff !important; }
 .glass__fields { display: grid; grid-template-columns: 1fr 1fr 92px auto; gap: 10px; align-items: end; }
 .glass__fields .field { display: grid; gap: 4px; }
 .glass__fields label { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .9); }
 .glass__fields input, .glass__fields select { height: 48px; width: 100%; min-width: 0; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .88); color: var(--p-ink); font: 400 16px/1 var(--font-text); }
-@media (max-width: 1023px) { .glass--book { display: none; } }
 
 /* a section whose ground is a riad photograph */
 .glass-band { position: relative; overflow: clip; color: #fff; }
@@ -295,13 +313,19 @@ html.gal-open { overflow: hidden; }
 .glass-band--hosts .glass-band__bg img { object-position: 30% 60%; }
 .glass-band--hosts > .wrap { justify-content: flex-end; }
 .glass--hosts .btn { justify-self: start; }
+/* every space button the same size: equal rows, one label line, the same thumbnail */
+.glass-spaces { grid-auto-rows: 1fr; }
+.glass-spaces li { display: flex; }
+.glass--space b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.glass--space > span { min-width: 0; }
 @media (max-width: 1023px) { .glass-spaces { grid-template-columns: repeat(2, minmax(0, 1fr)); } .glass-spaces li:last-child { grid-column: 1 / -1; } }
 @media (max-width: 639px) {
   .glass--panel { padding: var(--s-5); border-radius: 18px; }
   .glass--panel p { font-size: 16px; }
-  .glass-spaces { gap: 8px; }
-  .glass--space { grid-template-columns: 44px 1fr; padding: 8px; gap: 10px; }
-  .glass--space img { width: 44px; height: 44px; }
+  .glass-spaces { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .glass-spaces li:last-child { grid-column: auto; }
+  .glass--space { grid-template-columns: 48px 1fr; padding: 8px 12px 8px 8px; gap: 12px; min-height: 64px; }
+  .glass--space img { width: 48px; height: 48px; }
   .glass-band--hosts .glass-band__bg img { object-position: 28% 50%; }
 }
 @media (prefers-reduced-motion: reduce) { .glass::before { transition: none; } .glass--space { transition: none; } }
