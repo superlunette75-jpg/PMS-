@@ -15,15 +15,18 @@
     { id: "amour", n: 7, name: "Amour", ar: "Houb", cls: "Royale", m2: 75, floor: "First floor", view: "Central patio and Majorelle terrace", bath: "Shower", beds: "200 cm bed", twin: false, terrace: true, note: "Private terrace with jacuzzi", img: "s7" },
     { id: "joie", n: 8, name: "Joie", ar: "Farah", cls: "Prestige", m2: 38, floor: "First floor", view: "The pool", bath: "Shower", beds: "180 cm bed", twin: false, terrace: true, note: "Private terrace, sunset over the pool", img: "s8" }
   ];
+  /* the main photograph of a suite: its wide-angle shot where one exists (all but Paix), else its best room photo.
+     size: "" (1600), "-m" (900), "-s" (600) */
+  function photo(s, size) { return (s.id === "paix" ? s.img + "-a" : s.img + "-w") + (size || ""); }
   var ALTS = {
     paix: "Suite Paix: a 180 cm bed under a gold headboard, damask walls and tall curtained windows",
-    harmonie: "Suite Harmonie: a 180 cm bed with two velvet chairs at its foot and grey damask walls",
-    gratitude: "Suite Gratitude: a floral daybed, a carved table and a Moroccan rug by the window",
-    lumiere: "Suite Lumière: a mustard headboard and, behind it, the open bathroom with a freestanding bath",
-    abondance: "Suite Abondance: a green velvet headboard, a mosaic marble floor and the alcove stairs",
-    clemence: "Suite Clémence: a violet sofa and armchairs, a rose headboard and a white bedroom",
-    amour: "Suite Amour: a long lounge, a coffee table and the bed under a rose headboard",
-    joie: "Suite Joie: a bed in navy and white beside carved cedar doors and an arched window"
+    harmonie: "Suite Harmonie from the door: the bed, a glass table and the grey damask wall",
+    gratitude: "Suite Gratitude seen whole: a floral daybed, a carved table and the bed",
+    lumiere: "Suite Lumière seen whole: the bed and, beside it, the freestanding bath",
+    abondance: "Suite Abondance seen whole: a green headboard, a sofa and the alcove",
+    clemence: "Suite Clémence seen whole: a violet sofa, the bed and a pink cabinet",
+    amour: "Suite Amour seen whole: the lounge, a coffee table and the bed under a rose headboard",
+    joie: "Suite Joie seen whole: a navy bed, an armchair and arched windows"
   };
 
   /* What a guest can add to a stay. Prices in MAD, as in the guest guide (guide/assets). */
@@ -288,5 +291,5 @@
   }
 
   window.KLM = { C: C, SUITES: SUITES, ALTS: ALTS, EXTRAS: EXTRAS, $: $, $$: $$, esc: esc, iso: iso, addDays: addDays, parseIso: parseIso, nights: nights,
-    money: money, longDate: longDate, wa: wa, fetchPrices: fetchPrices, fromPrice: fromPrice, stayPrice: stayPrice, bookingUrl: bookingUrl, Ticket: Ticket, stayFields: stayFields };
+    money: money, longDate: longDate, photo: photo, wa: wa, fetchPrices: fetchPrices, fromPrice: fromPrice, stayPrice: stayPrice, bookingUrl: bookingUrl, Ticket: Ticket, stayFields: stayFields };
 })();

@@ -53,7 +53,7 @@
   });
 
   /* ---------- the ticket: agency rate and request ---------- */
-  function facts(s) { return [s.m2 + " m²", s.floor, s.bath, s.beds, s.note].join(" · "); }
+  function facts(s) { return [s.m2 + " m²", s.floor, s.bath, s.beds].join(" · "); }
   function request(s) {
     var st = state.stay.get(), p = st.checkin && st.checkout ? K.stayPrice(state.data, s.id, st.checkin, st.checkout) : null;
     var lines = ["Agency booking request from " + state.agency + ".", "Suite " + s.name + " (" + s.cls + ")."];
@@ -92,12 +92,13 @@
         items: K.SUITES, auto: 0,
         body: function (s) {
           return '<p class="ticket__name">Suite ' + esc(s.name) + " <small>" + esc(s.cls) + " · " + esc(s.ar) + "</small></p>" +
-            '<p class="ticket__facts">' + esc(facts(s)) + "</p>" +
-            '<figure class="ticket__media"><img src="' + IMG + s.img + '-a-m.jpg" srcset="' + IMG + s.img + '-a-s.jpg 600w, ' + IMG + s.img + '-a-m.jpg 900w" sizes="(max-width: 639px) calc(100vw - 48px), 420px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
+            '<p class="ticket__facts">' + esc(facts(s)) + ' <button class="link ticket__photos" type="button" data-gallery="' + s.id + '">See the ' + K.galleryCount(s.id) + " photos</button></p>" +
+            '<figure class="ticket__media"><img src="' + IMG + K.photo(s, "-m") + '.jpg" srcset="' + IMG + K.photo(s, "-s") + '.jpg 600w, ' + IMG + K.photo(s, "-m") + '.jpg 900w" sizes="(max-width: 639px) calc(100vw - 48px), 420px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
         },
         foot: foot,
-        side: function (s) { return { label: s.name, img: IMG + s.img + "-a-s.jpg" }; }
+        side: function (s) { return { label: s.name, img: IMG + K.photo(s, "-s") + ".jpg" }; }
       });
+      $("[data-ticket=suites]").addEventListener("click", function (e) { var g = e.target.closest("[data-gallery]"); if (g && K.openGallery) K.openGallery(g.getAttribute("data-gallery")); });
       state.stay.on(function () {
         var st = state.stay.get();
         if (st.checkin && st.checkout && !K.stayPrice(state.data, "paix", st.checkin, st.checkout)) {
@@ -132,7 +133,7 @@
       }).join("") + "</tr>";
     }).join("") + "</tbody>";
     var t = $("[data-grid]"); t.innerHTML = '<caption class="sr-only">Agency rate per night and suite, in ' + esc(cur) + "</caption>" + head + body;
-    $$("[data-pick]", t).forEach(function (b) { b.addEventListener("click", function () { state.ticket.select(b.getAttribute("data-pick")); $("#book").scrollIntoView(); }); });
+    $$("[data-pick]", t).forEach(function (b) { b.addEventListener("click", function () { state.ticket.select(b.getAttribute("data-pick")); if (K.openGallery) K.openGallery(b.getAttribute("data-pick")); }); });
   }
   $$("[data-week]").forEach(function (b) {
     b.addEventListener("click", function () {

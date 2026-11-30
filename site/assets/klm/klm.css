@@ -119,7 +119,7 @@
 
 /* ---------- fitting the screens (layout check) ---------- */
 /* the ticket's photograph gives way on short screens so the ticket always ends inside its screen */
-.ticket__media, #extras .ticket__media { aspect-ratio: auto; height: clamp(150px, calc(100svh - 610px), 300px); }
+.ticket__media, #extras .ticket__media { aspect-ratio: auto; height: clamp(120px, calc(100svh - 630px), 290px); }
 #visit .pl-photo { aspect-ratio: 1 / 1; }
 #suites .section-head--split > h2 { flex: 1 1 300px; min-width: 0; }
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -175,3 +175,65 @@ html, body { overflow-x: clip; overscroll-behavior-x: none; max-width: 100%; }
 .reel__wcard img { -webkit-user-drag: none; pointer-events: none; }
 .reel__wtrack, .reel__track { backface-visibility: hidden; }
 @media (max-width: 359px) { .nav__logo { font-size: 17px; gap: var(--s-2); } .nav__actions .btn { padding-inline: var(--s-4); } }
+
+/* ---------- the ticket's two buttons ---------- */
+.ticket__btns { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.ticket__media[data-gallery] { cursor: zoom-in; }
+@media (max-width: 639px) { .ticket__btns { width: 100%; } .ticket__btns .btn { flex: 1 1 100%; } }
+
+/* ---------- a suite's gallery: full screen ---------- */
+html.gal-open { overflow: hidden; }
+.gal { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--p-bg); color: var(--p-ink); overflow: hidden; }
+.gal[open] { display: grid; grid-template-rows: auto 1fr; }
+.gal::backdrop { background: rgba(20, 28, 27, .6); }
+.gal[open] { animation: gal-in 320ms cubic-bezier(.16, 1, .3, 1); }
+@keyframes gal-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.gal__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-4) max(var(--s-5), (100vw - 1200px) / 2); border-bottom: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent); }
+.gal__bar h2 { font: 400 32px/1.1 var(--font-display); letter-spacing: var(--display-tracking); margin: 0; }
+.gal__eyebrow { margin: 0 0 var(--s-1); color: var(--p-muted); font-size: var(--t-small); }
+.gal__actions { display: flex; align-items: center; gap: var(--s-3); }
+.gal__x { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--p-ink) 22%, transparent); background: transparent; color: var(--p-ink); cursor: pointer; }
+.gal__x svg, .gal__nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.gal__body { overflow-y: auto; overscroll-behavior: contain; padding: var(--s-6) max(var(--s-5), (100vw - 1200px) / 2) var(--s-9); -webkit-overflow-scrolling: touch; }
+.gal__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4) var(--s-6); margin: 0 0 var(--s-7); }
+.gal__facts div { border-top: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent); padding-top: var(--s-3); }
+.gal__facts dt { font-size: var(--t-small); color: var(--p-muted); }
+.gal__facts dd { margin: var(--s-1) 0 0; font-size: 16px; }
+.gal__grid { list-style: none; margin: 0; padding: 0; columns: 3 280px; column-gap: var(--s-3); }
+.gal__grid li { break-inside: avoid; margin-bottom: var(--s-3); }
+.gal__grid li.is-lead { column-span: all; }
+.gal__grid li.is-lead img { aspect-ratio: 21 / 9; object-fit: cover; }
+.gal__grid button { all: unset; display: block; width: 100%; cursor: zoom-in; overflow: hidden; }
+.gal__grid button:focus-visible { outline: 2px solid var(--p-action); outline-offset: 3px; }
+.gal__grid img { display: block; width: 100%; height: auto; transition: transform 600ms var(--ease); }
+.gal__grid button:hover img { transform: scale(1.03); }
+.gal__view { position: relative; display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; min-height: 0; background: #141b1a; }
+.gal__view[hidden] { display: none; }
+.gal__stage { margin: 0; height: 100%; display: grid; place-items: center; overflow: hidden; touch-action: pan-y; padding: var(--s-4) 0 64px; }
+.gal__stage img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.gal__nav { width: 48px; height: 48px; justify-self: center; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(245, 241, 233, .35); background: rgba(20, 27, 26, .5); color: #f5f1e9; cursor: pointer; }
+.gal__count { position: absolute; left: 0; right: 0; bottom: var(--s-4); display: flex; justify-content: center; align-items: center; gap: var(--s-5); color: #f5f1e9; font-size: 15px; font-variant-numeric: tabular-nums; }
+.gal__back { min-height: 44px; padding: 0 var(--s-4); border: 1px solid rgba(245, 241, 233, .35); border-radius: var(--r-btn, 2px); background: transparent; color: #f5f1e9; font: 500 15px var(--font-text); cursor: pointer; }
+@media (max-width: 1023px) { .gal__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .gal__bar { padding: var(--s-3) var(--s-4); }
+  .gal__bar h2 { font-size: 24px; }
+  .gal__actions .btn { display: none; }
+  .gal__body { padding: var(--s-5) var(--s-4) var(--s-8); }
+  .gal__grid { columns: 2; column-gap: var(--s-2); }
+  .gal__grid li { margin-bottom: var(--s-2); }
+  .gal__grid li.is-lead img { aspect-ratio: 4 / 3; }
+  .gal__view { grid-template-columns: 1fr; }
+  .gal__nav { position: absolute; bottom: var(--s-3); z-index: 1; }
+  .gal__nav--prev { left: var(--s-4); } .gal__nav--next { right: var(--s-4); }
+  .gal__stage { padding-bottom: 72px; }
+}
+@media (prefers-reduced-motion: reduce) { .gal[open] { animation: none; } .gal__grid img { transition: none; } }
+.ticket__photos { font: 500 16px/1.5 var(--font-text); color: var(--p-action); background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.ticket__photos:hover { text-decoration-thickness: 2px; }
+@media (max-height: 820px) and (min-width: 1024px) { .ticket__name { font-size: 26px; } .ticket__lead { font-size: 24px; } }
+/* each tile: the suite's name, then its price on a line of its own (MAD prices are long) */
+#suites .tile__head { display: grid; gap: 2px; }
+#suites .tile__price { font-size: 16px; }
+@media (min-width: 1024px) and (max-width: 1279px) { #suites .tile__facts { display: none; } }
+@media (max-width: 639px) { .ticket__media { height: 140px; } }

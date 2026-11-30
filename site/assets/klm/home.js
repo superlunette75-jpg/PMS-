@@ -10,7 +10,7 @@
 
   var stay = K.stayFields($("[data-stay]"));
 
-  function facts(s) { return [s.m2 + " m²", s.floor, s.bath, s.beds, s.note].join(" · "); }
+  function facts(s) { return [s.m2 + " m²", s.floor, s.bath, s.beds].join(" · "); }
   function priceLine(s) {
     var st = stay.get();
     if (prices) {
@@ -36,17 +36,22 @@
     items: K.SUITES, auto: 3000,
     body: function (s) {
       return '<p class="ticket__name">Suite ' + esc(s.name) + " <small>" + esc(s.cls) + " · " + esc(s.ar) + "</small></p>" +
-        '<p class="ticket__facts">' + esc(facts(s)) + "</p>" +
-        '<figure class="ticket__media"><img src="img/' + s.img + '-a-m.jpg" srcset="img/' + s.img + '-a-s.jpg 600w, img/' + s.img + '-a-m.jpg 900w" sizes="(max-width: 639px) calc(100vw - 48px), 420px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
+        '<p class="ticket__facts">' + esc(facts(s)) + ' <button class="link ticket__photos" type="button" data-gallery="' + s.id + '">See the ' + K.galleryCount(s.id) + " photos</button></p>" +
+        '<figure class="ticket__media" data-gallery="' + s.id + '"><img src="img/' + K.photo(s, "-m") + '.jpg" srcset="img/' + K.photo(s, "-s") + '.jpg 600w, img/' + K.photo(s, "-m") + '.jpg 900w" sizes="(max-width: 639px) calc(100vw - 48px), 420px" width="900" height="600" loading="lazy" decoding="async" alt="' + esc(K.ALTS[s.id]) + '"></figure>';
     },
     foot: function (s) { return priceLine(s) + bookBtn(s); },
-    side: function (s) { return { label: s.name, img: "img/" + s.img + "-a-s.jpg" }; }
+    side: function (s) { return { label: s.name, img: "img/" + K.photo(s, "-s") + ".jpg" }; }
   });
   stay.on(function () { suites.refresh(); });
 
-  /* a tile, a nav card or a link puts its suite on the ticket */
-  function pick(id) { suites.select(id); var t = $("#suites"); if (t) t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
-  $$("[data-pick]").forEach(function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-pick")); }); });
+  /* a suite's gallery: from its tile, the ticket's photograph or its "See the photos" button */
+  function gallery(id) {
+    var s = K.SUITES.filter(function (x) { return x.id === id; })[0];
+    suites.select(id);
+    if (K.openGallery) K.openGallery(id, { book: K.bookingUrl(s, stay.get()) });
+  }
+  $$("[data-pick]").forEach(function (b) { b.addEventListener("click", function () { gallery(b.getAttribute("data-pick")); }); });
+  $("[data-ticket=suites]").addEventListener("click", function (e) { var g = e.target.closest("[data-gallery]"); if (g) gallery(g.getAttribute("data-gallery")); });
   $$("a[data-suite]").forEach(function (a) { a.addEventListener("click", function () { suites.select(a.getAttribute("data-suite")); }); });
 
   /* ---- the add-ons ticket ---- */
