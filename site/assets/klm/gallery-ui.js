@@ -49,18 +49,27 @@
     stage.addEventListener("pointerup", function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(state.i + (dx < 0 ? 1 : -1)); });
   }
 
+  /* the riad's shared spaces (facts from kasbahlamoun.com and the guest guide) */
+  var SPACES = {
+    patio: { title: "The patios", sub: "Three patios", facts: [["Palm patio", "A date palm in a round green-tiled fountain"], ["Glass-roof patio", "Armchairs around a tiled fireplace"], ["Garden", "Bamboo, banana trees and lanterns"]] },
+    pool: { title: "Pool and terrace", sub: "Heated pool", facts: [["Pool", "Heated, between pink arcades"], ["Terrace", "Loungers, a dining room under arches"], ["Breakfast", "Included, served until noon"]] },
+    spa: { title: "Hammam and spa", sub: "Private for two", facts: [["Hammam", "Traditional, 45 minutes, 400 MAD"], ["Massages", "From 500 MAD"], ["Signature ritual", "2 hours, 1,000 MAD"]] },
+    salon: { title: "The salon", sub: "Library and fireplace", facts: [["Salon", "Leather armchairs by the fireplace"], ["Welcome", "Mint tea and pastries on arrival"], ["Wi-Fi", "In the whole riad"]] },
+    night: { title: "The riad at night", sub: "Lanterns and the lit pool", facts: [["Dinner", "495 MAD a person, on reservation"], ["The patio", "Lit palm and fountain"], ["The pool", "Lit after sunset"]] }
+  };
+  var label = function (id) { var s = K.SUITES.filter(function (x) { return x.id === id; })[0]; return s ? "Suite " + s.name : (SPACES[id] || {}).title || ""; };
   function open(id, opts) {
-    var s = K.SUITES.filter(function (x) { return x.id === id; })[0];
+    var s = K.SUITES.filter(function (x) { return x.id === id; })[0], sp = SPACES[id];
     var list = (window.KLM_GALLERY || {})[id] || [];
-    if (!s || !list.length) return;
+    if ((!s && !sp) || !list.length) return;
     if (!dlg) build();
     state.id = id; state.list = list;
-    dlg.querySelector("[data-g-title]").textContent = "Suite " + s.name;
-    dlg.querySelector("[data-g-sub]").textContent = s.cls + " · " + s.ar + " · " + list.length + " photographs";
-    dlg.querySelector("[data-g-facts]").innerHTML = facts(s).map(function (f) { return "<div><dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd></div>"; }).join("");
+    dlg.querySelector("[data-g-title]").textContent = label(id);
+    dlg.querySelector("[data-g-sub]").textContent = (s ? s.cls + " · " + s.ar : sp.sub) + " · " + list.length + " photographs";
+    dlg.querySelector("[data-g-facts]").innerHTML = (s ? facts(s) : sp.facts).map(function (f) { return "<div><dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd></div>"; }).join("");
     dlg.querySelector("[data-g-grid]").innerHTML = list.map(function (p, i) {
       return '<li' + (i === 0 ? ' class="is-lead"' : "") + '><button type="button" data-g-i="' + i + '" aria-label="Open photograph ' + (i + 1) + " of " + list.length + '">' +
-        '<img src="' + root + p.t + '" width="' + p.w + '" height="' + p.h + '" alt="Suite ' + esc(s.name) + ", photograph " + (i + 1) + '" loading="' + (i < 6 ? "eager" : "lazy") + '" decoding="async"></button></li>';
+        '<img src="' + root + p.t + '" width="' + p.w + '" height="' + p.h + '" alt="' + esc(label(id)) + ", photograph " + (i + 1) + '" loading="' + (i < 6 ? "eager" : "lazy") + '" decoding="async"></button></li>';
     }).join("");
     var book = dlg.querySelector("[data-g-book]");
     if (opts && opts.book) { book.href = opts.book; book.hidden = false; } else book.hidden = true;
@@ -84,8 +93,7 @@
   function show(i, first) {
     var n = state.list.length; i = ((i % n) + n) % n; state.i = i;
     var p = state.list[i], img = dlg.querySelector("[data-g-img]");
-    var s = K.SUITES.filter(function (x) { return x.id === state.id; })[0];
-    img.src = root + p.l; img.alt = "Suite " + s.name + ", photograph " + (i + 1) + " of " + n;
+    img.src = root + p.l; img.alt = label(state.id) + ", photograph " + (i + 1) + " of " + n;
     dlg.querySelector("[data-g-count]").textContent = (i + 1) + " / " + n;
     if (!first && img.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) img.animate([{ opacity: .4, transform: "scale(.985)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
     [i + 1, i - 1].forEach(function (k) { var q = state.list[((k % n) + n) % n]; var pre = new Image(); pre.src = root + q.l; }); /* the neighbours load ahead */

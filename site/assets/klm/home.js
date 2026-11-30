@@ -54,6 +54,34 @@
   $("[data-ticket=suites]").addEventListener("click", function (e) { var g = e.target.closest("[data-gallery]"); if (g) gallery(g.getAttribute("data-gallery")); });
   $$("a[data-suite]").forEach(function (a) { a.addEventListener("click", function () { suites.select(a.getAttribute("data-suite")); }); });
 
+  /* ---- the riad's spaces: each glass card opens its gallery ---- */
+  $$("[data-space]").forEach(function (b) { b.addEventListener("click", function () { if (K.openGallery) K.openGallery(b.getAttribute("data-space"), { book: K.bookingUrl({ name: "", cls: "" }, stay.get()) }); }); });
+  $$("[data-count]").forEach(function (el) { var n = K.galleryCount(el.getAttribute("data-count")); if (n) el.textContent = n + " photos"; });
+
+  /* ---- the hero's glass booking bar: opens the booking engine with the dates ---- */
+  var hb = $("[data-hero-book]");
+  if (hb) {
+    var hs = K.stayFields(hb);
+    hb.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var st = hs.get();
+      /* the suites section takes the same dates, so its rates follow */
+      [["checkin", st.checkin], ["checkout", st.checkout], ["adults", st.adults]].forEach(function (p) { var f = $("[data-stay] [name=" + p[0] + "]"); if (f && p[1]) { f.value = p[1]; f.dispatchEvent(new Event("change")); } });
+      if (C.octorateUrl) window.open(K.bookingUrl({ name: "", cls: "" }, st), "_blank", "noopener");
+      else $("#suites").scrollIntoView();
+    });
+  }
+
+  /* ---- liquid glass: the light follows the pointer across each panel ---- */
+  if (matchMedia("(hover: hover)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    $$(".glass").forEach(function (el) {
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", (e.clientX - r.left) + "px"); el.style.setProperty("--my", (e.clientY - r.top) + "px");
+      });
+    });
+  }
+
   /* ---- the add-ons ticket ---- */
   var extrasRoot = $("[data-ticket=extras]");
   var extras = new K.Ticket(extrasRoot, {

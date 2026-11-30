@@ -237,3 +237,73 @@ html.gal-open { overflow: hidden; }
 #suites .tile__price { font-size: 16px; }
 @media (min-width: 1024px) and (max-width: 1279px) { #suites .tile__facts { display: none; } }
 @media (max-width: 639px) { .ticket__media { height: 140px; } }
+
+/* ---------- liquid glass: frosted panels over the riad's photographs ---------- */
+.glass {
+  --mx: 30%; --my: 0%;
+  position: relative; isolation: isolate; overflow: hidden; color: #fff;
+  border-radius: 22px; border: 1px solid rgba(255, 255, 255, .32);
+  background: linear-gradient(140deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .07) 42%, rgba(255, 255, 255, .03) 70%), rgba(16, 26, 25, .42);
+  -webkit-backdrop-filter: blur(22px) saturate(175%); backdrop-filter: blur(22px) saturate(175%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 1px rgba(255, 255, 255, .12), inset 1px 0 0 rgba(255, 255, 255, .12), 0 24px 60px -24px rgba(0, 0, 0, .55);
+}
+/* the light that rolls over the glass, following the pointer */
+.glass::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55; transition: opacity 400ms ease;
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255, 255, 255, .26), transparent 46%); }
+.glass:hover::before { opacity: 1; }
+/* a fine bright rim at the top edge, as on curved glass */
+.glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 18%); mix-blend-mode: soft-light; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgba(16, 26, 25, .82); } }
+.glass h2 { color: #fff; }
+.glass p { color: rgba(255, 255, 255, .92); }
+.btn.btn--glass { background: rgba(255, 255, 255, .92); color: var(--p-accent); border: 0; border-radius: 999px; min-height: 48px; padding-inline: 24px; font-weight: 500; box-shadow: 0 6px 20px -8px rgba(0, 0, 0, .4); transition: transform 160ms ease, background 200ms ease; }
+.btn.btn--glass:hover { background: #fff; transform: translateY(-1px); }
+.btn.btn--glass:active { transform: scale(.97); }
+
+/* the hero's booking bar, over the photograph (desktop and tablet) */
+.glass--book { position: absolute; z-index: 2; right: max(var(--gut, 120px), calc((100vw - 1200px) / 2)); top: calc(var(--nav) + var(--photo) - 24px); transform: translateY(-100%); width: min(640px, calc(100vw - 2 * var(--gut, 48px))); padding: 18px 20px 20px; }
+.glass__title { font: 400 22px/1.2 var(--font-display); margin: 0 0 10px; color: #fff !important; }
+.glass__fields { display: grid; grid-template-columns: 1fr 1fr 92px auto; gap: 10px; align-items: end; }
+.glass__fields .field { display: grid; gap: 4px; }
+.glass__fields label { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .9); }
+.glass__fields input, .glass__fields select { height: 48px; width: 100%; min-width: 0; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .88); color: var(--p-ink); font: 400 16px/1 var(--font-text); }
+@media (max-width: 1023px) { .glass--book { display: none; } }
+
+/* a section whose ground is a riad photograph */
+.glass-band { position: relative; overflow: clip; color: #fff; }
+.glass-band__bg, .glass-band__bg img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.glass-band__bg img { object-fit: cover; object-position: 50% 55%; }
+.glass-band > .wrap { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6); }
+.glass--panel { max-width: 520px; padding: var(--s-6); display: grid; gap: var(--s-4); }
+.glass--panel h2 { margin: 0; }
+.glass--panel p { margin: 0; font-size: 17px; line-height: 1.55; }
+.glass__facts { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s-5); flex-wrap: wrap; font-size: 15px; }
+.glass__facts b { font: 400 30px/1 var(--font-display); margin-right: 6px; }
+.glass-spaces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-3); }
+.glass--space { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 12px; width: 100%; padding: 10px; cursor: pointer;
+  position: relative; isolation: isolate; overflow: hidden; color: #fff; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .32);
+  background: linear-gradient(140deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .07) 42%, rgba(255, 255, 255, .03) 70%), rgba(16, 26, 25, .42);
+  -webkit-backdrop-filter: blur(22px) saturate(175%); backdrop-filter: blur(22px) saturate(175%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 18px 40px -22px rgba(0, 0, 0, .6); transition: transform 260ms cubic-bezier(.16, 1, .3, 1), border-color 260ms ease; }
+.glass--space:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, .6); }
+.glass--space:active { transform: scale(.98); }
+.glass--space:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.glass--space img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+.glass--space b { display: block; font: 500 15px/1.25 var(--font-text); }
+.glass--space small { display: block; font-size: 13px; color: rgba(255, 255, 255, .82); margin-top: 2px; }
+.glass-band--hosts .glass-band__bg img { object-position: 30% 60%; }
+.glass-band--hosts > .wrap { justify-content: flex-end; }
+.glass--hosts .btn { justify-self: start; }
+@media (max-width: 1023px) { .glass-spaces { grid-template-columns: repeat(2, minmax(0, 1fr)); } .glass-spaces li:last-child { grid-column: 1 / -1; } }
+@media (max-width: 639px) {
+  .glass--panel { padding: var(--s-5); border-radius: 18px; }
+  .glass--panel p { font-size: 16px; }
+  .glass-spaces { gap: 8px; }
+  .glass--space { grid-template-columns: 44px 1fr; padding: 8px; gap: 10px; }
+  .glass--space img { width: 44px; height: 44px; }
+  .glass-band--hosts .glass-band__bg img { object-position: 28% 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .glass::before { transition: none; } .glass--space { transition: none; } }
+.glass-band--hosts .glass--panel { align-self: flex-end; }
+@media (max-width: 639px) { .glass-band--hosts .glass--panel { align-self: stretch; } }

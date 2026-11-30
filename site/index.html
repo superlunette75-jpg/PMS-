@@ -40,9 +40,6 @@
 <link rel="stylesheet" href="assets/klm/klm.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="assets/moments/moments.js">
-<link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/picture-develops/moment.js">
 </head>
 <body>
 <!-- type: place (an eight-suite riad, Marrakech)
@@ -67,7 +64,7 @@
           </div>
         </div>
       </div>
-      <div class="nav__item"><a class="nav__link" href="#house">The riad</a></div>
+      <div class="nav__item"><a class="nav__link" href="#riad">The riad</a></div>
       <div class="nav__item"><a class="nav__link" href="#extras">Dinner and spa</a></div>
       <div class="nav__item"><a class="nav__link" href="#visit">Visit</a></div>
     </nav>
@@ -90,6 +87,15 @@
         <div class="btn-row"><a class="btn btn--primary" href="#suites">Book a suite</a></div>
       </div>
     </div></div>
+    <form class="glass glass--book" data-hero-book aria-label="Check availability">
+      <p class="glass__title">Your stay at the riad</p>
+      <div class="glass__fields">
+        <div class="field"><label for="hb-in">Arrival</label><input id="hb-in" name="checkin" type="date" autocomplete="off"></div>
+        <div class="field"><label for="hb-out">Departure</label><input id="hb-out" name="checkout" type="date" autocomplete="off"></div>
+        <div class="field"><label for="hb-g">Guests</label><select id="hb-g" name="adults"><option>1</option><option selected>2</option><option>3</option></select></div>
+        <button class="btn btn--glass" type="submit">See the rates</button>
+      </div>
+    </form>
   </section>
 
   <section class="section" id="visit" data-place="visit" aria-labelledby="visit-h">
@@ -167,15 +173,31 @@
     </div>
   </section>
 
-  <section class="section" id="house" aria-labelledby="house-h">
+  <section class="section glass-band" id="riad" aria-labelledby="riad-h">
+    <picture class="glass-band__bg"><source media="(max-width: 639px)" srcset="img/riad-patio-wide-m.jpg"><img src="img/riad-patio-wide.jpg" width="1700" height="1700" alt="The palm patio seen from above: a date palm in its round green-tiled fountain, white arcades and terraces" loading="lazy" decoding="async"></picture>
     <div class="wrap">
-      <div class="section-head--split">
-        <div><h2 id="house-h">The riad’s patio, pool and spa</h2><p class="house-facts">A palm patio and a glass-roof patio, a pool, a private hammam and a salon with a fireplace.</p></div>
-        <a class="link" href="#extras" data-extra="hammam">Book the hammam <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <div class="glass glass--panel">
+        <h2 id="riad-h">750 m² of riad around three patios</h2>
+        <p>A palm patio with its fountain, a glass-roof patio, a heated pool by the terrace, a private hammam and a salon with a fireplace.</p>
+        <ul class="glass__facts"><li><b>3</b> patios</li><li><b>8</b> suites</li><li><b>1</b> heated pool</li></ul>
       </div>
-      <div class="pair">
-        <figure data-moment="picture-develops"><img src="img/pool.jpg" srcset="img/pool-m.jpg 900w, img/pool.jpg 1600w" sizes="(min-width: 1024px) 588px, 100vw" alt="The turquoise pool between pink arcades, with loungers along its edge" loading="lazy" width="1600" height="1066" data-source="client" data-subject="the pool"></figure>
-        <figure><img src="img/patio-lounge.jpg" srcset="img/patio-lounge-m.jpg 900w, img/patio-lounge.jpg 1600w" sizes="(min-width: 1024px) 588px, 100vw" alt="Green velvet sofas and a fire bowl under palms in the patio" loading="lazy" data-source="client" data-subject="the patio lounge"></figure>
+      <ul class="glass-spaces">
+        <li><button class="glass glass--space" type="button" data-space="patio"><img src="img/g/patio/01-t.jpg" alt="" width="520" height="520" loading="lazy" decoding="async"><span><b>The patios</b><small data-count="patio">35 photos</small></span></button></li>
+        <li><button class="glass glass--space" type="button" data-space="pool"><img src="img/g/pool/01-t.jpg" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>Pool and terrace</b><small data-count="pool">16 photos</small></span></button></li>
+        <li><button class="glass glass--space" type="button" data-space="spa"><img src="img/g/spa/01-t.jpg" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>Hammam and spa</b><small data-count="spa">7 photos</small></span></button></li>
+        <li><button class="glass glass--space" type="button" data-space="salon"><img src="img/g/salon/01-t.jpg" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>The salon</b><small data-count="salon">14 photos</small></span></button></li>
+        <li><button class="glass glass--space" type="button" data-space="night"><img src="img/g/night/01-t.jpg" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>The riad at night</b><small data-count="night">15 photos</small></span></button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section glass-band glass-band--hosts" id="hosts" aria-labelledby="hosts-h">
+    <picture class="glass-band__bg"><source media="(max-width: 639px)" srcset="img/hosts-m.jpg"><img src="img/hosts.jpg" width="1700" height="1128" alt="Your hosts standing by the palm fountain in the patio, with their small white dog" loading="lazy" decoding="async"></picture>
+    <div class="wrap">
+      <div class="glass glass--panel glass--hosts">
+        <h2 id="hosts-h">Your hosts, Mouna and Nicolas</h2>
+        <p>On arrival, a mint tea with Moroccan pastries. Every afternoon, tea again in the patio. Breakfast is included and served until noon.</p>
+        <a class="btn btn--glass" href="#suites">Book a suite</a>
       </div>
     </div>
   </section>
