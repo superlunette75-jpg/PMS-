@@ -19,7 +19,7 @@ Les suites (noms, m², lits, vues…) viennent du document « Suites Description
 
 - `supabase/functions/prices/index.ts` : lit PriceLabs (`POST /v1/listing_prices`, en-tête `X-API-Key`), garde la réponse 3 h (`site_price_cache`), applique la remise de l'agence. La clé et les codes ne sont jamais dans le navigateur.
 - `supabase/migrations/0005_site_prices.sql` : tables `agencies` (un code par agence, stocké haché, remise par agence, 20 % par défaut, code promo Octorate facultatif) et `site_price_cache`.
-- Ajouter une agence (éditeur SQL Supabase) : `select agency_add('Agence Atlas', 'ATLAS-7Q4M');` ou avec 25 % : `select agency_add('Agence Atlas', 'ATLAS-7Q4M', 0.25);`. Retirer : `update agencies set active = false where name = 'Agence Atlas';`
+- Ajouter une agence : appli équipe > Réglages > Agences (gérants) : nom + remise, le code s'affiche une fois avec le message à envoyer. En secours, éditeur SQL Supabase : `select agency_add('Agence Atlas', 'ATLAS-7Q4M');` ou avec 25 % : `select agency_add('Agence Atlas', 'ATLAS-7Q4M', 0.25);`. Retirer : `update agencies set active = false where name = 'Agence Atlas';`
 - Secrets à poser dans Supabase : `PRICELABS_API_KEY`, `PRICELABS_LISTINGS` = `{"paix":{"id":"…","pms":"…"},"harmonie":{…},"gratitude":{…},"lumiere":{…},"abondance":{…},"clemence":{…},"amour":{…},"joie":{…}}`.
 - Déployer : migration 0005 dans l'éditeur SQL, puis `supabase functions deploy prices --no-verify-jwt`.
 

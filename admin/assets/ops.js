@@ -308,10 +308,12 @@
         }).join("") + '<button class="btn solid" type="submit">Enregistrer</button></form>' +
         '<p class="small muted" style="margin-top:10px">Calendrier maître (iCal) : <code>' + LM.FN + "/ical/" + esc(s.master_ical_token || "") + ".ics</code></p></div>";
       h += '<div class="card" id="octCard"></div>';
+      h += '<div class="card" id="agCard"></div>';
     }
     app.innerHTML = h;
     if (LM.pwa) LM.pwa.settingsCard(document.getElementById("pwaCard"));
     if (LM.octorateCard) LM.octorateCard(document.getElementById("octCard"));
+    if (LM.agenciesCard) LM.agenciesCard(document.getElementById("agCard"));
 
     app.querySelectorAll("[data-save-staff]").forEach(function (b) {
       b.addEventListener("click", function () {
