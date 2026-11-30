@@ -310,3 +310,24 @@ html.gal-open { overflow: hidden; }
 /* the hosts panel on the right half of the grid, from the split line to the right edge */
 .glass-band--hosts .glass--panel { align-self: flex-end; width: calc(50% - 12px); max-width: none; }
 @media (max-width: 1023px) { .glass-band--hosts .glass--panel { align-self: stretch; width: auto; } }
+
+/* the suites heading with the availability line under it */
+.suites-head { flex: 1 1 300px; min-width: 0; display: grid; gap: var(--s-2); }
+.avail-note { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); min-height: 0; }
+.avail-note:empty { display: none; }
+.avail-note .link { font: inherit; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+/* the reel's foot: the price on its own line, the button under it (Octorate's price line is long) */
+[data-ticket="suites"] .ticket__foot { display: grid; gap: var(--s-3); }
+[data-ticket="suites"] .ticket__foot .btn { justify-self: stretch; }
+.ticket__media, #extras .ticket__media { height: clamp(110px, calc(100svh - 690px), 260px); }
+@media (min-width: 640px) and (max-width: 1023px) { .ticket__media, #extras .ticket__media { height: 220px; } }
+@media (max-width: 639px) { .ticket__media { height: 140px; } #extras .ticket__media { height: 300px; } }
+
+/* the language switch: EN FR ES */
+.lang-switch { display: inline-flex; gap: 2px; align-items: center; font: 500 13px/1 var(--font-text); }
+.lang-switch a { display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; padding: 0 6px; border-radius: 999px; color: var(--muted); text-decoration: none; }
+.lang-switch a:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.lang-switch a[aria-current] { color: var(--ink); background: color-mix(in oklab, var(--ink) 10%, transparent); }
+.nav__actions { gap: var(--s-3); }
+.footer__legal .lang-switch a { min-height: 44px; min-width: 44px; }
+@media (max-width: 1023px) { .nav__actions .lang-switch { display: none; } }

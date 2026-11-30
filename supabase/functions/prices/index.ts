@@ -71,9 +71,58 @@ async function publicPrices(db: Db, from: string, to: string): Promise<Payload> 
   }
 }
 
+/* ---------- live availability from the Octorate booking engine ----------
+   GET /prices?action=avail&checkin=2026-12-20&checkout=2026-12-22&pax=2
+   -> { ok, source: "octorate", currency, suites: { paix: { available, total, flexible, roomId } } }
+   Read from the engine's public result page (its schema.org offers), the same page a guest sees, kept 10 minutes. */
+const ROOM_IDS: Record<string, number> = { paix: 953721, harmonie: 953717, gratitude: 953718, lumiere: 953706, abondance: 953719, clemence: 953720, amour: 953722, joie: 953708 };
+const NAME_KEYS: [string, RegExp][] = [["paix", /paix/i], ["harmonie", /harmonie/i], ["gratitude", /gratitude/i], ["lumiere", /lumi[eè]re/i], ["abondance", /abondance/i], ["clemence", /cl[eé]mence/i], ["amour", /amour/i], ["joie", /joie/i]];
+const AVAIL_TTL_MS = 10 * 60 * 1000;
+
+async function octorateAvailability(db: Db, checkin: string, checkout: string, pax: number) {
+  const key = "avail:" + checkin + ":" + checkout + ":" + pax;
+  const { data: hit } = await db.from("site_price_cache").select("payload, fetched_at").eq("key", key).maybeSingle();
+  if (hit && Date.now() - Date.parse(hit.fetched_at) < AVAIL_TTL_MS) return hit.payload;
+  const site = Deno.env.get("OCTORATE_SITEKEY") || "octosite696960";
+  const url = "https://book.octorate.com/octobook/site/reservation/result.xhtml?siteKey=" + site + "&lang=en&checkin=" + checkin + "&checkout=" + checkout + "&pax=" + pax;
+  const res = await fetch(url, { headers: { "Accept-Language": "en" } });
+  if (!res.ok) throw new Error("octorate-" + res.status);
+  const html = await res.text();
+  const m = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  const suites: Record<string, { available: boolean; total: number | null; flexible: number | null; roomId: number }> = {};
+  for (const [id] of NAME_KEYS) suites[id] = { available: false, total: null, flexible: null, roomId: ROOM_IDS[id] };
+  let currency = "MAD";
+  if (m) {
+    const ld = JSON.parse(m[1]);
+    for (const o of (ld.makesOffer || []) as Record<string, any>[]) {
+      const hitKey = NAME_KEYS.find(([, re]) => re.test(String(o.name || "")));
+      if (!hitKey || !String(o.availability || "").endsWith("InStock")) continue;
+      const props: Record<string, string> = {};
+      for (const p of o.additionalProperty || []) props[p.name] = String(p.value);
+      if (props.rate_plan_name && /paquet|package/i.test(props.rate_plan_name)) continue; /* packages are sold apart */
+      const price = Number(o.priceSpecification?.price) || null;
+      if (o.priceSpecification?.priceCurrency) currency = o.priceSpecification.priceCurrency;
+      const s = suites[hitKey[0]];
+      s.available = true;
+      if (price && (s.total == null || price < s.total)) s.total = price;
+      if (price && props.free_cancellation !== "false" && (s.flexible == null || price < s.flexible)) s.flexible = price;
+    }
+  }
+  const payload = { ok: true, source: "octorate", checkin, checkout, pax, currency, suites, updatedAt: new Date().toISOString() };
+  await db.from("site_price_cache").upsert({ key, payload, fetched_at: new Date().toISOString() });
+  return payload;
+}
+
 Deno.serve(async (req) => {
   const pre = preflight(req); if (pre) return pre;
   const u = new URL(req.url);
+  if (u.searchParams.get("action") === "avail") {
+    const ci = str(u.searchParams.get("checkin"), 10), co = str(u.searchParams.get("checkout"), 10);
+    const pax = Math.max(1, Math.min(6, Number(u.searchParams.get("pax")) || 2));
+    if (!isDate(ci) || !isDate(co) || spanDays(ci, co) < 1 || spanDays(ci, co) > 60) return error("dates", "Dates invalides.");
+    try { return json(await octorateAvailability(serviceClient(), ci, co, pax), 200, { "Cache-Control": "public, max-age=300" }); }
+    catch (e) { console.error(e); return error("avail", "Disponibilités indisponibles pour le moment.", 503); }
+  }
   const body = req.method === "POST" ? await readJson<{ code?: string; from?: string; to?: string }>(req) : {};
   const from = str(body.from ?? u.searchParams.get("from"), 10), to = str(body.to ?? u.searchParams.get("to"), 10);
   if (!isDate(from) || !isDate(to) || spanDays(from, to) < 0) return error("dates", "Dates invalides.");

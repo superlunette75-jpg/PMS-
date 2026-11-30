@@ -11,6 +11,9 @@ window.KLM_CONFIG = {
      Left empty, "Book this suite" opens WhatsApp with the suite and the dates written out for the reception. */
   octorateUrl: "https://book.octorate.com/octobook/site/reservation/result.xhtml?siteKey=octosite696960&lang={lang}&checkin={checkin}&checkout={checkout}&pax={adults}",
 
+  /* Octorate room of each suite: "Book this suite" opens the engine on that suite alone (&room=). */
+  octorateRooms: { paix: 953721, harmonie: 953717, gratitude: 953718, lumiere: 953706, abondance: 953719, clemence: 953720, amour: 953722, joie: 953708 },
+
   /* Contacts from the riad. */
   whatsapp: "212669159387",
   email: "contact@kasbahlamoun.com",

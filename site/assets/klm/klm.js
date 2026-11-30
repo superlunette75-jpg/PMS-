@@ -37,6 +37,18 @@
     { id: "transfer", name: "Airport transfer", img: "door", alt: "The carved wooden front door of the riad in a terracotta wall", text: "A private driver meets you at Marrakech Menara airport and drives you to the door.", price: "200 MAD a trip by day, 300 MAD from 8 pm", unit: "trip" }
   ];
 
+  /* ---------- language: the suites' details, the add-ons and the descriptions in the page's language ---------- */
+  var T = window.KLM_T || function (k) { return k; }, LANG = window.KLM_LANG || "en", TD = window.KLM_DATA_I18N;
+  var LOCALE = { en: "en-GB", fr: "fr-FR", es: "es-ES" }[LANG] || "en-GB";
+  var ROOT = (document.querySelector('meta[name="klm-root"]') || {}).content || "";
+  if (TD) {
+    SUITES.forEach(function (s) {
+      s.floor = TD.floor[s.floor] || s.floor; s.bath = TD.bath[s.bath] || s.bath; s.beds = TD.beds[s.beds] || s.beds;
+      s.view = TD.view[s.view] || s.view; s.note = TD.note[s.id] || s.note; if (TD.alt[s.id]) ALTS[s.id] = TD.alt[s.id];
+    });
+    EXTRAS.forEach(function (x) { var t = TD.extras[x.id]; if (t) { x.name = t.name; x.text = t.text; x.price = t.price; x.alt = t.alt; } });
+  }
+
   /* ---------- helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -48,10 +60,11 @@
   function money(n, cur) {
     if (n == null || isNaN(n)) return "";
     var sym = { EUR: "€", USD: "$", GBP: "£", MAD: "MAD" }[cur || "EUR"] || cur;
-    var v = Math.round(n).toLocaleString("en-GB");
+    var v = Math.round(n).toLocaleString(LOCALE).replace(/\u202f|\u00a0/g, "\u00a0");
     return sym === "MAD" ? v + " MAD" : (sym === "€" ? v + " €" : sym + v);
   }
-  function longDate(s) { var d = parseIso(s); return d ? d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : s; }
+  function longDate(s) { var d = parseIso(s); return d ? d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : s; }
+  function shortDate(s) { var d = parseIso(s); return d ? d.toLocaleDateString(LOCALE, { day: "numeric", month: "long" }) : s; }
   function wa(text) { return "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent(text); }
   function reduced() { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
 
@@ -71,6 +84,18 @@
       });
     });
   }
+  /* Which suites are free for a stay, and their total, read live from the Octorate booking engine (prices?action=avail). */
+  var availCache = {};
+  function fetchAvailability(stay) {
+    if (!C.pricesApi || !stay.checkin || !stay.checkout || stay.checkout <= stay.checkin) return Promise.reject(new Error("no-dates"));
+    var key = stay.checkin + ":" + stay.checkout + ":" + (stay.adults || 2);
+    if (availCache[key]) return availCache[key];
+    var p = fetch(C.pricesApi + "?action=avail&checkin=" + stay.checkin + "&checkout=" + stay.checkout + "&pax=" + (stay.adults || 2))
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error("avail"); return j; }); });
+    availCache[key] = p; p.catch(function () { delete availCache[key]; });
+    return p;
+  }
+
   /* The lowest nightly price of a suite in a price payload, and the total for a stay. */
   function roomOf(payload, id) { return payload && payload.rooms ? payload.rooms.filter(function (r) { return r.id === id; })[0] : null; }
   function fromPrice(payload, id) {
@@ -97,13 +122,16 @@
   function bookingUrl(suite, stay) {
     stay = stay || {};
     if (C.octorateUrl) {
+      var lang = (document.documentElement.lang || "en").slice(0, 2);
       var u = C.octorateUrl.replace("{checkin}", stay.checkin || "").replace("{checkout}", stay.checkout || "")
-        .replace("{adults}", stay.adults || 2).replace("{children}", stay.children || 0).replace("{lang}", "en");
+        .replace("{adults}", stay.adults || 2).replace("{children}", stay.children || 0).replace("{lang}", lang);
+      var room = suite && C.octorateRooms ? C.octorateRooms[suite.id] : null;
+      if (room) u += "&room=" + room; /* the engine opens on this suite alone */
       return u.replace(/[?&][a-z]+=(?=&|$)/gi, "").replace(/\.xhtml&/, ".xhtml?"); /* no empty checkin=&checkout= */
     }
-    var lines = ["Hello, I would like to book suite " + suite.name + " (" + suite.cls + ")."];
-    if (stay.checkin && stay.checkout) lines.push("Arrival " + longDate(stay.checkin) + ", departure " + longDate(stay.checkout) + ".");
-    if (stay.adults) lines.push("Guests: " + stay.adults + ".");
+    var lines = [T("wa_book", { name: suite.name, cls: suite.cls })];
+    if (stay.checkin && stay.checkout) lines.push(T("wa_dates", { a: longDate(stay.checkin), b: longDate(stay.checkout) }));
+    if (stay.adults) lines.push(T("wa_guests", { n: stay.adults }));
     return wa(lines.join("\n"));
   }
 
@@ -120,21 +148,16 @@
     this.root = root; this.o = opts; this.n = opts.items.length;
     this.win = $("[data-t-window]", root); this.foot = $("[data-t-foot]", root);
     this.strip = $("[data-t-strip]", root); this.count = $("[data-t-count]", root); this.pauseBtn = $("[data-t-pause]", root);
-    var all = [], k;
-    for (k = 0; k < 3 * this.n; k++) all.push(opts.items[k % this.n]);
     this.wtrack = document.createElement("div"); this.wtrack.className = "reel__wtrack";
-    this.wtrack.innerHTML = all.map(function (it) { return '<div class="reel__wcard">' + opts.body(it) + "</div>"; }).join("");
     this.clip = document.createElement("div"); this.clip.className = "reel__clip"; this.clip.appendChild(this.wtrack);
     this.win.innerHTML = ""; this.win.appendChild(this.clip); /* the track slides inside the window's padding, never under it */
-    this.wcards = $$(".reel__wcard", this.wtrack);
     /* the dimmed strip only exists where it shows (640 px and up): a phone never downloads its photographs */
     var wide = window.matchMedia ? matchMedia("(min-width: 640px)") : { matches: true };
     if (this.strip && !wide.matches) {
       var strip = this.strip; this.strip = null;
-      if (wide.addEventListener) wide.addEventListener("change", function once() { if (!wide.matches || self.track) return; wide.removeEventListener("change", once); self.strip = strip; self.buildStrip(all); self.layout(); });
+      if (wide.addEventListener) wide.addEventListener("change", function once() { if (!wide.matches || self.track) return; wide.removeEventListener("change", once); self.strip = strip; self.buildStrip(self.all); self.layout(); });
     }
-    if (this.strip) this.buildStrip(all);
-    this.pos = this.n; this.cur = -1;
+    this.fill(opts.items);
     $$("[data-t-step]", root).forEach(function (b) { b.addEventListener("click", function () { self.stop(); self.to(self.pos + Number(b.getAttribute("data-t-step"))); }); });
     root.addEventListener("keydown", function (e) {
       if (e.target.closest("input, select, textarea")) return;
@@ -178,6 +201,20 @@
     if (opts.auto && !reduced()) this.start();
     else if (this.pauseBtn) this.pauseBtn.hidden = true;
   }
+  /* (re)fill the reel with a list of items (all the suites, or only those free on the chosen dates) */
+  Ticket.prototype.fill = function (items, keepId) {
+    var o = this.o, all = [], k, idx = 0;
+    o.items = items; this.n = items.length;
+    for (k = 0; k < 3 * this.n; k++) all.push(items[k % this.n]);
+    this.all = all;
+    this.wtrack.innerHTML = all.map(function (it) { return '<div class="reel__wcard">' + o.body(it) + "</div>"; }).join("");
+    this.wcards = $$(".reel__wcard", this.wtrack);
+    if (this.strip) this.buildStrip(all);
+    items.forEach(function (it, j) { if (keepId && it.id === keepId) idx = j; });
+    this.pos = this.n + idx; this.cur = -1;
+    if (this.ww != null) { this.layout(); this.info(); }
+  };
+  Ticket.prototype.current = function () { return this.o.items[((this.pos % this.n) + this.n) % this.n]; };
   Ticket.prototype.buildStrip = function (all) {
     var self = this, opts = this.o;
     this.track = document.createElement("div"); this.track.className = "reel__track";
@@ -267,7 +304,7 @@
   Ticket.prototype.setPause = function (running) {
     if (!this.pauseBtn) return;
     this.pauseBtn.setAttribute("aria-pressed", running ? "false" : "true");
-    this.pauseBtn.setAttribute("aria-label", running ? "Pause the suites reel" : "Play the suites reel");
+    this.pauseBtn.setAttribute("aria-label", running ? T("pause") : T("play"));
     this.pauseBtn.innerHTML = running
       ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9"/></svg>'
       : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z"/></svg>';
@@ -291,5 +328,5 @@
   }
 
   window.KLM = { C: C, SUITES: SUITES, ALTS: ALTS, EXTRAS: EXTRAS, $: $, $$: $$, esc: esc, iso: iso, addDays: addDays, parseIso: parseIso, nights: nights,
-    money: money, longDate: longDate, photo: photo, wa: wa, fetchPrices: fetchPrices, fromPrice: fromPrice, stayPrice: stayPrice, bookingUrl: bookingUrl, Ticket: Ticket, stayFields: stayFields };
+    money: money, longDate: longDate, shortDate: shortDate, photo: photo, t: T, lang: LANG, root: ROOT, wa: wa, fetchPrices: fetchPrices, fetchAvailability: fetchAvailability, fromPrice: fromPrice, stayPrice: stayPrice, bookingUrl: bookingUrl, Ticket: Ticket, stayFields: stayFields };
 })();

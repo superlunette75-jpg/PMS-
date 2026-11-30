@@ -39,3 +39,14 @@ Sert le site avec de faux prix (code agence de test : `DEMO-AGENCE`). Ce fichier
 ## Mise en ligne (Netlify)
 
 Publier le dossier `site/` (fichier `netlify.toml` inclus : redirection `/agencies`, `noindex` sur `/agences/`). Ne pas publier `dev-server.local.mjs` ni `.taste-skill/` (voir `.gitignore`).
+
+## Langues (anglais, français, espagnol)
+
+- La page anglaise (`index.html`, `agences/index.html`) est la source. Après l'avoir modifiée : `python3 scripts/build_site_i18n.py` écrit `fr/` et `es/`. Une phrase anglaise changée sans sa traduction arrête le script (rien ne reste à moitié traduit).
+- Les mots écrits par les scripts (prix, boutons, messages WhatsApp, galerie) sont dans `assets/klm/i18n.js`.
+
+## Disponibilités en direct (Octorate)
+
+- Quand le client choisit ses dates, le site demande à la fonction `prices?action=avail` quelles suites sont libres : elle lit la page publique du moteur Octorate (les offres schema.org), garde la réponse 10 minutes, et renvoie le prix total (non remboursable) et le prix avec annulation gratuite. Le site n'affiche que les suites libres.
+- « Réserver cette suite » ouvre le moteur sur la suite seule (`&room=`, numéros dans `config.js` > `octorateRooms`) avec les dates et la langue.
+- Si Octorate change sa page, la fonction répond une erreur et le site dit simplement que le moteur affiche les disponibilités.

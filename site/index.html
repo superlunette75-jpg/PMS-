@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kasbah La Moun: eight-suite riad in the Marrakech Kasbah</title>
+<link rel="alternate" hreflang="en" href="/">
+<link rel="alternate" hreflang="fr" href="/fr/">
+<link rel="alternate" hreflang="es" href="/es/">
+<link rel="alternate" hreflang="x-default" href="/">
 <meta name="description" content="Book one of eight suites of 30 to 75 m² around a palm patio and a pool, on Rue du Palais Royal in the Kasbah of Marrakech.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kasbah La Moun: eight-suite riad in the Marrakech Kasbah">
@@ -16,6 +20,7 @@
 <meta name="site-kind" content="other">
 <meta name="page-type" content="place">
 <meta name="page-kind" content="place">
+<meta name="klm-root" content="">
 <link rel="preload" as="image" href="img/patio-phone.jpg" media="(max-width: 639px)" fetchpriority="high">
 <link rel="preload" as="image" href="img/patio-wide.jpg" media="(min-width: 640px)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,6 +74,7 @@
       <div class="nav__item"><a class="nav__link" href="#visit">Visit</a></div>
     </nav>
     <div class="nav__actions">
+      <span class="lang-switch" aria-label="Language"><a href="/" hreflang="en" lang="en" aria-current="true">EN</a><a href="/fr/" hreflang="fr" lang="fr">FR</a><a href="/es/" hreflang="es" lang="es">ES</a></span>
       <a class="btn btn--primary" href="#suites">Book a suite</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
@@ -128,7 +134,7 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head--split">
-          <h2 id="suites-h">The eight suites and their rates</h2>
+          <div class="suites-head"><h2 id="suites-h">The eight suites and their rates</h2><p class="avail-note" data-avail role="status" aria-live="polite"></p></div>
           <div class="stay" data-stay role="group" aria-label="Your stay">
             <div class="field"><label for="st-in">Arrival</label><input id="st-in" name="checkin" type="date" autocomplete="off"></div>
             <div class="field"><label for="st-out">Departure</label><input id="st-out" name="checkout" type="date" autocomplete="off"></div>
@@ -266,6 +272,7 @@
       </div>
       <div class="footer__legal">
         <span>&copy; 2026 Kasbah La Moun</span>
+        <span class="lang-switch" aria-label="Language"><a href="/" hreflang="en" lang="en" aria-current="true">EN</a><a href="/fr/" hreflang="fr" lang="fr">FR</a><a href="/es/" hreflang="es" lang="es">ES</a></span>
       </div>
     </div>
   </div>
@@ -275,6 +282,7 @@
   <a class="btn btn--primary" href="#suites">Book a suite</a>
 </nav>
 
+<script src="assets/klm/i18n.js" defer></script>
 <script src="assets/klm/config.js" defer></script>
 <script src="assets/klm/klm.js" defer></script>
 <script src="assets/klm/gallery.js" defer></script>

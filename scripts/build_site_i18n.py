@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Builds the French and Spanish pages of the website from the English ones.
+   site/index.html          -> site/fr/index.html, site/es/index.html
+   site/agences/index.html  -> site/fr/agences/index.html, site/es/agences/index.html
+Edit the English page, then run:  python3 scripts/build_site_i18n.py
+Each (en, fr, es) line below replaces the exact English text; a line that no longer matches stops the build,
+so a changed English sentence is never left untranslated. Words written by the scripts are in site/assets/klm/i18n.js."""
+import os, re, sys
+
+SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
+
+HOME = [
+  # head
+  ("<title>Kasbah La Moun: eight-suite riad in the Marrakech Kasbah</title>", "<title>Kasbah La Moun : riad de huit suites dans la Kasbah de Marrakech</title>", "<title>Kasbah La Moun: riad de ocho suites en la Kasbah de Marrakech</title>"),
+  ('content="Kasbah La Moun: eight-suite riad in the Marrakech Kasbah"', 'content="Kasbah La Moun : riad de huit suites dans la Kasbah de Marrakech"', 'content="Kasbah La Moun: riad de ocho suites en la Kasbah de Marrakech"'),
+  ("Book one of eight suites of 30 to 75 m² around a palm patio and a pool, on Rue du Palais Royal in the Kasbah of Marrakech.", "Réservez l'une des huit suites de 30 à 75 m² autour d'un patio planté de palmiers et d'une piscine, rue du Palais Royal, dans la Kasbah de Marrakech.", "Reserve una de las ocho suites de 30 a 75 m² alrededor de un patio con palmera y una piscina, en la calle del Palacio Real, en la Kasbah de Marrakech."),
+  ("Eight suites around a palm patio and a pool, beside the Royal Palace of Marrakech.", "Huit suites autour d'un patio planté de palmiers et d'une piscine, à côté du Palais Royal de Marrakech.", "Ocho suites alrededor de un patio con palmera y una piscina, junto al Palacio Real de Marrakech."),
+  # nav
+  (">Skip to content<", ">Aller au contenu<", ">Ir al contenido<"),
+  ('aria-label="Main"', 'aria-label="Menu principal"', 'aria-label="Menú principal"'),
+  ('href="#suites">Suites <svg', 'href="#suites">Suites <svg', 'href="#suites">Suites <svg'),
+  ("Suite Amour's lounge and bed under a rose headboard", "Le salon et le lit de la suite Amour sous une tête de lit rose", "El salón y la cama de la suite Amour bajo un cabecero rosa"),
+  (">Amour, the Royale suite<", ">Amour, la suite Royale<", ">Amour, la suite Royale<"),
+  (">75 m², private terrace and jacuzzi<", ">75 m², terrasse privée et jacuzzi<", ">75 m², terraza privada y jacuzzi<"),
+  ("Suite Joie's bed in navy and white beside carved cedar doors", "Le lit bleu marine et blanc de la suite Joie près des portes en cèdre sculpté", "La cama azul marino y blanca de la suite Joie junto a puertas de cedro tallado"),
+  (">38 m², terrace over the pool<", ">38 m², terrasse sur la piscine<", ">38 m², terraza sobre la piscina<"),
+  ("Suite Lumière's mustard headboard and open bathroom", "La tête de lit moutarde et la salle de bains ouverte de la suite Lumière", "El cabecero mostaza y el baño abierto de la suite Lumière"),
+  (">37 m², open-plan bathroom<", ">37 m², salle de bains ouverte<", ">37 m², baño abierto<"),
+  ("Suite Paix's gold headboard and damask walls", "La tête de lit dorée et les murs damassés de la suite Paix", "El cabecero dorado y las paredes adamascadas de la suite Paix"),
+  (">Paix, the Deluxe suite<", ">Paix, la suite Deluxe<", ">Paix, la suite Deluxe<"),
+  (">30 m², dual-aspect<", ">30 m², double exposition<", ">30 m², doble orientación<"),
+  ('href="#riad">The riad<', 'href="#riad">Le riad<', 'href="#riad">El riad<'),
+  ('href="#extras">Dinner and spa<', 'href="#extras">Dîner et spa<', 'href="#extras">Cena y spa<'),
+  ('href="#visit">Visit<', 'href="#visit">Accès<', 'href="#visit">Cómo llegar<'),
+  (">Book a suite<", ">Réserver une suite<", ">Reservar una suite<"),
+  ('aria-label="Menu"', 'aria-label="Menu"', 'aria-label="Menú"'),
+  # hero
+  ("The riad's palm patio: a date palm in a round green-tiled fountain, white arcades and potted trees", "Le patio du riad : un palmier dattier dans une fontaine ronde en zellige vert, des arcades blanches et des arbres en pots", "El patio del riad: una palmera datilera en una fuente redonda de zellige verde, arcos blancos y árboles en macetas"),
+  (">Eight-suite riad in the Marrakech Kasbah<", ">Riad de huit suites dans la Kasbah de Marrakech<", ">Riad de ocho suites en la Kasbah de Marrakech<"),
+  (">Suites of 30 to 75 m² around a palm patio and a pool, beside the Royal Palace.<", ">Des suites de 30 à 75 m² autour d'un patio de palmiers et d'une piscine, à côté du Palais Royal.<", ">Suites de 30 a 75 m² alrededor de un patio con palmera y una piscina, junto al Palacio Real.<"),
+  ('aria-label="Check availability"', 'aria-label="Voir les disponibilités"', 'aria-label="Ver disponibilidad"'),
+  (">Your stay at the riad<", ">Votre séjour au riad<", ">Su estancia en el riad<"),
+  (">Arrival<", ">Arrivée<", ">Llegada<"),
+  (">Departure<", ">Départ<", ">Salida<"),
+  (">Guests<", ">Personnes<", ">Personas<"),
+  (">See the rates<", ">Voir les prix<", ">Ver los precios<"),
+  # visit
+  (">Where the riad stands<", ">Où se trouve le riad<", ">Dónde está el riad<"),
+  (">Get directions<", ">Itinéraire<", ">Cómo llegar<"),
+  (">Inside the walls of the royal Kasbah quarter, a short walk from the Saadian Tombs and El Badi Palace.<", ">Dans les murs du quartier royal de la Kasbah, à quelques pas des Tombeaux saadiens et du palais El Badi.<", ">Dentro de las murallas del barrio real de la Kasbah, a pocos pasos de las Tumbas Saadíes y del palacio El Badi.<"),
+  (">From the airport<", ">Depuis l'aéroport<", ">Desde el aeropuerto<"),
+  (">Private transfer, 200 MAD<", ">Transfert privé, 200 MAD<", ">Traslado privado, 200 MAD<"),
+  (">Booked already<", ">Déjà réservé<", ">Ya ha reservado<"),
+  (">Check in online<", ">Check-in en ligne<", ">Check-in en línea<"),
+  ("The riad's carved wooden front door, framed by lanterns in a terracotta wall", "La porte d'entrée en bois sculpté du riad, entre deux lanternes, dans un mur ocre", "La puerta de madera tallada del riad, entre dos faroles, en un muro ocre"),
+  # suites
+  (">The eight suites and their rates<", ">Les huit suites et leurs prix<", ">Las ocho suites y sus precios<"),
+  ('aria-label="Your stay"', 'aria-label="Votre séjour"', 'aria-label="Su estancia"'),
+  (">Stay in<", ">Séjourner dans<", ">Alójese en<"),
+  ('aria-label="Previous suite"', 'aria-label="Suite précédente"', 'aria-label="Suite anterior"'),
+  ('aria-label="Next suite"', 'aria-label="Suite suivante"', 'aria-label="Suite siguiente"'),
+  ('aria-label="Pause the suites reel"', 'aria-label="Mettre en pause le défilé des suites"', 'aria-label="Pausar el carrusel de suites"'),
+  (">30 m² · Ground floor · Shower · 180 cm bed · Dual-aspect and very bright<", ">30 m² · Rez-de-chaussée · Douche · Lit de 180 cm<", ">30 m² · Planta baja · Ducha · Cama de 180 cm<"),
+  ("Suite Paix: a 180 cm bed under a gold headboard, damask walls and tall curtained windows", "Suite Paix : un lit de 180 cm sous une tête de lit dorée, murs damassés et hautes fenêtres", "Suite Paix: una cama de 180 cm bajo un cabecero dorado, paredes adamascadas y ventanales"),
+  (">Rates on the booking page<", ">Prix sur la page de réservation<", ">Precios en la página de reserva<"),
+  (">Book this suite<", ">Réserver cette suite<", ">Reservar esta suite<"),
+  ("Suite Paix: the bed under a yellow voile canopy and damask walls", "Suite Paix : le lit sous un voilage jaune et des murs damassés", "Suite Paix: la cama bajo un dosel de visillo amarillo y paredes adamascadas"),
+  (">30 m² · ground floor · dual-aspect<", ">30 m² · rez-de-chaussée · double exposition<", ">30 m² · planta baja · doble orientación<"),
+  ("Suite Harmonie from the door: the bed, a glass table and the grey damask wall", "Suite Harmonie depuis la porte : le lit, une table de verre et le mur damassé gris", "Suite Harmonie desde la puerta: la cama, una mesa de cristal y la pared adamascada gris"),
+  (">38 m² · ground floor · bath and twin beds<", ">38 m² · rez-de-chaussée · baignoire et lits jumeaux<", ">38 m² · planta baja · bañera y camas individuales<"),
+  ("Suite Gratitude seen whole: a floral daybed, a carved table and the bed", "Suite Gratitude en entier : une banquette fleurie, une table sculptée et le lit", "Suite Gratitude entera: un diván de flores, una mesa tallada y la cama"),
+  (">36 m² · ground floor · step-free bathroom<", ">36 m² · rez-de-chaussée · salle de bains de plain-pied<", ">36 m² · planta baja · baño sin escalones<"),
+  ("Suite Lumière seen whole: the bed and, beside it, the freestanding bath", "Suite Lumière en entier : le lit et, à côté, la baignoire sur pieds", "Suite Lumière entera: la cama y, al lado, la bañera exenta"),
+  (">37 m² · first floor · open-plan bathroom<", ">37 m² · premier étage · salle de bains ouverte<", ">37 m² · primera planta · baño abierto<"),
+  ("Suite Abondance seen whole: a green headboard, a sofa and the alcove", "Suite Abondance en entier : une tête de lit verte, un canapé et l'alcôve", "Suite Abondance entera: un cabecero verde, un sofá y la alcoba"),
+  (">38 m² · first floor · alcove and bath<", ">38 m² · premier étage · alcôve et baignoire<", ">38 m² · primera planta · alcoba y bañera<"),
+  ("Suite Clémence seen whole: a violet sofa, the bed and a pink cabinet", "Suite Clémence en entier : un canapé violet, le lit et un meuble rose", "Suite Clémence entera: un sofá violeta, la cama y un mueble rosa"),
+  (">35 m² · first floor · twin beds<", ">35 m² · premier étage · lits jumeaux<", ">35 m² · primera planta · camas individuales<"),
+  ("Suite Amour seen whole: the lounge, a coffee table and the bed", "Suite Amour en entier : le salon, une table basse et le lit", "Suite Amour entera: el salón, una mesa baja y la cama"),
+  (">75 m² · private terrace and jacuzzi<", ">75 m² · terrasse privée et jacuzzi<", ">75 m² · terraza privada y jacuzzi<"),
+  ("Suite Joie seen whole: a navy bed, an armchair and arched windows", "Suite Joie en entier : un lit bleu marine, un fauteuil et des fenêtres en arc", "Suite Joie entera: una cama azul marino, un sillón y ventanas en arco"),
+  (">38 m² · private terrace over the pool<", ">38 m² · terrasse privée sur la piscine<", ">38 m² · terraza privada sobre la piscina<"),
+  # the riad
+  ("The palm patio seen from above: a date palm in its round green-tiled fountain, white arcades and terraces", "Le patio vu d'en haut : un palmier dattier dans sa fontaine ronde en zellige vert, des arcades blanches et des terrasses", "El patio visto desde arriba: una palmera datilera en su fuente redonda de zellige verde, arcos blancos y terrazas"),
+  (">750 m² of riad around three patios<", ">750 m² de riad autour de trois patios<", ">750 m² de riad alrededor de tres patios<"),
+  (">A palm patio with its fountain, a glass-roof patio, a heated pool by the terrace, a private hammam and a salon with a fireplace.<", ">Un patio de palmiers et sa fontaine, un patio sous verrière, une piscine chauffée près de la terrasse, un hammam privé et un salon avec cheminée.<", ">Un patio con palmera y su fuente, un patio acristalado, una piscina climatizada junto a la terraza, un hammam privado y un salón con chimenea.<"),
+  ("</b> patios</li>", "</b> patios</li>", "</b> patios</li>"),
+  ("</b> suites</li>", "</b> suites</li>", "</b> suites</li>"),
+  ("</b> heated pool</li>", "</b> piscine chauffée</li>", "</b> piscina climatizada</li>"),
+  ("<b>The patios</b>", "<b>Les patios</b>", "<b>Los patios</b>"),
+  ("<b>Pool and terrace</b>", "<b>Piscine et terrasse</b>", "<b>Piscina y terraza</b>"),
+  ("<b>Hammam and spa</b>", "<b>Hammam et spa</b>", "<b>Hammam y spa</b>"),
+  ("<b>The salon</b>", "<b>Le salon</b>", "<b>El salón</b>"),
+  ("<b>The riad at night</b>", "<b>Le riad la nuit</b>", "<b>El riad de noche</b>"),
+  # hosts
+  ("Your hosts standing by the palm fountain in the patio, with their small white dog", "Vos hôtes près de la fontaine du patio, avec leur petit chien blanc", "Sus anfitriones junto a la fuente del patio, con su perrito blanco"),
+  (">Your hosts, Mouna and Nicolas<", ">Vos hôtes, Mouna et Nicolas<", ">Sus anfitriones, Mouna y Nicolas<"),
+  (">On arrival, a mint tea with Moroccan pastries. Every afternoon, tea again in the patio. Breakfast is included and served until noon.<", ">À l'arrivée, un thé à la menthe et des pâtisseries marocaines. Chaque après-midi, le thé à nouveau dans le patio. Le petit-déjeuner est inclus et servi jusqu'à midi.<", ">A la llegada, un té a la menta con pasteles marroquíes. Cada tarde, té de nuevo en el patio. El desayuno está incluido y se sirve hasta las 12.<"),
+  # extras
+  (">Dinner, hammam and transfers at the riad<", ">Dîner, hammam et transferts au riad<", ">Cena, hammam y traslados en el riad<"),
+  (">Add them when you book, or later from your guest guide. The reception confirms each one on WhatsApp.<", ">Ajoutez-les en réservant, ou plus tard depuis votre guide de séjour. La réception confirme chacun sur WhatsApp.<", ">Añádalos al reservar, o más tarde desde su guía de estancia. La recepción confirma cada uno por WhatsApp.<"),
+  ("<span>Dinner at the riad</span><span>495 MAD a person</span>", "<span>Dîner au riad</span><span>495 MAD par personne</span>", "<span>Cena en el riad</span><span>495 MAD por persona</span>"),
+  ("<span>Traditional hammam, 45 min</span>", "<span>Hammam traditionnel, 45 min</span>", "<span>Hammam tradicional, 45 min</span>"),
+  ("<span>Signature ritual, 2 h</span><span>1,000 MAD</span>", "<span>Rituel signature, 2 h</span><span>1 000 MAD</span>", "<span>Ritual firma, 2 h</span><span>1.000 MAD</span>"),
+  ("<span>Airport transfer</span><span>200 MAD, 300 MAD at night</span>", "<span>Transfert aéroport</span><span>200 MAD, 300 MAD la nuit</span>", "<span>Traslado al aeropuerto</span><span>200 MAD, 300 MAD de noche</span>"),
+  (">Order from your guest guide <svg", ">Commander depuis votre guide <svg", ">Pedir desde su guía <svg"),
+  (">Add to my stay<", ">Ajouter à mon séjour<", ">Añadir a mi estancia<"),
+  ('aria-label="Previous add-on"', 'aria-label="Extra précédent"', 'aria-label="Extra anterior"'),
+  ('aria-label="Next add-on"', 'aria-label="Extra suivant"', 'aria-label="Extra siguiente"'),
+  ('<p class="ticket__name">Dinner at the riad</p>', '<p class="ticket__name">Dîner au riad</p>', '<p class="ticket__name">Cena en el riad</p>'),
+  (">A Moroccan dinner served on the terrace or in the patio, on reservation. 495 MAD per person.<", ">Un dîner marocain servi sur la terrasse ou dans le patio, sur réservation. 495 MAD par personne.<", ">Una cena marroquí servida en la terraza o en el patio, con reserva. 495 MAD por persona.<"),
+  ("A table laid for dinner on the pool terrace, under a woven straw mirror", "Une table dressée pour le dîner sur la terrasse de la piscine, sous un miroir en paille tressée", "Una mesa puesta para la cena en la terraza de la piscina, bajo un espejo de paja trenzada"),
+  (">Send my request<", ">Envoyer ma demande<", ">Enviar mi solicitud<"),
+  # footer
+  (">Eight suites from 30 to 75 m², on Rue du Palais Royal.<", ">Huit suites de 30 à 75 m², rue du Palais Royal.<", ">Ocho suites de 30 a 75 m², en la calle del Palacio Real.<"),
+  (">Map of the Kasbah<", ">Plan de la Kasbah<", ">Mapa de la Kasbah<"),
+  ("<h3>Contact</h3>", "<h3>Contact</h3>", "<h3>Contacto</h3>"),
+  (">WhatsApp the reception<", ">Écrire à la réception sur WhatsApp<", ">Escribir a la recepción por WhatsApp<"),
+  (">Email the riad<", ">Écrire au riad<", ">Escribir al riad<"),
+  (">Travel agencies<", ">Agences de voyage<", ">Agencias de viaje<"),
+  ('aria-label="Quick actions"', 'aria-label="Actions rapides"', 'aria-label="Acciones rápidas"'),
+]
+
+AGENCES = [
+  ("<title>Kasbah La Moun: rates for travel agencies</title>", "<title>Kasbah La Moun : tarifs pour les agences de voyage</title>", "<title>Kasbah La Moun: tarifas para agencias de viaje</title>"),
+  ("Agency rates for the eight suites of Kasbah La Moun, Marrakech, with the code the riad sends to partner agencies.", "Tarifs agences des huit suites de Kasbah La Moun, Marrakech, avec le code que le riad envoie aux agences partenaires.", "Tarifas de agencia de las ocho suites de Kasbah La Moun, Marrakech, con el código que el riad envía a las agencias asociadas."),
+  (">Skip to content<", ">Aller au contenu<", ">Ir al contenido<"),
+  ('aria-label="Agency area"', 'aria-label="Espace agences"', 'aria-label="Área de agencias"'),
+  ('href="#book">Rates<', 'href="#book">Tarifs<', 'href="#book">Tarifas<'),
+  ('href="#calendar">Calendar<', 'href="#calendar">Calendrier<', 'href="#calendar">Calendario<'),
+  ('href="#suites-table">Suites<', 'href="#suites-table">Suites<', 'href="#suites-table">Suites<'),
+  (">Sign out<", ">Se déconnecter<", ">Cerrar sesión<"),
+  (">Enter your code<", ">Saisir votre code<", ">Introducir su código<"),
+  ("A white arch with drawn curtains opening on the riad's salon and its chandelier", "Une arche blanche aux rideaux ouverts sur le salon du riad et son lustre", "Un arco blanco con cortinas abiertas al salón del riad y su lámpara de araña"),
+  (">Agency rates for eight suites in Marrakech<", ">Tarifs agences pour huit suites à Marrakech<", ">Tarifas de agencia para ocho suites en Marrakech<"),
+  (">Agency code<", ">Code agence<", ">Código de agencia<"),
+  (">Write the code from the riad's email.<", ">Saisissez le code reçu par e-mail du riad.<", ">Escriba el código del correo del riad.<"),
+  (">See agency rates<", ">Voir les tarifs agences<", ">Ver las tarifas de agencia<"),
+  ("No code yet? <a", "Pas encore de code ? <a", "¿Aún no tiene código? <a"),
+  (">Ask the riad for one<", ">Demandez-en un au riad<", ">Pídalo al riad<"),
+  (">What the agency area shows<", ">Ce que montre l'espace agences<", ">Lo que muestra el área de agencias<"),
+  ("<li><span>Daily rates</span><span>The day's PriceLabs rate less your agency discount</span></li>", "<li><span>Prix du jour</span><span>Le prix PriceLabs du jour moins votre remise agence</span></li>", "<li><span>Precio del día</span><span>El precio PriceLabs del día menos su descuento de agencia</span></li>"),
+  ("<li><span>Calendar</span><span>Fourteen nights for the eight suites, taken nights marked</span></li>", "<li><span>Calendrier</span><span>Quatorze nuits pour les huit suites, nuits prises marquées</span></li>", "<li><span>Calendario</span><span>Catorce noches para las ocho suites, noches ocupadas marcadas</span></li>"),
+  ("<li><span>Suite plan</span><span>Beds, twin set-ups, floors and terraces for group allocation</span></li>", "<li><span>Plan des suites</span><span>Lits, lits jumeaux, étages et terrasses pour répartir un groupe</span></li>", "<li><span>Plano de suites</span><span>Camas, camas individuales, plantas y terrazas para repartir un grupo</span></li>"),
+  ("<li><span>Requests</span><span>One email to the reception with the suite, dates and guests</span></li>", "<li><span>Demandes</span><span>Un e-mail à la réception avec la suite, les dates et les personnes</span></li>", "<li><span>Solicitudes</span><span>Un correo a la recepción con la suite, las fechas y las personas</span></li>"),
+  (">Request an agency code<", ">Demander un code agence<", ">Solicitar un código de agencia<"),
+  ("The glass-roof patio with rattan armchairs around a low table and a tiled fireplace", "Le patio sous verrière avec des fauteuils en rotin autour d'une table basse et d'une cheminée en zellige", "El patio acristalado con sillones de ratán alrededor de una mesa baja y una chimenea de zellige"),
+  (">Agency rates for <span", ">Tarifs agences pour <span", ">Tarifas de agencia para <span"),
+  (">your agency<", ">votre agence<", ">su agencia<"),
+  (">Public rate less 20%, the day's PriceLabs rate.<", ">Prix public moins 20 %, prix PriceLabs du jour.<", ">Precio público menos el 20 %, precio PriceLabs del día.<"),
+  ('aria-label="Your client\'s stay"', 'aria-label="Le séjour de votre client"', 'aria-label="La estancia de su cliente"'),
+  (">Arrival<", ">Arrivée<", ">Llegada<"),
+  (">Departure<", ">Départ<", ">Salida<"),
+  (">Guests<", ">Personnes<", ">Personas<"),
+  (">Reserve<", ">Réserver<", ">Reservar<"),
+  ('aria-label="Previous suite"', 'aria-label="Suite précédente"', 'aria-label="Suite anterior"'),
+  ('aria-label="Next suite"', 'aria-label="Suite suivante"', 'aria-label="Suite siguiente"'),
+  ("<h2>Fourteen nights at a glance</h2>", "<h2>Quatorze nuits d'un coup d'œil</h2>", "<h2>Catorce noches de un vistazo</h2>"),
+  ('aria-label="Previous week"', 'aria-label="Semaine précédente"', 'aria-label="Semana anterior"'),
+  ('aria-label="Next week"', 'aria-label="Semaine suivante"', 'aria-label="Semana siguiente"'),
+  (">Agency rate per night and suite<", ">Tarif agence par nuit et par suite<", ">Tarifa de agencia por noche y suite<"),
+  (">Rates per night for the suite, in <span data-cur>EUR</span>. A dash: the suite is taken that night. A small figure: the minimum stay from that night.<", ">Prix par nuit pour la suite, en <span data-cur>EUR</span>. Un tiret : la suite est prise cette nuit-là. Un petit chiffre : le séjour minimum à partir de cette nuit.<", ">Precio por noche de la suite, en <span data-cur>EUR</span>. Un guion: la suite está ocupada esa noche. Una cifra pequeña: la estancia mínima desde esa noche.<"),
+  (">The eight suites in detail<", ">Les huit suites en détail<", ">Las ocho suites en detalle<"),
+  (">We suggest the best room plan for your group once you know the final number of guests.<", ">Nous proposons la meilleure répartition pour votre groupe dès que vous connaissez le nombre final de personnes.<", ">Le proponemos el mejor reparto para su grupo en cuanto conozca el número final de personas.<"),
+  ('<th scope="col">Suite</th><th scope="col">Class</th><th scope="col">Floor</th><th scope="col">View</th><th scope="col">Bathroom</th><th scope="col">Beds</th><th scope="col">Twin</th><th scope="col">m²</th><th scope="col">Terrace</th>',
+   '<th scope="col">Suite</th><th scope="col">Catégorie</th><th scope="col">Étage</th><th scope="col">Vue</th><th scope="col">Salle de bains</th><th scope="col">Lits</th><th scope="col">Lits jumeaux</th><th scope="col">m²</th><th scope="col">Terrasse</th>',
+   '<th scope="col">Suite</th><th scope="col">Categoría</th><th scope="col">Planta</th><th scope="col">Vista</th><th scope="col">Baño</th><th scope="col">Camas</th><th scope="col">Individuales</th><th scope="col">m²</th><th scope="col">Terraza</th>'),
+  (">Send a booking request<", ">Envoyer une demande de réservation<", ">Enviar una solicitud de reserva<"),
+  (">The reception holds the suites and replies by email.<", ">La réception bloque les suites et répond par e-mail.<", ">La recepción bloquea las suites y responde por correo.<"),
+  (">The riad's website<", ">Le site du riad<", ">La web del riad<"),
+  ("<h3>Reception</h3>", "<h3>Réception</h3>", "<h3>Recepción</h3>"),
+  (">Email the riad<", ">Écrire au riad<", ">Escribir al riad<"),
+  ("Agency rates are private: please do not publish them.", "Les tarifs agences sont confidentiels : merci de ne pas les publier.", "Las tarifas de agencia son privadas: por favor, no las publique."),
+]
+
+LANG_NAMES = {"en": "English", "fr": "Français", "es": "Español"}
+
+def switcher(lang, page):
+    """the language links of a page: page is "" (home) or "agences/" """
+    links = []
+    for l in ("en", "fr", "es"):
+        href = "/" + ("" if l == "en" else l + "/") + page
+        cur = ' aria-current="true"' if l == lang else ""
+        links.append(f'<a href="{href}" hreflang="{l}" lang="{l}"{cur}>{l.upper()}</a>')
+    label = {"en": "Language", "fr": "Langue", "es": "Idioma"}[lang]
+    return '<span class="lang-switch" aria-label="' + label + '">' + "".join(links) + "</span>"
+
+def alternates(page):
+    out = [f'<link rel="alternate" hreflang="{l}" href="/{"" if l == "en" else l + "/"}{page}">' for l in ("en", "fr", "es")]
+    out.append(f'<link rel="alternate" hreflang="x-default" href="/{page}">')
+    return "\n".join(out)
+
+def build(src_rel, pairs, page, depth_src):
+    src = open(os.path.join(SITE, src_rel), encoding="utf-8").read()
+    # the English page itself gets its switcher and alternates (idempotent)
+    src = re.sub(r'<span class="lang-switch".*?</span>', switcher("en", page), src, flags=re.S)
+    src = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n?)+', "", src)
+    src = src.replace("</title>", "</title>\n" + alternates(page), 1)
+    open(os.path.join(SITE, src_rel), "w", encoding="utf-8").write(src)
+    for i, lang in ((1, "fr"), (2, "es")):
+        html = src
+        for p in pairs:
+            if p[0] not in html: sys.exit(f"[{lang}] {src_rel}: English text not found, update the table: {p[0][:80]}")
+            html = html.replace(p[0], p[i])
+        html = html.replace('<html lang="en"', f'<html lang="{lang}"', 1)
+        html = re.sub(r'<span class="lang-switch".*?</span>', switcher(lang, page), html, flags=re.S)
+        # one folder deeper: every relative path gains a ../
+        up = "../"
+        html = re.sub(r'((?:src|href|srcset|content)=")(?!https?:|mailto:|#|/|data:|\.\./\.\./)((?:\.\./)?(?:img|assets|share\.jpg)[^"]*)"', lambda m: m.group(1) + up + m.group(2) + '"', html)
+        html = re.sub(r'(srcset="[^"]*")', lambda m: re.sub(r'(?<=, )((?:\.\./)?img/)', up + r'\1', m.group(1)), html)
+        html = re.sub(r'<meta name="klm-root" content="[^"]*">', '<meta name="klm-root" content="' + "../" * (depth_src + 1) + '">', html)
+        out = os.path.join(SITE, lang, src_rel)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(out, "w", encoding="utf-8").write(html)
+        print("wrote", os.path.relpath(out, SITE))
+
+build("index.html", HOME, "", 0)
+build("agences/index.html", AGENCES, "agences/", 1)
