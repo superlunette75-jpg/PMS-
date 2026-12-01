@@ -204,8 +204,9 @@ async function applyApi(db: Db, p: ApiRes, s: Record<string, string>, quiet = fa
   const name = [p.firstName, p.lastName].filter(Boolean).join(" ") || "Client";
 
   if (ex) {
-    // Reprise d'une ligne Little Hotel / e-mail : seuls les faits de la réservation changent (client, montants et paiements restent).
-    const keep = adopt ? ["source", "source_ref", "oct_ref", "oct_rooms", "arrival", "departure", "nights", "rooms", "rooms_count", "status", "cancelled_on", "updated_at"] : null;
+    // Ligne Little Hotel / e-mail reprise (elle garde son ancienne référence) : seuls les faits de la réservation changent,
+    // à la reprise comme ensuite ; le client, les montants et les paiements de Little Hotel restent.
+    const keep = adopt || ex.ref !== ref ? ["source", "source_ref", "oct_ref", "oct_rooms", "arrival", "departure", "nights", "rooms", "rooms_count", "status", "cancelled_on", "updated_at"] : null;
     const patch: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(r)) if (v != null && v !== "" && k !== "ref" && k !== "booked_on" && (!keep || keep.includes(k))) patch[k] = v;
     if (patch.channel === "Octorate") delete patch.channel;   // canal inconnu : on garde celui qu'on avait

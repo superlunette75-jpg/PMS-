@@ -113,8 +113,9 @@ export function fromApi(r: Record<string, unknown>): ApiRes {
   const guests = (Array.isArray(r.guests) ? r.guests : []) as Record<string, unknown>[];
   const booker = guests.find((g) => g.type === "BOOKER") || guests[0] || (r.guest as Record<string, unknown>) || {};
   const status = String(r.status || "CONFIRMED").toUpperCase();
-  const cur = typeof r.currency === "string" ? r.currency : (r.currency as Record<string, unknown> | undefined)?.currencyCode;
   const acc = r.accommodation as Record<string, unknown> | undefined;
+  // Devise : sur la réservation (webhooks), sinon sur l'établissement (liste des réservations).
+  const cur = (typeof r.currency === "string" ? r.currency : (r.currency as Record<string, unknown> | undefined)?.currencyCode) || acc?.currency;
   const p: ApiRes = {
     kind: status === "CANCELLED" ? "cancelled" : "new",
     status,
