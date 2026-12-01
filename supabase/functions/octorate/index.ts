@@ -34,6 +34,10 @@ async function applyMail(db: Db, p: ParsedMail, s: Record<string, string>, mailI
   const name = [p.firstName, p.lastName].filter(Boolean).join(" ") || (existing ? [existing.first_name, existing.last_name].filter(Boolean).join(" ") : "Client");
   // Déjà reçue par l'API Octorate (plus fiable que l'e-mail) : l'e-mail ne change rien et ne prévient personne.
   if (existing?.source === "octorate-api") return { status: "parsed", ref, error: "Déjà reçue par l'API Octorate" };
+  if (!existing) {
+    const { data: linked } = await db.from("lh_reservations").select("ref").eq("oct_ref", ref).limit(1).maybeSingle();
+    if (linked) return { status: "parsed", ref: linked.ref, error: "Déjà reçue par l'API Octorate" };
+  }
 
   if (p.kind === "cancelled") {
     if (existing) await db.from("lh_reservations").update({ status: CANCELLED, cancelled_on: new Date().toISOString().slice(0, 10), updated_at: new Date().toISOString() }).eq("ref", ref);
@@ -157,33 +161,67 @@ const ADMIN_URL = (Deno.env.get("ADMIN_URL") || "https://lamoun-equip.netlify.ap
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = (d: string, n: number) => new Date(new Date(d + "T12:00:00Z").getTime() + n * 86400e3).toISOString().slice(0, 10);
 
-/* Réservation lue par l'API ou un webhook -> table des réservations (mode « live » seulement). */
+/* Réservation lue par l'API ou un webhook -> table des réservations (mode « live » seulement).
+   Octorate envoie une ligne par chambre (même référence) : elles sont regroupées dans une seule réservation, avec le détail
+   par chambre dans oct_rooms. Une réservation importée de Little Hotel (ou reçue par e-mail) aux mêmes dates et dans la même
+   suite est reprise telle quelle (sa référence et ses paiements restent), au lieu de créer un doublon. */
+type OctRoom = { room: string | null; cancelled: boolean; arrival: string; departure: string; total: number | null; currency: string | null; adults: number | null; children: number | null };
+const splitRooms = (x: unknown) => String(x || "").split(",").map((t) => t.trim()).filter(Boolean);
+const RES_COLS = "ref, status, arrival, departure, rooms, source, oct_rooms";
+
+async function findApiRow(db: Db, ref: string, p: ApiRes) {
+  const { data: same } = await db.from("lh_reservations").select(RES_COLS).eq("ref", ref).maybeSingle();
+  if (same) return { ex: same, adopt: false };
+  const { data: linked } = await db.from("lh_reservations").select(RES_COLS).eq("oct_ref", ref).limit(1).maybeSingle();
+  if (linked) return { ex: linked, adopt: false };
+  if (p.kind === "cancelled" || !p.rooms) return { ex: null, adopt: false };
+  const { data: cand } = await db.from("lh_reservations").select(RES_COLS).in("source", ["littlehotel", "octorate-mail", "ical"]).is("oct_ref", null)
+    .eq("arrival", p.arrival!).eq("departure", p.departure!).neq("status", CANCELLED);
+  const hit = (cand || []).find((x) => splitRooms(x.rooms).includes(p.rooms!));
+  return { ex: hit || null, adopt: !!hit };
+}
+
 async function applyApi(db: Db, p: ApiRes, s: Record<string, string>, quiet = false): Promise<{ status: string; ref?: string; error?: string }> {
   const ref = canonicalRef(p);
   if (!ref) return { status: "error", error: "Référence introuvable" };
   if (!p.arrival || !p.departure) return { status: "error", ref, error: "Dates introuvables" };
-  const { data: ex } = await db.from("lh_reservations").select("ref, status, arrival, departure, rooms").eq("ref", ref).maybeSingle();
+  const { ex, adopt } = await findApiRow(db, ref, p);
+
+  // Détail par chambre, puis la réservation entière (chambres actives ; toutes annulées = réservation annulée).
+  const map: Record<string, OctRoom> = { ...((ex?.oct_rooms as Record<string, OctRoom> | null) || {}) };
+  map[p.id || p.ref || ref] = { room: p.rooms || p.roomType || null, cancelled: p.kind === "cancelled", arrival: p.arrival, departure: p.departure,
+    total: p.total ?? null, currency: p.currency || null, adults: p.adults ?? null, children: p.children ?? null };
+  const all = Object.values(map), act = all.filter((x) => !x.cancelled), use = act.length ? act : all;
+  const cancelled = !act.length;
+  const sum = (k: "total" | "adults" | "children") => use.every((x) => x[k] != null) ? use.reduce((a, x) => a + (x[k] as number), 0) : undefined;
+  const cur = [...new Set(use.map((x) => x.currency).filter(Boolean))];
+  const q: ApiRes = { ...p, kind: cancelled ? "cancelled" : "new",
+    arrival: use.map((x) => x.arrival).sort()[0], departure: use.map((x) => x.departure).sort().slice(-1)[0],
+    rooms: [...new Set(use.map((x) => x.room).filter(Boolean) as string[])].sort().join(", ") || undefined,
+    total: cur.length <= 1 ? sum("total") : undefined, currency: cur.length === 1 ? cur[0]! : undefined, adults: sum("adults"), children: sum("children") ?? 0 };
+  const r = { ...row(q, ref, p.id || "", cancelled ? CANCELLED : CONFIRMED), source: "octorate-api", oct_ref: ref, oct_rooms: map, rooms_count: use.length } as Record<string, unknown>;
+  if (cancelled) r.cancelled_on = today();
   const name = [p.firstName, p.lastName].filter(Boolean).join(" ") || "Client";
-  const r = { ...row(p, ref, p.id || "", p.kind === "cancelled" ? CANCELLED : CONFIRMED), source: "octorate-api" } as Record<string, unknown>;
-  if (p.kind === "cancelled") r.cancelled_on = today();
+
   if (ex) {
+    // Reprise d'une ligne Little Hotel / e-mail : seuls les faits de la réservation changent (client, montants et paiements restent).
+    const keep = adopt ? ["source", "source_ref", "oct_ref", "oct_rooms", "arrival", "departure", "nights", "rooms", "rooms_count", "status", "cancelled_on", "updated_at"] : null;
     const patch: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(r)) if (v != null && v !== "" && k !== "ref" && k !== "booked_on") patch[k] = v;
-    await db.from("lh_reservations").update(patch).eq("ref", ref);
+    for (const [k, v] of Object.entries(r)) if (v != null && v !== "" && k !== "ref" && k !== "booked_on" && (!keep || keep.includes(k))) patch[k] = v;
+    if (patch.channel === "Octorate") delete patch.channel;   // canal inconnu : on garde celui qu'on avait
+    await db.from("lh_reservations").update(patch).eq("ref", ex.ref);
   } else {
     await db.from("lh_reservations").insert(r);
-    // Ligne iCal ou e-mail des mêmes dates et de la même suite : doublon, on la retire.
-    const { data: dup } = await db.from("lh_reservations").select("ref, rooms, source").in("source", ["ical"]).eq("arrival", p.arrival).eq("departure", p.departure);
-    for (const x of dup || []) if (!r.rooms || x.rooms === r.rooms) { if (!r.rooms && x.rooms) await db.from("lh_reservations").update({ rooms: x.rooms }).eq("ref", ref); await db.from("lh_reservations").delete().eq("ref", x.ref); break; }
   }
-  if (quiet) return { status: "applied", ref };
-  const changed = !ex || ex.arrival !== p.arrival || ex.departure !== p.departure || (r.rooms && ex.rooms !== r.rooms) || (ex.status === CANCELLED) !== (p.kind === "cancelled");
-  if (!changed) return { status: "applied", ref };
-  const pax = (p.adults || 0) + (p.children || 0);
-  const title = p.kind === "cancelled" ? "❌ Annulation · " : ex ? "✏️ Réservation modifiée · " : "🛎 Nouvelle réservation · ";
-  await announce(db, s, title + name, [p.channel || "Octorate", frDate(p.arrival) + " → " + frDate(p.departure) + " (" + nightsBetween(p.arrival, p.departure) + " nuits)",
-    r.rooms ? "Suite " + r.rooms : p.roomType || "", pax && p.kind !== "cancelled" ? pax + " pers." : "", p.total != null && p.kind !== "cancelled" ? p.total + " " + (p.currency || "") : ""].filter(Boolean) as string[]);
-  return { status: "applied", ref };
+  const at = ex ? ex.ref : ref;
+  if (quiet) return { status: "applied", ref: at };
+  const changed = !ex || ex.arrival !== q.arrival || ex.departure !== q.departure || (q.rooms && ex.rooms !== q.rooms) || (ex.status === CANCELLED) !== cancelled;
+  if (!changed) return { status: "applied", ref: at };
+  const pax = (q.adults || 0) + (q.children || 0);
+  const title = cancelled ? "❌ Annulation · " : ex ? "✏️ Réservation modifiée · " : "🛎 Nouvelle réservation · ";
+  await announce(db, s, title + name, [p.channel || "Octorate", frDate(q.arrival!) + " → " + frDate(q.departure!) + " (" + nightsBetween(q.arrival!, q.departure!) + " nuits)",
+    q.rooms ? "Suite " + q.rooms : p.roomType || "", pax && !cancelled ? pax + " pers." : "", q.total != null && !cancelled ? q.total + " " + (q.currency || "") : ""].filter(Boolean) as string[]);
+  return { status: "applied", ref: at };
 }
 
 async function handleHook(db: Db, req: Request) {
@@ -266,14 +304,14 @@ async function apiSync(db: Db) {
     report.links++;
     try {
       const tk = await accessFor(db, l);
-      for (let page = 1; page <= 5; page++) {
+      for (let page = 0; page < 5; page++) {   // pages numérotées à partir de 0 chez Octorate
         const q = new URLSearchParams({ type: "STAY", startDate: addDays(today(), -1), endDate: addDays(today(), 400), size: "200", page: String(page) });
         const items = list(await get(tk, `/reservation/${encodeURIComponent(l.accommodation_id)}?${q}`));
         for (const it of items) {
           report.read++;
           const p = fromApi(it);
           if (live) { const r = await applyApi(db, p, s, true); if (r.status === "applied") report.applied++; else report.errors.push(`${r.ref || "?"} : ${r.error}`); }
-          else if (report.sample.length < 20) report.sample.push({ ref: canonicalRef(p), arrival: p.arrival, departure: p.departure, rooms: p.rooms || p.roomType, status: p.status, channel: p.channel, missing: p.missing });
+          else if (report.sample.length < 500) report.sample.push({ id: p.id, ref: canonicalRef(p), kind: p.kind, adults: p.adults, total: p.total, currency: p.currency, arrival: p.arrival, departure: p.departure, rooms: p.rooms || p.roomType, status: p.status, channel: p.channel, missing: p.missing });
         }
         if (items.length < 200) break;
       }
@@ -321,6 +359,6 @@ Deno.serve(async (req) => {
     let hooks = null; try { hooks = s.octorate_webhooks ? JSON.parse(s.octorate_webhooks) : null; } catch { /* rien */ }
     return json({ ok: true, enabled: octEnabled(), mode: s.octorate_api_mode || "test", links: links || [], webhooks: hooks, redirectUri: redirectUri(), hookUrl: hookUrl() });
   }
-  if (action === "apisync" && me) return json({ ok: true, report: await apiSync(db) });
+  if (action === "apisync" && (me || cron)) return json({ ok: true, report: await apiSync(db) });
   return error("input", "Action inconnue.");
 });

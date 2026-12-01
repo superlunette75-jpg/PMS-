@@ -91,7 +91,7 @@ export async function signatureOk(content: string, hmac: string): Promise<boolea
 }
 
 /* ---------- Réservation Octorate (API ou webhook) -> forme commune aux e-mails ---------- */
-const CH: [RegExp, string][] = [[/booking/i, "Booking.com"], [/expedia|hotels\.com/i, "Expedia"], [/airbnb/i, "Airbnb"], [/agoda/i, "Agoda"], [/hotelbeds/i, "Hotelbeds"], [/trip\.?com|ctrip/i, "Trip.com"], [/google/i, "Google"], [/octorate|direct|booking ?engine|website/i, "Direct Booking"]];
+const CH: [RegExp, string][] = [[/booking/i, "Booking.com"], [/expedia|hotels\.com/i, "Expedia"], [/airbnb/i, "Airbnb"], [/agoda/i, "Agoda"], [/hotelbeds/i, "Hotelbeds"], [/trip\.?com|ctrip/i, "Trip.com"], [/google/i, "Google"], [/octorate|direct|booking ?engine|website/i, "Direct Booking"], [/octoevo/i, "Octorate"]];   // octoevo = saisie ou import dans Octorate
 function channel(name: unknown): string | undefined {
   const s = typeof name === "string" ? name : ""; if (!s) return undefined;
   for (const [re, v] of CH) if (re.test(s)) return v;
