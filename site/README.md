@@ -56,3 +56,16 @@ Toutes les photos du site sont en WebP, refaites depuis les fichiers d'origine (
 Pour ajouter ou refaire une photo : ajoutez la ligne dans ce fichier, puis
 `npm i --prefix ~/.cache/klm-img sharp` (une seule fois) et `NODE_PATH=~/.cache/klm-img/node_modules node scripts/build_site_images.mjs` (`--force` pour tout refaire).
 Sans outil : squoosh.app (WebP, qualité 75 environ) donne le même résultat, une photo à la fois.
+
+## SEO et GEO (moteurs de recherche et assistants IA)
+
+Tout ce que Google, Bing, ChatGPT, Perplexity ou Claude lisent sur le riad vient d'un seul fichier : `scripts/site_seo.py`.
+Il écrit, à chaque `python3 scripts/build_site_i18n.py` :
+- dans la tête des trois pages d'accueil : description, canonical, hreflang, Open Graph, Twitter, robots ;
+- le graphe JSON-LD : le riad (Hotel, BedAndBreakfast) et ses huit suites (HotelRoom), Mouna et Nicolas (Person),
+  les extras avec leurs prix (Offer), les photos principales (ImageObject) et la FAQ (FAQPage) ;
+- la section visible « Questions couples » (mêmes questions que la FAQPage, comme Google le demande) ;
+- `site/robots.txt` (robots des moteurs et des IA acceptés, espace agences exclu), `site/sitemap.xml` (avec les photos)
+  et `site/llms.txt` (le résumé du riad pour les assistants IA).
+Quand le domaine kasbahlamoun.com pointera vers Netlify : changer `SITE_URL` dans `scripts/site_seo.py`, relancer le build.
+Après la mise en ligne : déclarer `sitemap.xml` dans Google Search Console et Bing Webmaster Tools.

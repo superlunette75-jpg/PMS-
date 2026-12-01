@@ -1,2 +1,100 @@
+# Kasbah La Moun. Search engines and AI assistants are welcome on the public pages;
+# the agency area (private rates) stays out.
+
 User-agent: *
+Allow: /
 Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: Applebot
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /agences/
+Disallow: /fr/agences/
+Disallow: /es/agences/
+
+Sitemap: https://lamoun.netlify.app/sitemap.xml

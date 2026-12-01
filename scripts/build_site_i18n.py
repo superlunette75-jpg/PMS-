@@ -6,15 +6,15 @@ Edit the English page, then run:  python3 scripts/build_site_i18n.py
 Each (en, fr, es) line below replaces the exact English text; a line that no longer matches stops the build,
 so a changed English sentence is never left untranslated. Words written by the scripts are in site/assets/klm/i18n.js."""
 import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import site_seo
 
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 
 HOME = [
   # head
-  ("<title>Kasbah La Moun: eight-suite riad in the Marrakech Kasbah</title>", "<title>Kasbah La Moun : riad de huit suites dans la Kasbah de Marrakech</title>", "<title>Kasbah La Moun: riad de ocho suites en la Kasbah de Marrakech</title>"),
-  ('content="Kasbah La Moun: eight-suite riad in the Marrakech Kasbah"', 'content="Kasbah La Moun : riad de huit suites dans la Kasbah de Marrakech"', 'content="Kasbah La Moun: riad de ocho suites en la Kasbah de Marrakech"'),
-  ("Book one of eight suites of 30 to 75 m² around a palm patio and a pool, on Rue du Palais Royal in the Kasbah of Marrakech.", "Réservez l'une des huit suites de 30 à 75 m² autour d'un patio planté de palmiers et d'une piscine, rue du Palais Royal, dans la Kasbah de Marrakech.", "Reserve una de las ocho suites de 30 a 75 m² alrededor de un patio con palmera y una piscina, en la calle del Palacio Real, en la Kasbah de Marrakech."),
-  ("Eight suites around a palm patio and a pool, beside the Royal Palace of Marrakech.", "Huit suites autour d'un patio planté de palmiers et d'une piscine, à côté du Palais Royal de Marrakech.", "Ocho suites alrededor de un patio con palmera y una piscina, junto al Palacio Real de Marrakech."),
+  # (the description, canonical, hreflang, Open Graph and JSON-LD are written by site_seo.py)
+  ("<title>" + site_seo.T["title"]["en"] + "</title>", "<title>" + site_seo.T["title"]["fr"] + "</title>", "<title>" + site_seo.T["title"]["es"] + "</title>"),
   # nav
   (">Skip to content<", ">Aller au contenu<", ">Ir al contenido<"),
   ('aria-label="Main"', 'aria-label="Menu principal"', 'aria-label="Menú principal"'),
@@ -36,10 +36,10 @@ HOME = [
   ('aria-label="Menu"', 'aria-label="Menu"', 'aria-label="Menú"'),
   # hero
   ("The riad's palm patio: a date palm in a round green-tiled fountain, white arcades and potted trees", "Le patio du riad : un palmier dattier dans une fontaine ronde en zellige vert, des arcades blanches et des arbres en pots", "El patio del riad: una palmera datilera en una fuente redonda de zellige verde, arcos blancos y árboles en macetas"),
-  (">Eight-suite riad in the Marrakech Kasbah<", ">Riad de huit suites dans la Kasbah de Marrakech<", ">Riad de ocho suites en la Kasbah de Marrakech<"),
-  (">Suites of 30 to 75 m² around a palm patio and a pool, beside the Royal Palace.<", ">Des suites de 30 à 75 m² autour d'un patio de palmiers et d'une piscine, à côté du Palais Royal.<", ">Suites de 30 a 75 m² alrededor de un patio con palmera y una piscina, junto al Palacio Real.<"),
+  (">A riad for couples in the Marrakech Kasbah<", ">Un riad pour les couples dans la Kasbah de Marrakech<", ">Un riad para parejas en la Kasbah de Marrakech<"),
+  (">Eight suites for two, from 30 to 75 m², around a palm patio and a heated pool, beside the Royal Palace.<", ">Huit suites pour deux, de 30 à 75 m², autour d'un patio de palmiers et d'une piscine chauffée, à côté du Palais Royal.<", ">Ocho suites para dos, de 30 a 75 m², alrededor de un patio con palmera y una piscina climatizada, junto al Palacio Real.<"),
   ('aria-label="Check availability"', 'aria-label="Voir les disponibilités"', 'aria-label="Ver disponibilidad"'),
-  (">Your stay at the riad<", ">Votre séjour au riad<", ">Su estancia en el riad<"),
+  (">Your stay for two<", ">Votre séjour à deux<", ">Su estancia para dos<"),
   (">Arrival<", ">Arrivée<", ">Llegada<"),
   (">Departure<", ">Départ<", ">Salida<"),
   (">Guests<", ">Personnes<", ">Personas<"),
@@ -54,7 +54,7 @@ HOME = [
   (">Check in online<", ">Check-in en ligne<", ">Check-in en línea<"),
   ("The riad's carved wooden front door, framed by lanterns in a terracotta wall", "La porte d'entrée en bois sculpté du riad, entre deux lanternes, dans un mur ocre", "La puerta de madera tallada del riad, entre dos faroles, en un muro ocre"),
   # suites
-  (">The eight suites and their rates<", ">Les huit suites et leurs prix<", ">Las ocho suites y sus precios<"),
+  (">Eight suites for two, and their rates<", ">Huit suites pour deux, et leurs prix<", ">Ocho suites para dos y sus precios<"),
   ('aria-label="Your stay"', 'aria-label="Votre séjour"', 'aria-label="Su estancia"'),
   (">Stay in<", ">Séjourner dans<", ">Alójese en<"),
   ('aria-label="Previous suite"', 'aria-label="Suite précédente"', 'aria-label="Suite anterior"'),
@@ -83,7 +83,7 @@ HOME = [
   # the riad
   ("The palm patio seen from above: a date palm in its round green-tiled fountain, white arcades and terraces", "Le patio vu d'en haut : un palmier dattier dans sa fontaine ronde en zellige vert, des arcades blanches et des terrasses", "El patio visto desde arriba: una palmera datilera en su fuente redonda de zellige verde, arcos blancos y terrazas"),
   (">750 m² of riad around three patios<", ">750 m² de riad autour de trois patios<", ">750 m² de riad alrededor de tres patios<"),
-  (">A palm patio with its fountain, a glass-roof patio, a heated pool by the terrace, a private hammam and a salon with a fireplace.<", ">Un patio de palmiers et sa fontaine, un patio sous verrière, une piscine chauffée près de la terrasse, un hammam privé et un salon avec cheminée.<", ">Un patio con palmera y su fuente, un patio acristalado, una piscina climatizada junto a la terraza, un hammam privado y un salón con chimenea.<"),
+  (">A palm patio with its fountain, a glass-roof patio, a heated pool by the terrace, a private hammam and a salon with a fireplace: a quiet corner for two at every hour.<", ">Un patio de palmiers et sa fontaine, un patio sous verrière, une piscine chauffée près de la terrasse, un hammam privé et un salon avec cheminée : un coin tranquille à deux à toute heure.<", ">Un patio con palmera y su fuente, un patio acristalado, una piscina climatizada junto a la terraza, un hammam privado y un salón con chimenea: un rincón tranquilo para dos a cualquier hora.<"),
   ("</b> patios</li>", "</b> patios</li>", "</b> patios</li>"),
   ("</b> suites</li>", "</b> suites</li>", "</b> suites</li>"),
   ("</b> heated pool</li>", "</b> piscine chauffée</li>", "</b> piscina climatizada</li>"),
@@ -93,11 +93,11 @@ HOME = [
   ("<b>The salon</b>", "<b>Le salon</b>", "<b>El salón</b>"),
   ("<b>The riad at night</b>", "<b>Le riad la nuit</b>", "<b>El riad de noche</b>"),
   # hosts
-  ("Your hosts standing by the palm fountain in the patio, with their small white dog", "Vos hôtes près de la fontaine du patio, avec leur petit chien blanc", "Sus anfitriones junto a la fuente del patio, con su perrito blanco"),
+  ("Mouna and Nicolas, your hosts, by the palm fountain in the patio with their small white dog", "Mouna et Nicolas, vos hôtes, près de la fontaine du patio avec leur petit chien blanc", "Mouna y Nicolas, sus anfitriones, junto a la fuente del patio con su perrito blanco"),
   (">Your hosts, Mouna and Nicolas<", ">Vos hôtes, Mouna et Nicolas<", ">Sus anfitriones, Mouna y Nicolas<"),
-  (">On arrival, a mint tea with Moroccan pastries. Every afternoon, tea again in the patio. Breakfast is included and served until noon.<", ">À l'arrivée, un thé à la menthe et des pâtisseries marocaines. Chaque après-midi, le thé à nouveau dans le patio. Le petit-déjeuner est inclus et servi jusqu'à midi.<", ">A la llegada, un té a la menta con pasteles marroquíes. Cada tarde, té de nuevo en el patio. El desayuno está incluido y se sirve hasta las 12.<"),
+  (">They welcome you with a mint tea and Moroccan pastries, and tea again every afternoon in the patio. Breakfast is included and served until noon, so your mornings stay slow.<", ">Ils vous accueillent avec un thé à la menthe et des pâtisseries marocaines, puis le thé à nouveau chaque après-midi dans le patio. Le petit-déjeuner est inclus et servi jusqu'à midi : vos matinées restent lentes.<", ">Les reciben con un té a la menta y pasteles marroquíes, y de nuevo té cada tarde en el patio. El desayuno está incluido y se sirve hasta las 12: sus mañanas siguen sin prisa.<"),
   # extras
-  (">Dinner, hammam and transfers at the riad<", ">Dîner, hammam et transferts au riad<", ">Cena, hammam y traslados en el riad<"),
+  (">Dinner for two, hammam and transfers at the riad<", ">Dîner à deux, hammam et transferts au riad<", ">Cena para dos, hammam y traslados en el riad<"),
   (">Add them when you book, or later from your guest guide. The reception confirms each one on WhatsApp.<", ">Ajoutez-les en réservant, ou plus tard depuis votre guide de séjour. La réception confirme chacun sur WhatsApp.<", ">Añádalos al reservar, o más tarde desde su guía de estancia. La recepción confirma cada uno por WhatsApp.<"),
   ("<span>Dinner at the riad</span><span>495 MAD a person</span>", "<span>Dîner au riad</span><span>495 MAD par personne</span>", "<span>Cena en el riad</span><span>495 MAD por persona</span>"),
   ("<span>Traditional hammam, 45 min</span>", "<span>Hammam traditionnel, 45 min</span>", "<span>Hammam tradicional, 45 min</span>"),
@@ -112,7 +112,7 @@ HOME = [
   ("A table laid for dinner on the pool terrace, under a woven straw mirror", "Une table dressée pour le dîner sur la terrasse de la piscine, sous un miroir en paille tressée", "Una mesa puesta para la cena en la terraza de la piscina, bajo un espejo de paja trenzada"),
   (">Send my request<", ">Envoyer ma demande<", ">Enviar mi solicitud<"),
   # footer
-  (">Eight suites from 30 to 75 m², on Rue du Palais Royal.<", ">Huit suites de 30 à 75 m², rue du Palais Royal.<", ">Ocho suites de 30 a 75 m², en la calle del Palacio Real.<"),
+  (">Eight suites for two, from 30 to 75 m², on Rue du Palais Royal.<", ">Huit suites pour deux, de 30 à 75 m², rue du Palais Royal.<", ">Ocho suites para dos, de 30 a 75 m², en la calle del Palacio Real.<"),
   (">Map of the Kasbah<", ">Plan de la Kasbah<", ">Mapa de la Kasbah<"),
   ("<h3>Contact</h3>", "<h3>Contact</h3>", "<h3>Contacto</h3>"),
   (">WhatsApp the reception<", ">Écrire à la réception sur WhatsApp<", ">Escribir a la recepción por WhatsApp<"),
@@ -190,12 +190,23 @@ def alternates(page):
     out.append(f'<link rel="alternate" hreflang="x-default" href="/{page}">')
     return "\n".join(out)
 
+SEO_RE = re.compile(r"<!-- seo:start -->.*?<!-- seo:end -->", re.S)
+FAQ_RE = re.compile(r"<!-- faq:start -->.*?<!-- faq:end -->", re.S)
+
+def localise(html, lang, depth):
+    """the parts written by site_seo.py: the head block and the FAQ section (home page only)"""
+    if "<!-- seo:start -->" in html: html = SEO_RE.sub(lambda m: site_seo.head(lang), html, count=1)
+    if "<!-- faq:start -->" in html: html = FAQ_RE.sub(lambda m: site_seo.faq_html(lang, "../" * depth), html, count=1)
+    return html
+
 def build(src_rel, pairs, page, depth_src):
     src = open(os.path.join(SITE, src_rel), encoding="utf-8").read()
     # the English page itself gets its switcher and alternates (idempotent)
     src = re.sub(r'<span class="lang-switch".*?</span>', switcher("en", page), src, flags=re.S)
-    src = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n?)+', "", src)
-    src = src.replace("</title>", "</title>\n" + alternates(page), 1)
+    if "<!-- seo:start -->" not in src:
+        src = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n?)+', "", src)
+        src = src.replace("</title>", "</title>\n" + alternates(page), 1)
+    src = localise(src, "en", depth_src)
     open(os.path.join(SITE, src_rel), "w", encoding="utf-8").write(src)
     for i, lang in ((1, "fr"), (2, "es")):
         html = src
@@ -209,6 +220,7 @@ def build(src_rel, pairs, page, depth_src):
         html = re.sub(r'((?:src|href|srcset|content)=")(?!https?:|mailto:|#|/|data:|\.\./\.\./)((?:\.\./)?(?:img|assets|share\.jpg)[^"]*)"', lambda m: m.group(1) + up + m.group(2) + '"', html)
         html = re.sub(r'(srcset="[^"]*")', lambda m: re.sub(r'(?<=, )((?:\.\./)?img/)', up + r'\1', m.group(1)), html)
         html = re.sub(r'<meta name="klm-root" content="[^"]*">', '<meta name="klm-root" content="' + "../" * (depth_src + 1) + '">', html)
+        html = localise(html, lang, depth_src + 1)
         out = os.path.join(SITE, lang, src_rel)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, "w", encoding="utf-8").write(html)
@@ -216,3 +228,5 @@ def build(src_rel, pairs, page, depth_src):
 
 build("index.html", HOME, "", 0)
 build("agences/index.html", AGENCES, "agences/", 1)
+for name, text in (("robots.txt", site_seo.robots()), ("sitemap.xml", site_seo.sitemap()), ("llms.txt", site_seo.llms())):
+    open(os.path.join(SITE, name), "w", encoding="utf-8").write(text); print("wrote", name)

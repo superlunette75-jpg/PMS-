@@ -25,7 +25,9 @@ for (const [name, from] of Object.entries(MAP)) {
     await webp(from, b + "-l.webp", 1800, 74); await webp(from, b + "-t.webp", 600, 76);
   } else {
     // full-width photos: 2400 (large retina screens), -m 1600, -s 1000; the others 1800, 1200, 800
-    if (BIG.has(name)) { await webp(from, base + ".webp", 2400, 70); await webp(from, base + "-m.webp", 1600, 72); await webp(from, base + "-s.webp", 1000, 74); }
+    // the hosts' portrait keeps more quality (faces), and its original is only 2000 px wide
+    if (name === "hosts") { await webp(from, base + ".webp", 2000, 82); await webp(from, base + "-m.webp", 1600, 80); await webp(from, base + "-s.webp", 1000, 80); }
+    else if (BIG.has(name)) { await webp(from, base + ".webp", 2400, 70); await webp(from, base + "-m.webp", 1600, 72); await webp(from, base + "-s.webp", 1000, 74); }
     else { await webp(from, base + ".webp", 1800, 74); await webp(from, base + "-m.webp", 1200, 76); await webp(from, base + "-s.webp", 800, 76); }
   }
   if (++n % 25 === 0) console.log(n, "/", Object.keys(MAP).length);
