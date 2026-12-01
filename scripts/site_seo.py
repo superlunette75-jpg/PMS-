@@ -117,7 +117,7 @@ OFFERS = [  # (en, fr, es), price in MAD
 
 # the main photographs: file, (en, fr, es) description; the first is the page's main image
 PHOTOS = [
-  ("patio-wide.webp", ("The palm patio of Kasbah La Moun: a date palm in a round green-tiled fountain, white arcades", "Le patio de Kasbah La Moun : un palmier dattier dans une fontaine ronde en zellige vert, des arcades blanches", "El patio de Kasbah La Moun: una palmera datilera en una fuente redonda de zellige verde, arcos blancos", "O pátio de Kasbah La Moun: uma tamareira numa fonte redonda de zellige verde, arcadas brancas")),
+  ("patio-salon.webp", ("The palm patio of Kasbah La Moun: a date palm beside the green-tiled fountain strewn with petals, and brass lanterns", "Le patio de Kasbah La Moun : un palmier dattier près de la fontaine en zellige vert parsemée de pétales, et des lanternes dorées", "El patio de Kasbah La Moun: una palmera datilera junto a la fuente de zellige verde cubierta de pétalos, y faroles dorados", "O pátio de Kasbah La Moun: uma tamareira junto à fonte de zellige verde coberta de pétalas, e lanternas douradas")),
   ("couple.webp", ("A couple at breakfast on the terrace of Kasbah La Moun, Marrakech", "Un couple au petit-déjeuner sur la terrasse de Kasbah La Moun, Marrakech", "Una pareja desayunando en la terraza de Kasbah La Moun, Marrakech", "Um casal ao pequeno-almoço no terraço de Kasbah La Moun, Marraquexe")),
   ("hosts.webp", ("Mouna and Nicolas, the hosts of Kasbah La Moun, by the palm fountain", "Mouna et Nicolas, les hôtes de Kasbah La Moun, près de la fontaine aux palmiers", "Mouna y Nicolas, los anfitriones de Kasbah La Moun, junto a la fuente", "Mouna e Nicolas, os anfitriões de Kasbah La Moun, junto à fonte")),
   ("s7-w.webp", ("Suite Amour, the Royale suite of Kasbah La Moun, with its lounge and bed", "La suite Amour, suite Royale de Kasbah La Moun, avec son salon et son lit", "La suite Amour, la suite Royale de Kasbah La Moun, con su salón y su cama", "A suite Amour, a suite Royale de Kasbah La Moun, com a sua sala e a cama")),
@@ -125,7 +125,7 @@ PHOTOS = [
   ("riad-patio-wide.webp", ("The palm patio of Kasbah La Moun seen from above", "Le patio de Kasbah La Moun vu d'en haut", "El patio de Kasbah La Moun visto desde arriba", "O pátio de Kasbah La Moun visto de cima")),
   ("riad-night.webp", ("Kasbah La Moun at night, lit by lanterns", "Kasbah La Moun la nuit, éclairé de lanternes", "Kasbah La Moun de noche, iluminado con faroles", "Kasbah La Moun à noite, iluminado por lanternas")),
   ("dinner.webp", ("A table laid for dinner on the pool terrace", "Une table dressée pour le dîner sur la terrasse de la piscine", "Una mesa puesta para la cena en la terraza de la piscina", "Uma mesa posta para o jantar no terraço da piscina")),
-  ("door.webp", ("The carved wooden front door of Kasbah La Moun", "La porte d'entrée en bois sculpté de Kasbah La Moun", "La puerta de madera tallada de Kasbah La Moun", "A porta de madeira esculpida de Kasbah La Moun")),
+  ("entrance.webp", ("A curtained arch opening onto the palm patio of Kasbah La Moun", "Une arche aux rideaux ouverts sur le patio de Kasbah La Moun", "Un arco con cortinas abierto al patio de Kasbah La Moun", "Um arco com cortinas aberto para o pátio de Kasbah La Moun")),
 ]
 
 FAQ_HEAD = {"en": "Questions couples ask before booking", "fr": "Les questions des couples avant de réserver", "es": "Las preguntas de las parejas antes de reservar", "pt": "As perguntas dos casais antes de reservar"}
@@ -301,7 +301,7 @@ def sitemap():
             return [s[12] + ".webp"] + ["g/%s/%s" % (sid, f) for f in gal]
         if path == "suites/": return [s[12] + ".webp" for s in SP.SUITES]
         key = path.strip("/")
-        return [n + ".webp" for n in ({"contact": ["door"]}.get(key) or SP.PAGES[key]["en"][-1])]
+        return [n + ".webp" for n in ({"contact": ["entrance"]}.get(key) or SP.PAGES[key]["en"][-1])]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     for path in [""] + SP.page_paths():

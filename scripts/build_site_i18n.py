@@ -36,7 +36,7 @@ HOME = [
   (">Book a suite<", ">Réserver une suite<", ">Reservar una suite<"),
   ('aria-label="Menu"', 'aria-label="Menu"', 'aria-label="Menú"'),
   # hero
-  ("The riad's palm patio: a date palm in a round green-tiled fountain, white arcades and potted trees", "Le patio du riad : un palmier dattier dans une fontaine ronde en zellige vert, des arcades blanches et des arbres en pots", "El patio del riad: una palmera datilera en una fuente redonda de zellige verde, arcos blancos y árboles en macetas"),
+  ("The riad's palm patio: a date palm beside the round green-tiled fountain strewn with petals, brass lanterns and a green lounge under an arch", "Le patio du riad : un palmier dattier près de la fontaine ronde en zellige vert parsemée de pétales, des lanternes dorées et un salon vert sous une arche", "El patio del riad: una palmera datilera junto a la fuente redonda de zellige verde cubierta de pétalos, faroles dorados y un salón verde bajo un arco"),
   (">A riad for couples in the Marrakech Kasbah<", ">Un riad pour les couples dans la Kasbah de Marrakech<", ">Un riad para parejas en la Kasbah de Marrakech<"),
   (">Eight suites for two, from 30 to 75 m², around a palm patio and a heated pool, beside the Royal Palace.<", ">Huit suites pour deux, de 30 à 75 m², autour d'un patio de palmiers et d'une piscine chauffée, à côté du Palais Royal.<", ">Ocho suites para dos, de 30 a 75 m², alrededor de un patio con palmera y una piscina climatizada, junto al Palacio Real.<"),
   ('aria-label="Check availability"', 'aria-label="Voir les disponibilités"', 'aria-label="Ver disponibilidad"'),
@@ -53,7 +53,7 @@ HOME = [
   (">Private transfer, 200 MAD<", ">Transfert privé, 200 MAD<", ">Traslado privado, 200 MAD<"),
   (">Booked already<", ">Déjà réservé<", ">Ya ha reservado<"),
   (">Check in online<", ">Check-in en ligne<", ">Check-in en línea<"),
-  ("The riad's carved wooden front door, framed by lanterns in a terracotta wall", "La porte d'entrée en bois sculpté du riad, entre deux lanternes, dans un mur ocre", "La puerta de madera tallada del riad, entre dos faroles, en un muro ocre"),
+  ("A curtained arch opening onto the riad's palm patio and its green-tiled fountain", "Une arche aux rideaux ouverts sur le patio du palmier et sa fontaine en zellige vert", "Un arco con cortinas abierto al patio de la palmera y su fuente de zellige verde"),
   # suites
   (">Eight suites for two, and their rates<", ">Huit suites pour deux, et leurs prix<", ">Ocho suites para dos y sus precios<"),
   ('aria-label="Your stay"', 'aria-label="Votre séjour"', 'aria-label="Su estancia"'),

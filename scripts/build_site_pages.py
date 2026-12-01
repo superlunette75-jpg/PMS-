@@ -62,7 +62,7 @@ def pages_nav(lang):
     return (f'<!-- pages:start --><nav class="footer__pages" aria-label="{esc(P.UI["discover"][lang])}">'
             f'<h3>{esc(P.UI["discover"][lang])}</h3><p class="footer__contact">{links}</p></nav><!-- pages:end -->')
 
-def head(lang, path, title, desc, graph, image="patio-wide.webp"):
+def head(lang, path, title, desc, graph, image="patio-salon.webp"):
     alts = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{S.page_url(l, path)}">' for l in LANGS)
     ld = json.dumps(graph, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f'''<head>
@@ -111,7 +111,7 @@ def webpage(lang, path, title, desc, extra=None, kind="WebPage"):
     if extra: d.update(extra)
     return d
 
-def write(lang, path, title, desc, graph_nodes, main, image="patio-wide.webp"):
+def write(lang, path, title, desc, graph_nodes, main, image="patio-salon.webp"):
     tag, nav, foot, bar = chrome(lang)
     nav = re.sub(r'<span class="lang-switch".*?</span>', switcher(lang, path), nav, flags=re.S)
     foot = re.sub(r'<span class="lang-switch".*?</span>', switcher(lang, path), foot, flags=re.S)
@@ -227,7 +227,7 @@ ALT = {  # short descriptions of the photos used on the topic pages
   "riad-night": {"en": "Kasbah La Moun at night, lit by lanterns", "fr": "Kasbah La Moun la nuit, éclairé de lanternes", "es": "Kasbah La Moun de noche, con faroles", "pt": "Kasbah La Moun à noite, iluminado por lanternas"},
   "pool": {"en": "The heated pool of the riad", "fr": "La piscine chauffée du riad", "es": "La piscina climatizada del riad", "pt": "A piscina aquecida do riad"},
   "patio-night": {"en": "The patio at night", "fr": "Le patio la nuit", "es": "El patio de noche", "pt": "O pátio à noite"},
-  "door": {"en": "The carved wooden front door of Kasbah La Moun", "fr": "La porte d'entrée en bois sculpté de Kasbah La Moun", "es": "La puerta de madera tallada de Kasbah La Moun", "pt": "A porta de madeira esculpida de Kasbah La Moun"},
+  "entrance": {"en": "A curtained arch opening onto the palm patio", "fr": "Une arche aux rideaux ouverts sur le patio du palmier", "es": "Un arco con cortinas abierto al patio de la palmera", "pt": "Um arco com cortinas aberto para o pátio da palmeira"},
 }
 
 def topic_page(lang, key):
@@ -239,7 +239,7 @@ def topic_page(lang, key):
     U = P.UI
     alts = {k: v[lang] for k, v in ALT.items()}
     extra_nodes, body = [], ""
-    hero_img = {"suites": "s7-w", "restaurant": "dinner", "spa": "spa-hammam", "experiences": "riad-night", "contact": "door"}[key]
+    hero_img = {"suites": "s7-w", "restaurant": "dinner", "spa": "spa-hammam", "experiences": "riad-night", "contact": "entrance"}[key]
     if key == "suites":
         cards = "".join(suite_card(lang, s, "h2") for s in P.SUITES)
         inc = "".join(f"<li>{esc(x)}</li>" for x in P.INCLUDED[lang])

@@ -266,10 +266,10 @@ PAGES = {
           ("Momentos a partilhar", ["Um voo de balão, um passeio de bicicleta elétrica, uma noite no deserto, gastronomia, artesanato ou cultura: digam à equipa do que gostam e ela encontrará a experiência certa. Restaurantes, transfers privados, guias, spa e celebrações organizam-se antes e durante a estadia."])],
          ["riad-night", "pool", "patio-night"])},
  "contact": {
-  "en": ("Contact Kasbah La Moun", "A question, a wish or a stay to plan? The team answers on WhatsApp, by phone and by email, in Arabic, French and English.", [], ["door"]),
-  "fr": ("Contacter Kasbah La Moun", "Une question, une envie ou un séjour à imaginer ? L'équipe répond sur WhatsApp, par téléphone et par e-mail, en arabe, en français et en anglais.", [], ["door"]),
-  "es": ("Contactar con Kasbah La Moun", "¿Una pregunta, un deseo o una estancia que preparar? El equipo responde por WhatsApp, por teléfono y por correo, en árabe, francés e inglés.", [], ["door"]),
-  "pt": ("Contactar Kasbah La Moun", "Uma pergunta, um desejo ou uma estadia a preparar? A equipa responde por WhatsApp, por telefone e por e-mail, em árabe, francês e inglês.", [], ["door"])},
+  "en": ("Contact Kasbah La Moun", "A question, a wish or a stay to plan? The team answers on WhatsApp, by phone and by email, in Arabic, French and English.", [], ["entrance"]),
+  "fr": ("Contacter Kasbah La Moun", "Une question, une envie ou un séjour à imaginer ? L'équipe répond sur WhatsApp, par téléphone et par e-mail, en arabe, en français et en anglais.", [], ["entrance"]),
+  "es": ("Contactar con Kasbah La Moun", "¿Una pregunta, un deseo o una estancia que preparar? El equipo responde por WhatsApp, por teléfono y por correo, en árabe, francés e inglés.", [], ["entrance"]),
+  "pt": ("Contactar Kasbah La Moun", "Uma pergunta, um desejo ou uma estadia a preparar? A equipa responde por WhatsApp, por telefone e por e-mail, em árabe, francês e inglês.", [], ["entrance"])},
 }
 
 CONTACT = {

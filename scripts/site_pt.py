@@ -27,7 +27,7 @@ PT = {
   ">Book a suite<": ">Reservar uma suite<",
   'aria-label="Menu"': 'aria-label="Menu"',
   # hero
-  "The riad's palm patio: a date palm in a round green-tiled fountain, white arcades and potted trees": "O pátio do riad: uma tamareira numa fonte redonda de zellige verde, arcadas brancas e árvores em vasos",
+  "The riad's palm patio: a date palm beside the round green-tiled fountain strewn with petals, brass lanterns and a green lounge under an arch": "O pátio do riad: uma tamareira junto à fonte redonda de zellige verde coberta de pétalas, lanternas douradas e uma sala verde sob um arco",
   ">A riad for couples in the Marrakech Kasbah<": ">Um riad para casais na Kasbah de Marraquexe<",
   ">Eight suites for two, from 30 to 75 m², around a palm patio and a heated pool, beside the Royal Palace.<": ">Oito suites para dois, de 30 a 75 m², à volta de um pátio com palmeira e de uma piscina aquecida, ao lado do Palácio Real.<",
   'aria-label="Check availability"': 'aria-label="Ver disponibilidade"',
@@ -45,7 +45,7 @@ PT = {
   ">Private transfer, 200 MAD<": ">Transfer privado, 200 MAD<",
   ">Booked already<": ">Já reservou<",
   ">Check in online<": ">Check-in online<",
-  "The riad's carved wooden front door, framed by lanterns in a terracotta wall": "A porta de madeira esculpida do riad, entre duas lanternas, numa parede ocre",
+  "A curtained arch opening onto the riad's palm patio and its green-tiled fountain": "Um arco com cortinas aberto para o pátio da palmeira e a sua fonte de zellige verde",
   # suites
   ">Eight suites for two, and their rates<": ">Oito suites para dois e os seus preços<",
   'aria-label="Your stay"': 'aria-label="A sua estadia"',

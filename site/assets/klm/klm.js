@@ -34,7 +34,7 @@
     { id: "dinner", name: "Dinner at the riad", img: "dinner", alt: "A table laid for dinner on the pool terrace, under a woven straw mirror", text: "A Moroccan dinner served on the terrace or in the patio, on reservation.", price: "495 MAD per person", unit: "person" },
     { id: "hammam", name: "Traditional hammam", img: "spa-hammam", alt: "The hammam's warm stone room lit by small candles", text: "Steam, black soap and a kessa glove scrub in the riad's private spa, 45 minutes.", price: "400 MAD per person", unit: "person" },
     { id: "ritual", name: "La Moun signature ritual", img: "spa-room", alt: "The spa's treatment room with a massage table, warm light and candles", text: "Hammam, ghassoul, body massage and a facial with a mineral mask, 2 hours.", price: "1,000 MAD per person", unit: "person" },
-    { id: "transfer", name: "Airport transfer", img: "door", alt: "The carved wooden front door of the riad in a terracotta wall", text: "A private driver meets you at Marrakech Menara airport and drives you to the door.", price: "200 MAD a trip by day, 300 MAD from 8 pm", unit: "trip" }
+    { id: "transfer", name: "Airport transfer", img: "entrance", alt: "A curtained arch opening onto the riad's palm patio", text: "A private driver meets you at Marrakech Menara airport and drives you to the door.", price: "200 MAD a trip by day, 300 MAD from 8 pm", unit: "trip" }
   ];
 
   /* ---------- language: the suites' details, the add-ons and the descriptions in the page's language ---------- */
