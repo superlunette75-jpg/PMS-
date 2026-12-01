@@ -3,7 +3,14 @@
 //      corps { messageId, from, subject, date, body }  -> gardé, analysé, réservation créée / mise à jour / annulée, équipe prévenue
 //  POST /octorate?action=ical    x-cron-secret (cron horaire) ou gérant connecté : synchronise les liens iCal des suites
 //  POST /octorate?action=reparse gérant connecté, corps { id } : réanalyse un e-mail gardé
+// API Octorate (lecture seule, voir _shared/octorate_api.ts) :
+//  POST /octorate?action=connect   gérant : lien d'autorisation Octorate (OAuth) à ouvrir
+//  GET  /octorate/oauth            page de retour d'Octorate (?code&state) : jetons gardés, webhooks abonnés, première lecture
+//  POST /octorate/hook             webhooks Octorate (signés HMAC-SHA1 avec la clé webhook)
+//  POST /octorate?action=apistatus gérant : état de la connexion ; action=apisync : relit les réservations à venir
+//  Mode (réglage octorate_api_mode) : « test » = rien n'est écrit dans les réservations ; « live » = réservations + équipe prévenue.
 import { json, error, preflight, readJson, str } from "../_shared/http.ts";
+import { OCT_AUTHORIZE, OCT_EVENTS, octEnabled, redirectUri, hookUrl, exchangeCode, accessFor, apiLogin, get, post, list, signatureOk, fromApi, ApiRes } from "../_shared/octorate_api.ts";
 import { serviceClient, settingsMap, staffFromAuth, Db } from "../_shared/supabase.ts";
 import { send, esc, tgEnabled } from "../_shared/telegram.ts";
 import { pushTo, officeIds } from "../_shared/push.ts";
@@ -23,8 +30,10 @@ async function applyMail(db: Db, p: ParsedMail, s: Record<string, string>, mailI
   const ref = canonicalRef(p);
   if (!ref && !p.arrival) return { status: "ignored", error: "Pas une réservation (ni référence ni dates)" };
   if (!ref) return { status: "needs_review", error: "Référence introuvable" };
-  const { data: existing } = await db.from("lh_reservations").select("ref, status, arrival, departure, rooms, first_name, last_name").eq("ref", ref).maybeSingle();
+  const { data: existing } = await db.from("lh_reservations").select("ref, status, arrival, departure, rooms, first_name, last_name, source").eq("ref", ref).maybeSingle();
   const name = [p.firstName, p.lastName].filter(Boolean).join(" ") || (existing ? [existing.first_name, existing.last_name].filter(Boolean).join(" ") : "Client");
+  // Déjà reçue par l'API Octorate (plus fiable que l'e-mail) : l'e-mail ne change rien et ne prévient personne.
+  if (existing?.source === "octorate-api") return { status: "parsed", ref, error: "Déjà reçue par l'API Octorate" };
 
   if (p.kind === "cancelled") {
     if (existing) await db.from("lh_reservations").update({ status: CANCELLED, cancelled_on: new Date().toISOString().slice(0, 10), updated_at: new Date().toISOString() }).eq("ref", ref);
@@ -143,11 +152,148 @@ async function shortHash(s: string) {
   return Array.from(b.slice(0, 6)).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+/* ---------- API Octorate ---------- */
+const ADMIN_URL = (Deno.env.get("ADMIN_URL") || "https://lamoun-equip.netlify.app").replace(/\/$/, "");
+const today = () => new Date().toISOString().slice(0, 10);
+const addDays = (d: string, n: number) => new Date(new Date(d + "T12:00:00Z").getTime() + n * 86400e3).toISOString().slice(0, 10);
+
+/* Réservation lue par l'API ou un webhook -> table des réservations (mode « live » seulement). */
+async function applyApi(db: Db, p: ApiRes, s: Record<string, string>, quiet = false): Promise<{ status: string; ref?: string; error?: string }> {
+  const ref = canonicalRef(p);
+  if (!ref) return { status: "error", error: "Référence introuvable" };
+  if (!p.arrival || !p.departure) return { status: "error", ref, error: "Dates introuvables" };
+  const { data: ex } = await db.from("lh_reservations").select("ref, status, arrival, departure, rooms").eq("ref", ref).maybeSingle();
+  const name = [p.firstName, p.lastName].filter(Boolean).join(" ") || "Client";
+  const r = { ...row(p, ref, p.id || "", p.kind === "cancelled" ? CANCELLED : CONFIRMED), source: "octorate-api" } as Record<string, unknown>;
+  if (p.kind === "cancelled") r.cancelled_on = today();
+  if (ex) {
+    const patch: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(r)) if (v != null && v !== "" && k !== "ref" && k !== "booked_on") patch[k] = v;
+    await db.from("lh_reservations").update(patch).eq("ref", ref);
+  } else {
+    await db.from("lh_reservations").insert(r);
+    // Ligne iCal ou e-mail des mêmes dates et de la même suite : doublon, on la retire.
+    const { data: dup } = await db.from("lh_reservations").select("ref, rooms, source").in("source", ["ical"]).eq("arrival", p.arrival).eq("departure", p.departure);
+    for (const x of dup || []) if (!r.rooms || x.rooms === r.rooms) { if (!r.rooms && x.rooms) await db.from("lh_reservations").update({ rooms: x.rooms }).eq("ref", ref); await db.from("lh_reservations").delete().eq("ref", x.ref); break; }
+  }
+  if (quiet) return { status: "applied", ref };
+  const changed = !ex || ex.arrival !== p.arrival || ex.departure !== p.departure || (r.rooms && ex.rooms !== r.rooms) || (ex.status === CANCELLED) !== (p.kind === "cancelled");
+  if (!changed) return { status: "applied", ref };
+  const pax = (p.adults || 0) + (p.children || 0);
+  const title = p.kind === "cancelled" ? "❌ Annulation · " : ex ? "✏️ Réservation modifiée · " : "🛎 Nouvelle réservation · ";
+  await announce(db, s, title + name, [p.channel || "Octorate", frDate(p.arrival) + " → " + frDate(p.departure) + " (" + nightsBetween(p.arrival, p.departure) + " nuits)",
+    r.rooms ? "Suite " + r.rooms : p.roomType || "", pax && p.kind !== "cancelled" ? pax + " pers." : "", p.total != null && p.kind !== "cancelled" ? p.total + " " + (p.currency || "") : ""].filter(Boolean) as string[]);
+  return { status: "applied", ref };
+}
+
+async function handleHook(db: Db, req: Request) {
+  const raw = await req.text();
+  let b: Record<string, unknown> = {};
+  try { b = JSON.parse(raw); } catch { return error("input", "JSON attendu", 406); }
+  const content = typeof b.content === "string" ? b.content : JSON.stringify(b.content || {});
+  const ok = await signatureOk(content, str(b.hmac, 200));
+  let res: Record<string, unknown> = {};
+  try { res = JSON.parse(content); } catch { /* contenu illisible */ }
+  const ev = { type: str(b.type || (b.subscription as Record<string, unknown> | undefined)?.type, 60), reference: str(b.reference, 80), signature_ok: ok, payload: b,
+    accommodation_id: str((res.accommodation as Record<string, unknown> | undefined)?.id, 40) || null };
+  if (!ok) { await db.from("octorate_events").insert({ ...ev, status: "bad_signature", error: "Signature invalide" }); return error("auth", "Signature invalide", 401); }
+  if (!/^RESERVATION_/.test(ev.type)) { await db.from("octorate_events").insert({ ...ev, status: "ignored" }); return json({ ok: true }); }
+  const s = await settingsMap(db);
+  const p = fromApi(res);
+  if (ev.type === "RESERVATION_CANCELLED") p.kind = "cancelled";
+  let out: { status: string; ref?: string; error?: string };
+  if (s.octorate_api_mode !== "live") out = { status: "test", ref: canonicalRef(p) };
+  else { try { out = await applyApi(db, p, s); } catch (err) { console.error(err); out = { status: "error", error: String(err) }; } }
+  await db.from("octorate_events").insert({ ...ev, status: out.status, ref: out.ref || null, error: out.error || (p.missing.length ? "Manque : " + p.missing.join(", ") : null), parsed: p });
+  return json({ ok: true });   // 200 : Octorate ne renvoie pas ; l'évènement est gardé pour le relire au besoin
+}
+
+async function handleOauth(db: Db, url: URL) {
+  const back = (state: string, msg = "") => new Response(null, { status: 302, headers: { Location: `${ADMIN_URL}/?octorate=${state}${msg ? "&msg=" + encodeURIComponent(msg.slice(0, 200)) : ""}#reglages` } });
+  const code = url.searchParams.get("code") || "", state = url.searchParams.get("state") || "";
+  const s = await settingsMap(db);
+  const [want, at] = (s.octorate_oauth_state_secret || "").split("|");
+  if (!code) return back("err", url.searchParams.get("error_description") || url.searchParams.get("error") || "Autorisation refusée");
+  if (!want || state !== want || Date.now() - Number(at || 0) > 30 * 60e3) return back("err", "Lien expiré : relancez « Connecter Octorate » depuis l'appli");
+  await db.from("settings").upsert({ key: "octorate_oauth_state_secret", value: "" });
+  try {
+    const t = await exchangeCode(code);   // le code ne vaut que quelques secondes : échange immédiat
+    if (!t.refresh_token) throw new Error("Octorate n'a pas renvoyé de jeton de renouvellement");
+    const accs = list(await get(t.access_token, "/accommodation"));
+    const sandbox = s.octorate_api_mode !== "live";
+    const rows = (accs.length ? accs : [{ id: "inconnu", name: "Établissement Octorate" }]).map((a) => ({
+      accommodation_id: String(a.id), name: str(a.name || a.title, 200) || null, refresh_token: t.refresh_token!, access_token: t.access_token, expires_at: t.expires_at,
+      sandbox, connected_at: new Date().toISOString(), last_error: null }));
+    await db.from("octorate_links").upsert(rows, { onConflict: "accommodation_id" });
+    const report = await subscribe(db, t.access_token);
+    const sync = await apiSync(db);
+    return back("ok", `${rows.length} établissement(s) relié(s) · webhooks : ${report} · ${sync.read} réservation(s) lue(s)`);
+  } catch (err) {
+    console.error(err);
+    return back("err", err instanceof Error ? err.message : String(err));
+  }
+}
+
+/* Abonne nos webhooks aux évènements de réservation (une seule fois). */
+async function subscribe(db: Db, propertyToken: string): Promise<string> {
+  const errors: string[] = []; let made = 0, had = 0;
+  for (const token of [propertyToken, ""]) {
+    try {
+      const tk = token || await apiLogin();
+      const current = list(await get(tk, "/subscription"));
+      const have = new Set(current.filter((x) => String(x.endpoint || x.url || "").includes("/octorate/hook")).map((x) => String(x.type)));
+      for (const ev of OCT_EVENTS) {
+        if (have.has(ev)) { had++; continue; }
+        await post(tk, "/subscription/" + ev, { url: hookUrl() }); made++;
+      }
+      await db.from("settings").upsert({ key: "octorate_webhooks", value: JSON.stringify({ at: new Date().toISOString(), made, had, url: hookUrl() }) });
+      return `${made} créé(s), ${had} déjà là`;
+    } catch (err) { errors.push(err instanceof Error ? err.message : String(err)); }
+  }
+  await db.from("settings").upsert({ key: "octorate_webhooks", value: JSON.stringify({ at: new Date().toISOString(), error: errors.join(" | ") }) });
+  return "échec (" + errors[errors.length - 1].slice(0, 120) + ")";
+}
+
+/* Relit les réservations à venir de chaque établissement relié (sur demande : chaque appel coûte). */
+async function apiSync(db: Db) {
+  const s = await settingsMap(db); s.__quiet = "1";
+  const live = s.octorate_api_mode === "live";
+  const { data: links } = await db.from("octorate_links").select("*");
+  const report = { at: new Date().toISOString(), links: 0, read: 0, applied: 0, errors: [] as string[], sample: [] as unknown[] };
+  for (const l of links || []) {
+    report.links++;
+    try {
+      const tk = await accessFor(db, l);
+      for (let page = 1; page <= 5; page++) {
+        const q = new URLSearchParams({ type: "STAY", startDate: addDays(today(), -1), endDate: addDays(today(), 400), size: "200", page: String(page) });
+        const items = list(await get(tk, `/reservation/${encodeURIComponent(l.accommodation_id)}?${q}`));
+        for (const it of items) {
+          report.read++;
+          const p = fromApi(it);
+          if (live) { const r = await applyApi(db, p, s, true); if (r.status === "applied") report.applied++; else report.errors.push(`${r.ref || "?"} : ${r.error}`); }
+          else if (report.sample.length < 20) report.sample.push({ ref: canonicalRef(p), arrival: p.arrival, departure: p.departure, rooms: p.rooms || p.roomType, status: p.status, channel: p.channel, missing: p.missing });
+        }
+        if (items.length < 200) break;
+      }
+      await db.from("octorate_links").update({ last_sync: new Date().toISOString(), last_error: null }).eq("accommodation_id", l.accommodation_id);
+    } catch (err) {
+      const m = err instanceof Error ? err.message : String(err);
+      report.errors.push(`${l.name || l.accommodation_id} : ${m}`);
+      await db.from("octorate_links").update({ last_error: m.slice(0, 500) }).eq("accommodation_id", l.accommodation_id);
+    }
+  }
+  await db.from("octorate_events").insert({ type: "SYNC", status: live ? "applied" : "test", signature_ok: true, error: report.errors.join(" | ").slice(0, 1000) || null, parsed: report });
+  return report;
+}
+
 Deno.serve(async (req) => {
   const pre = preflight(req); if (pre) return pre;
-  if (req.method !== "POST") return error("method", "POST attendu", 405);
   const db = serviceClient();
-  const action = new URL(req.url).searchParams.get("action") || "";
+  const url = new URL(req.url);
+  if (/\/oauth\/?$/.test(url.pathname) && req.method === "GET") return handleOauth(db, url);
+  if (/\/hook\/?$/.test(url.pathname)) return req.method === "POST" ? handleHook(db, req) : json({ ok: true });
+  if (req.method !== "POST") return error("method", "POST attendu", 405);
+  const action = url.searchParams.get("action") || "";
   if (action === "mail") return handleMail(db, req);
 
   const cron = Deno.env.get("CRON_SECRET") && req.headers.get("x-cron-secret") === Deno.env.get("CRON_SECRET");
@@ -160,5 +306,19 @@ Deno.serve(async (req) => {
     if (!m) return error("notfound", "E-mail introuvable.", 404);
     return json({ ok: true, ...(await analyse(db, await settingsMap(db), m.id, m.subject || "", m.body || "")) });
   }
+  if (action === "connect" && me) {
+    if (!octEnabled()) return error("config", "Codes de l'API Octorate absents (secrets OCTORATE_CLIENT_ID / OCTORATE_CLIENT_SECRET).", 500);
+    const state = crypto.randomUUID().replace(/-/g, "");
+    await db.from("settings").upsert({ key: "octorate_oauth_state_secret", value: state + "|" + Date.now() });
+    const q = new URLSearchParams({ client_id: Deno.env.get("OCTORATE_CLIENT_ID")!, redirect_uri: redirectUri(), state });
+    return json({ ok: true, url: OCT_AUTHORIZE + "?" + q });
+  }
+  if (action === "apistatus" && me) {
+    const s = await settingsMap(db);
+    const { data: links } = await db.from("octorate_links").select("accommodation_id, name, sandbox, connected_at, last_sync, last_error, expires_at");
+    let hooks = null; try { hooks = s.octorate_webhooks ? JSON.parse(s.octorate_webhooks) : null; } catch { /* rien */ }
+    return json({ ok: true, enabled: octEnabled(), mode: s.octorate_api_mode || "test", links: links || [], webhooks: hooks, redirectUri: redirectUri(), hookUrl: hookUrl() });
+  }
+  if (action === "apisync" && me) return json({ ok: true, report: await apiSync(db) });
   return error("input", "Action inconnue.");
 });

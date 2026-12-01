@@ -41,6 +41,7 @@
     try { feeds = JSON.parse(s.ical_feeds || "{}"); } catch (e) { feeds = {}; }
     try { last = s.ical_last_sync ? JSON.parse(s.ical_last_sync) : null; } catch (e) { last = null; }
     el.innerHTML = "<h2>Octorate · réservations</h2><p class='small muted'>Chaque e-mail de réservation d'Octorate (nouvelle, modifiée, annulée) arrive dans l'appli : écran Aujourd'hui, planning ménage, tableau de bord, et l'équipe est prévenue. Les liens iCal confirment quelle suite est occupée.</p>" +
+      '<div id="octApi" style="margin:4px 0 18px"></div>' +
       "<h3>1. E-mails de réservation</h3><ol class='imp-steps'><li>Sur la boîte <b>Gmail</b> qui reçoit les e-mails d'Octorate, ouvrir <a href='https://script.google.com/home/projects/create' target='_blank' rel='noreferrer'>script.google.com</a> (nouveau projet).</li><li>Coller le script ci-dessous à la place du contenu (le code secret est déjà dedans).</li><li>En haut, choisir la fonction <b>installer</b>, puis <b>Exécuter</b>, et autoriser l'accès à Gmail.</li></ol>" +
       '<div class="row" style="margin-bottom:10px"><button class="btn solid" id="octCopy">Copier le script</button><button class="btn" id="octShow">Voir le script</button></div>' +
       "<p class='tiny muted'>Boîte du riad qui n'est pas un Gmail : la faire transférer automatiquement vers un Gmail, puis installer le script sur ce Gmail. Si l'adresse d'expédition d'Octorate ne contient pas « octorate », adapter la ligne QUERY.</p>" +
@@ -69,7 +70,66 @@
       LM.api("/octorate?action=ical", {}).then(function (r) { b.disabled = false; b.textContent = "Synchroniser maintenant"; document.getElementById("octLast").innerHTML = lastLine(r.report); LM.toast("Synchronisé"); }, function (err) { b.disabled = false; b.textContent = "Synchroniser maintenant"; LM.fail(err); });
     });
     loadMails();
+    loadApi();
   };
+
+  /* ---------- API Octorate (lecture seule) ---------- */
+  var MODE = { test: ["", "zone de test : rien n'est écrit dans les réservations"], live: ["ok", "en service"] };
+  var EV = { applied: ["ok", "appliqué"], test: ["", "test"], ignored: ["", "ignoré"], error: ["due", "erreur"], bad_signature: ["due", "signature refusée"], new: ["", "reçu"] };
+  function loadApi() {
+    var box = document.getElementById("octApi"); if (!box) return;
+    box.innerHTML = "<h3>API Octorate</h3><p class='muted small'>Chargement…</p>";
+    LM.api("/octorate?action=apistatus", {}).then(function (st) {
+      var links = st.links || [], m = MODE[st.mode] || ["", st.mode], h = st.webhooks;
+      var html = "<h3>API Octorate <span class='pill " + m[0] + "'>" + esc(m[1]) + "</span></h3>" +
+        "<p class='small muted'>Octorate prévient l'appli à chaque réservation, modification ou annulation (webhooks), sans attendre l'e-mail. Lecture seule : l'appli ne change rien dans Octorate.</p>";
+      if (!st.enabled) html += "<div class='note'>Codes de l'API absents sur le serveur.</div>";
+      else if (!links.length) html += "<p class='small'>Aucun établissement relié. Touchez le bouton, connectez-vous à Octorate et autorisez l'accès.</p>";
+      else html += "<ul class='imp-list'>" + links.map(function (l) {
+        return "<li><b>" + esc(l.name || "Établissement " + l.accommodation_id) + (l.sandbox ? " <span class='pill'>test</span>" : "") + "</b>Relié le " + LM.fmt(l.connected_at) +
+          (l.last_sync ? " · lu le " + LM.fmt(l.last_sync) : "") + (l.last_error ? " · <span style='color:var(--no)'>" + esc(l.last_error.slice(0, 160)) + "</span>" : "") + "</li>";
+      }).join("") + "</ul>" + (h ? "<p class='tiny muted'>Webhooks : " + esc(h.error ? "échec, " + h.error.slice(0, 160) : (h.made || 0) + " créé(s), " + (h.had || 0) + " déjà actif(s)") + "</p>" : "");
+      html += '<div class="row" style="margin:10px 0"><button class="btn solid" id="octConnect">' + (links.length ? "Reconnecter Octorate" : "Connecter Octorate") + '</button>' +
+        (links.length ? '<button class="btn" id="octApiSync">Relire les réservations</button>' : "") + "</div>" +
+        '<div id="octEvents"><p class="muted small">Chargement des messages d\'Octorate…</p></div>';
+      box.innerHTML = html;
+      document.getElementById("octConnect").addEventListener("click", function (e) {
+        var b = e.target; b.disabled = true;
+        LM.api("/octorate?action=connect", {}).then(function (r) { location.href = r.url; }, function (err) { b.disabled = false; LM.fail(err); });
+      });
+      var sy = document.getElementById("octApiSync");
+      if (sy) sy.addEventListener("click", function () {
+        sy.disabled = true; sy.textContent = "Lecture…";
+        LM.api("/octorate?action=apisync", {}).then(function (r) { LM.toast(r.report.read + " réservation(s) lue(s)" + (r.report.errors.length ? ", " + r.report.errors.length + " erreur(s)" : "")); loadApi(); }, function (err) { sy.disabled = false; sy.textContent = "Relire les réservations"; LM.fail(err); });
+      });
+      loadEvents();
+    }, function (err) { box.innerHTML = "<h3>API Octorate</h3><div class='note'>" + esc(err.message || "Indisponible") + "</div>"; });
+  }
+  function loadEvents() {
+    sb.from("octorate_events").select("id, received_at, type, status, ref, error").order("received_at", { ascending: false }).limit(10).then(function (r) {
+      var box = document.getElementById("octEvents"); if (!box) return;
+      var l = r.data || [];
+      if (!l.length) { box.innerHTML = "<p class='small muted'>Aucun message d'Octorate pour l'instant.</p>"; return; }
+      box.innerHTML = "<ul class='imp-list'>" + l.map(function (x) {
+        var st = EV[x.status] || ["", x.status];
+        return "<li data-ev='" + x.id + "' style='cursor:pointer'><b>" + esc((x.type || "").replace("RESERVATION_", "").toLowerCase() || "message") + " <span class='pill " + st[0] + "'>" + esc(st[1]) + "</span></b>" + LM.fmt(x.received_at) + (x.ref ? " · " + esc(x.ref) : "") + (x.error ? " · " + esc(x.error.slice(0, 140)) : "") + "</li>";
+      }).join("") + "</ul>";
+      box.querySelectorAll("[data-ev]").forEach(function (li) { li.addEventListener("click", function () {
+        sb.from("octorate_events").select("*").eq("id", li.getAttribute("data-ev")).maybeSingle().then(function (q) {
+          var e = q.data; if (!e) return;
+          LM.openPanel("<h2>Octorate · " + esc(e.type || "message") + "</h2><p class='small muted'>" + LM.fmt(e.received_at) + (e.error ? " · " + esc(e.error) : "") + "</p><pre class='small' style='white-space:pre-wrap;overflow-wrap:anywhere'>" + esc(JSON.stringify(e.parsed || e.payload, null, 2).slice(0, 20000)) + "</pre>");
+        });
+      }); });
+    });
+  }
+
+  /* Retour de la page d'autorisation Octorate (?octorate=ok|err&msg=…). */
+  (function () {
+    var q = new URLSearchParams(location.search), st = q.get("octorate"); if (!st) return;
+    var msg = q.get("msg") || "";
+    window.setTimeout(function () { LM.toast(st === "ok" ? "Octorate connecté ✔︎ " + msg : "Octorate : " + (msg || "connexion impossible")); }, 800);
+    history.replaceState(null, "", location.pathname + location.hash);
+  })();
 
   function lastLine(r) {
     if (!r) return "Aucune synchronisation iCal pour l'instant.";
