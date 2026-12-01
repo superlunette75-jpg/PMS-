@@ -123,8 +123,9 @@ export function fromApi(r: Record<string, unknown>): ApiRes {
     ref: r.refer ? String(r.refer) : r.id != null ? String(r.id) : undefined,
     otaRef: r.channelRefer && r.channelRefer !== r.refer ? String(r.channelRefer) : undefined,
     channel: channel(r.channelName),
-    firstName: (booker.givenName || booker.firstName || booker.firstname) as string | undefined,
-    lastName: (booker.familyName || booker.lastName || booker.lastname) as string | undefined,
+    // Le nom est en haut de la réservation (firstName / lastName), sinon chez le client (givenName / familyName, ou customerName entier).
+    firstName: (r.firstName || booker.givenName || booker.firstName || booker.firstname || (typeof booker.customerName === "string" ? booker.customerName.split(" ")[0] : undefined)) as string | undefined || undefined,
+    lastName: (r.lastName || booker.familyName || booker.lastName || booker.lastname || (typeof booker.customerName === "string" ? booker.customerName.split(" ").slice(1).join(" ") : undefined)) as string | undefined || undefined,
     email: (booker.email || r.guestMailAddress) as string | undefined,
     phone: (booker.phone || booker.mobile) as string | undefined || undefined,
     arrival: (guests[0]?.checkin && day(guests[0].checkin)) || day(r.checkin),
