@@ -412,3 +412,23 @@ html.gal-open { overflow: hidden; }
   .nav.is-open .nav__actions .lang-switch { display: inline-flex; order: 3; justify-content: center; gap: 4px; font-size: 15px; }
   .nav.is-open .nav__actions .lang-switch a { min-width: 48px; min-height: 48px; }
 }
+
+/* prices in the visitor's currency (currency.js) */
+.cur { white-space: nowrap; }
+.cur-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: var(--s-2); font-size: var(--t-small); }
+.cur-note { flex-basis: 100%; color: inherit; opacity: .75; }
+.cur-note a { color: inherit; }
+.cur-select { font: inherit; font-size: 14px; min-height: 36px; padding: 0 28px 0 10px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; }
+.footer__legal .cur-select { min-height: 44px; }
+@media (max-width: 639px) {
+  .cur-line { margin-top: 4px; gap: 2px 6px; }
+  .cur-note { display: none; }
+  .cur-select { min-height: 32px; font-size: 13px; }
+}
+/* below 1024 the chooser lives in the open menu and the footer, so the suites section keeps its height */
+.nav__actions .cur-select { display: none; }
+@media (max-width: 1023px) {
+  .suites-head .cur-line { display: none; }
+  .nav.is-open .nav__actions .cur-select { display: block; order: 4; align-self: center; min-height: 44px; }
+}
+@media (max-width: 1279px), (max-height: 820px) { .suites-head .cur-line { display: none; } }

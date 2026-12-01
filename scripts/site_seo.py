@@ -13,6 +13,8 @@ import json, os, struct
 from datetime import date
 
 SITE_URL = "https://lamoun.netlify.app"
+MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Riad%20Kasbah%20La%20Moun%2C%20198%20Tarik%20Dar%20Al%20Makhzen%2C%20Marrakech"
+TRIPADVISOR_URL = "https://www.tripadvisor.fr/Hotel_Review-g293734-d34062816-Reviews-Kasbah_La_Moun_Luxury_Riad_Spa-Marrakech_Marrakech_Safi.html"
 CONTENT_DATE = "2026-12-01"   # the day the pages' words or photos last changed: set it by hand when they change (sitemap lastmod, dateModified)   # the live address; becomes https://www.kasbahlamoun.com when the domain points here
 LANGS = ("en", "fr", "es", "pt")
 LOCALE = {"en": "en_GB", "fr": "fr_FR", "es": "es_ES", "pt": "pt_PT"}
@@ -53,18 +55,18 @@ T = {  # the words of the head and the graph
                    "beside the Royal Palace and a short walk from the Saadian Tombs and El Badi Palace. Its 750 m² open onto three patios: "
                    "a palm patio with a fountain, a glass-roof patio and a heated pool by the terrace, with a private hammam and a salon with a fireplace. "
                    "The suites measure 30 to 75 m²; the Royale suite, Amour, has a private terrace with a jacuzzi. "
-                   "Breakfast is included and served until noon. The hosts, Mouna and Nicolas, welcome guests with mint tea and Moroccan pastries."),
+                   "Breakfast is included and served until noon. The riad is for adults only (18 and over) and its hammam is privatised for each booking. The hosts, Mouna and Nicolas, came from the property world and created the riad with love, as a couple, for couples; the team speaks Arabic, French and English."),
             "fr": ("Kasbah La Moun est un riad de huit suites pour les couples dans la Kasbah de Marrakech, rue du Palais Royal, "
                    "à côté du Palais Royal et à quelques pas des Tombeaux saadiens et du palais El Badi. Ses 750 m² s'ouvrent sur trois patios : "
                    "un patio de palmiers avec sa fontaine, un patio sous verrière et une piscine chauffée près de la terrasse, avec un hammam privé et un salon avec cheminée. "
                    "Les suites font de 30 à 75 m² ; la suite Royale, Amour, a une terrasse privée avec jacuzzi. "
-                   "Le petit-déjeuner est inclus et servi jusqu'à midi. Les hôtes, Mouna et Nicolas, accueillent avec un thé à la menthe et des pâtisseries marocaines."),
+                   "Le petit-déjeuner est inclus et servi jusqu'à midi. Le riad est réservé aux adultes (18 ans et plus) et son hammam est privatisé à chaque réservation. Les hôtes, Mouna et Nicolas, viennent de l'immobilier et ont créé le riad avec amour, en couple, pour les couples ; l'équipe parle arabe, français et anglais."),
             "es": ("Kasbah La Moun es un riad de ocho suites para parejas en la Kasbah de Marrakech, en la calle del Palacio Real, "
                    "junto al Palacio Real y a pocos pasos de las Tumbas Saadíes y del palacio El Badi. Sus 750 m² se abren a tres patios: "
                    "un patio con palmera y fuente, un patio acristalado y una piscina climatizada junto a la terraza, con un hammam privado y un salón con chimenea. "
                    "Las suites miden de 30 a 75 m²; la suite Royale, Amour, tiene una terraza privada con jacuzzi. "
-                   "El desayuno está incluido y se sirve hasta las 12. Los anfitriones, Mouna y Nicolas, reciben con té a la menta y pasteles marroquíes."),
-            "pt": "Kasbah La Moun é um riad de oito suites para casais na Kasbah de Marraquexe, na Rue du Palais Royal, ao lado do Palácio Real e a poucos passos dos Túmulos Saadianos e do Palácio El Badi. Os seus 750 m² abrem-se para três pátios: um pátio com palmeira e fonte, um pátio envidraçado e uma piscina aquecida junto ao terraço, com hammam privado e uma sala com lareira. As suites têm de 30 a 75 m²; a suite Royale, Amour, tem um terraço privado com jacuzzi. O pequeno-almoço está incluído e é servido até ao meio-dia. Os anfitriões, Mouna e Nicolas, recebem os hóspedes com chá de menta e doces marroquinos."},
+                   "El desayuno está incluido y se sirve hasta las 12. El riad es solo para adultos (18 años o más) y su hammam se privatiza en cada reserva. Los anfitriones, Mouna y Nicolas, vienen del sector inmobiliario y crearon el riad con amor, en pareja, para las parejas; el equipo habla árabe, francés e inglés."),
+            "pt": "Kasbah La Moun é um riad de oito suites para casais na Kasbah de Marraquexe, na Rue du Palais Royal, ao lado do Palácio Real e a poucos passos dos Túmulos Saadianos e do Palácio El Badi. Os seus 750 m² abrem-se para três pátios: um pátio com palmeira e fonte, um pátio envidraçado e uma piscina aquecida junto ao terraço, com hammam privado e uma sala com lareira. As suites têm de 30 a 75 m²; a suite Royale, Amour, tem um terraço privado com jacuzzi. O pequeno-almoço está incluído e é servido até ao meio-dia. O riad é só para adultos (18 anos ou mais) e o seu hammam é privatizado em cada reserva. Os anfitriões, Mouna e Nicolas, vêm do setor imobiliário e criaram o riad com amor, em casal, para os casais; a equipa fala árabe, francês e inglês."},
   "audience": {"en": "Couples", "fr": "Couples", "es": "Parejas",
             "pt": "Casais"},
   "host": {"en": "Host of Kasbah La Moun", "fr": "Hôte de Kasbah La Moun", "es": "Anfitrión de Kasbah La Moun",
@@ -73,7 +75,8 @@ T = {  # the words of the head and the graph
 
 AMENITIES = [  # (en, fr, es)
   ("Heated outdoor pool", "Piscine extérieure chauffée", "Piscina exterior climatizada", "Piscina exterior aquecida"),
-  ("Private hammam", "Hammam privé", "Hammam privado", "Hammam privado"),
+  ("Private hammam, booked for you alone", "Hammam privatisé, réservé pour vous seuls", "Hammam privatizado, reservado solo para ustedes", "Hammam privatizado, reservado só para vós"),
+  ("Adults only, from 18 years old", "Réservé aux adultes, à partir de 18 ans", "Solo adultos, a partir de 18 años", "Só adultos, a partir dos 18 anos"),
   ("Breakfast included, served until noon", "Petit-déjeuner inclus, servi jusqu'à midi", "Desayuno incluido, servido hasta las 12", "Pequeno-almoço incluído, servido até ao meio-dia"),
   ("Palm patio with a fountain", "Patio de palmiers avec fontaine", "Patio con palmera y fuente", "Pátio com palmeira e fonte"),
   ("Glass-roof patio", "Patio sous verrière", "Patio acristalado", "Pátio envidraçado"),
@@ -132,13 +135,13 @@ FAQ_ALT = {"en": "A couple at breakfast on the riad's terrace, beside a carved g
            "pt": "Um casal ao pequeno-almoço no terraço do riad, junto a uma porta verde esculpida e a uma parede amarela com motivos"}
 FAQ = [  # (question, answer) per language; answers stand on their own, so an assistant can quote one alone
   {"en": ("Is Kasbah La Moun a good riad for couples?",
-          "Yes. Kasbah La Moun is a riad of eight suites for two in the Kasbah of Marrakech, around a palm patio and a heated pool, with a private hammam. Breakfast is included and served until noon, and every suite has a bed of 180 cm or more."),
+          "Yes. Kasbah La Moun is a riad of eight suites for two in the Kasbah of Marrakech, around a palm patio and a heated pool, with a private hammam. It welcomes adults only, from 18, and every suite has a bed of 180 cm or more; breakfast is served until noon."),
    "fr": ("Kasbah La Moun est-il un bon riad pour les couples ?",
-          "Oui. Kasbah La Moun est un riad de huit suites pour deux dans la Kasbah de Marrakech, autour d'un patio de palmiers et d'une piscine chauffée, avec un hammam privé. Le petit-déjeuner est inclus et servi jusqu'à midi, et chaque suite a un lit de 180 cm ou plus."),
+          "Oui. Kasbah La Moun est un riad de huit suites pour deux dans la Kasbah de Marrakech, autour d'un patio de palmiers et d'une piscine chauffée, avec un hammam privé. Il accueille uniquement des adultes, dès 18 ans, et chaque suite a un lit de 180 cm ou plus ; le petit-déjeuner est servi jusqu'à midi."),
    "es": ("¿Es Kasbah La Moun un buen riad para parejas?",
-          "Sí. Kasbah La Moun es un riad de ocho suites para dos en la Kasbah de Marrakech, alrededor de un patio con palmera y una piscina climatizada, con hammam privado. El desayuno está incluido y se sirve hasta las 12, y cada suite tiene una cama de 180 cm o más."),
+          "Sí. Kasbah La Moun es un riad de ocho suites para dos en la Kasbah de Marrakech, alrededor de un patio con palmera y una piscina climatizada, con hammam privado. Solo admite adultos, a partir de 18 años, y cada suite tiene una cama de 180 cm o más; el desayuno se sirve hasta las 12."),
    "pt": ("A Kasbah La Moun é um bom riad para casais?",
-          "Sim. Kasbah La Moun é um riad de oito suites para dois na Kasbah de Marraquexe, à volta de um pátio com palmeira e de uma piscina aquecida, com hammam privado. O pequeno-almoço está incluído e é servido até ao meio-dia, e cada suite tem uma cama de 180 cm ou mais.")},
+          "Sim. Kasbah La Moun é um riad de oito suites para dois na Kasbah de Marraquexe, à volta de um pátio com palmeira e de uma piscina aquecida, com hammam privado. Só recebe adultos, a partir dos 18 anos, e cada suite tem uma cama de 180 cm ou mais; o pequeno-almoço é servido até ao meio-dia.")},
   {"en": ("Which suite is the most romantic?",
           "Amour, the Royale suite: 75 m², a 200 cm bed, a lounge and a private terrace with a jacuzzi. Joie has a private terrace over the pool for the sunset, and Lumière a freestanding bath beside the bed."),
    "fr": ("Quelle est la suite la plus romantique ?",
@@ -148,13 +151,13 @@ FAQ = [  # (question, answer) per language; answers stand on their own, so an as
    "pt": ("Qual é a suite mais romântica?",
           "Amour, a suite Royale: 75 m², uma cama de 200 cm, uma sala e um terraço privado com jacuzzi. Joie tem um terraço privado sobre a piscina para o pôr do sol, e Lumière uma banheira de pé junto à cama.")},
   {"en": ("Is there a hammam and a pool at the riad?",
-          "Yes. The riad has its own hammam and a heated pool by the terrace. A traditional hammam of 45 minutes costs 400 MAD and the two-hour signature ritual 1,000 MAD; book them with the suite or later from your guest guide."),
+          "Yes. The riad has its own hammam, privatised for the two of you, and a heated pool by the terrace. A traditional hammam of 45 minutes costs 400 MAD and the two-hour signature ritual 1,000 MAD; book them with the suite or later from your guest guide."),
    "fr": ("Y a-t-il un hammam et une piscine au riad ?",
-          "Oui. Le riad a son propre hammam et une piscine chauffée près de la terrasse. Un hammam traditionnel de 45 minutes coûte 400 MAD et le rituel signature de deux heures 1 000 MAD ; réservez-les avec la suite ou plus tard depuis votre guide de séjour."),
+          "Oui. Le riad a son propre hammam, privatisé pour vous deux, et une piscine chauffée près de la terrasse. Un hammam traditionnel de 45 minutes coûte 400 MAD et le rituel signature de deux heures 1 000 MAD ; réservez-les avec la suite ou plus tard depuis votre guide de séjour."),
    "es": ("¿Hay hammam y piscina en el riad?",
-          "Sí. El riad tiene su propio hammam y una piscina climatizada junto a la terraza. Un hammam tradicional de 45 minutos cuesta 400 MAD y el ritual firma de dos horas 1.000 MAD; resérvelos con la suite o más tarde desde su guía de estancia."),
+          "Sí. El riad tiene su propio hammam, privatizado para los dos, y una piscina climatizada junto a la terraza. Un hammam tradicional de 45 minutos cuesta 400 MAD y el ritual firma de dos horas 1.000 MAD; resérvelos con la suite o más tarde desde su guía de estancia."),
    "pt": ("Há hammam e piscina no riad?",
-          "Sim. O riad tem o seu próprio hammam e uma piscina aquecida junto ao terraço. Um hammam tradicional de 45 minutos custa 400 MAD e o ritual da casa, de duas horas, 1000 MAD; reserve-os com a suite ou mais tarde no seu guia de estadia.")},
+          "Sim. O riad tem o seu próprio hammam, privatizado para os dois, e uma piscina aquecida junto ao terraço. Um hammam tradicional de 45 minutos custa 400 MAD e o ritual da casa, de duas horas, 1000 MAD; reserve-os com a suite ou mais tarde no seu guia de estadia.")},
   {"en": ("Can we have dinner for two at the riad?",
           "Yes, on reservation: a Moroccan dinner served on the pool terrace or in the patio, 495 MAD per person."),
    "fr": ("Peut-on dîner à deux au riad ?",
@@ -172,13 +175,13 @@ FAQ = [  # (question, answer) per language; answers stand on their own, so an as
    "pt": ("Podem preparar algo para uma lua de mel ou um aniversário?",
           "Escreva à receção por WhatsApp ao reservar, com as suas datas. Mouna e Nicolas dir-lhe-ão o que podem preparar no riad.")},
   {"en": ("Where is the riad, and how do we get there from the airport?",
-          "Kasbah La Moun stands on Rue du Palais Royal, inside the royal Kasbah quarter of Marrakech, a short walk from the Saadian Tombs and El Badi Palace. A private airport transfer costs 200 MAD, 300 MAD at night."),
+          "Kasbah La Moun stands at 198 Tarik Dar Al Makhzen (Rue du Palais Royal), inside the royal Kasbah quarter of Marrakech, a short walk from the Saadian Tombs and El Badi Palace. A private airport transfer costs 200 MAD, 300 MAD at night."),
    "fr": ("Où se trouve le riad, et comment y aller depuis l'aéroport ?",
-          "Kasbah La Moun se trouve rue du Palais Royal, dans le quartier royal de la Kasbah de Marrakech, à quelques pas des Tombeaux saadiens et du palais El Badi. Un transfert privé depuis l'aéroport coûte 200 MAD, 300 MAD la nuit."),
+          "Kasbah La Moun se trouve au 198 Tarik Dar Al Makhzen (rue du Palais Royal), dans le quartier royal de la Kasbah de Marrakech, à quelques pas des Tombeaux saadiens et du palais El Badi. Un transfert privé depuis l'aéroport coûte 200 MAD, 300 MAD la nuit."),
    "es": ("¿Dónde está el riad y cómo llegar desde el aeropuerto?",
-          "Kasbah La Moun está en la calle del Palacio Real, dentro del barrio real de la Kasbah de Marrakech, a pocos pasos de las Tumbas Saadíes y del palacio El Badi. Un traslado privado desde el aeropuerto cuesta 200 MAD, 300 MAD de noche."),
+          "Kasbah La Moun está en el 198 de Tarik Dar Al Makhzen (calle del Palacio Real), dentro del barrio real de la Kasbah de Marrakech, a pocos pasos de las Tumbas Saadíes y del palacio El Badi. Un traslado privado desde el aeropuerto cuesta 200 MAD, 300 MAD de noche."),
    "pt": ("Onde fica o riad e como chegar do aeroporto?",
-          "Kasbah La Moun fica na Rue du Palais Royal, dentro do bairro real da Kasbah de Marraquexe, a poucos passos dos Túmulos Saadianos e do Palácio El Badi. Um transfer privado do aeroporto custa 200 MAD, 300 MAD à noite.")},
+          "Kasbah La Moun fica no n.º 198 de Tarik Dar Al Makhzen (Rue du Palais Royal), dentro do bairro real da Kasbah de Marraquexe, a poucos passos dos Túmulos Saadianos e do Palácio El Badi. Um transfer privado do aeroporto custa 200 MAD, 300 MAD à noite.")},
 ]
 
 def esc(s):
@@ -229,14 +232,14 @@ def graph(lang):
         "url": SITE_URL + "/", "description": T["about"][lang], "slogan": T["desc"][lang],
         "image": [p["url"] for p in photos], "logo": img_url("logo.png"), "photo": [{"@id": p["@id"]} for p in photos],
         "telephone": "+212669159387", "email": "contact@kasbahlamoun.com",
-        "address": {"@type": "PostalAddress", "streetAddress": "Rue du Palais Royal", "addressLocality": "Marrakech",
+        "address": {"@type": "PostalAddress", "streetAddress": "198 Tarik Dar Al Makhzen, Al Mechouar, Kasbah", "addressLocality": "Marrakech",
                     "addressRegion": "Marrakech-Safi", "addressCountry": "MA"},
         "containedInPlace": {"@type": "Place", "name": "Kasbah, Marrakech"},
-        "hasMap": "https://www.openstreetmap.org/search?query=Rue%20du%20Palais%20Royal%20Kasbah%20Marrakech",
-        "sameAs": ["https://www.instagram.com/kasbahlamoun/"],
+        "hasMap": MAPS_URL,
+        "sameAs": ["https://www.instagram.com/kasbahlamoun/", TRIPADVISOR_URL],
         "numberOfRooms": 8,
         "contactPoint": {"@type": "ContactPoint", "contactType": "reservations", "telephone": "+212669159387",
-                         "email": "contact@kasbahlamoun.com", "availableLanguage": ["English", "French", "Spanish"]},
+                         "email": "contact@kasbahlamoun.com", "availableLanguage": ["Arabic", "French", "English"]},
         "audience": {"@type": "PeopleAudience", "audienceType": T["audience"][lang]},
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": a[i], "value": True} for a in AMENITIES],
         "containsPlace": rooms, "employee": [{"@id": h["@id"]} for h in hosts],
@@ -286,18 +289,30 @@ def head(lang):
     return "\n".join(lines)
 
 def sitemap():
+    """every public page in the four languages, with its hreflang set and its photos"""
+    import site_pages as SP
     today = CONTENT_DATE
-    imgs = [n for n, _ in PHOTOS] + [s[7] for s in SUITES]
+    home_imgs = [n for n, _ in PHOTOS] + [s[7] for s in SUITES]
+    def imgs(path):
+        if not path: return home_imgs
+        if path.startswith("suites/") and path != "suites/":
+            sid = path.split("/")[1]; s = next(x for x in SP.SUITES if x[0] == sid)
+            gal = sorted(f for f in os.listdir(os.path.join(IMG_DIR, "g", sid)) if f.endswith("-l.webp"))[:12]
+            return [s[12] + ".webp"] + ["g/%s/%s" % (sid, f) for f in gal]
+        if path == "suites/": return [s[12] + ".webp" for s in SP.SUITES]
+        key = path.strip("/")
+        return [n + ".webp" for n in ({"contact": ["door"]}.get(key) or SP.PAGES[key]["en"][-1])]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
-    for lang in LANGS:
-        out.append("  <url>")
-        out.append(f"    <loc>{page_url(lang)}</loc>")
-        out.append(f"    <lastmod>{today}</lastmod>")
-        for l in LANGS: out.append(f'    <xhtml:link rel="alternate" hreflang="{l}" href="{page_url(l)}"/>')
-        out.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{page_url("en")}"/>')
-        for n in imgs: out.append(f"    <image:image><image:loc>{img_url(n)}</image:loc></image:image>")
-        out.append("  </url>")
+    for path in [""] + SP.page_paths():
+        for lang in LANGS:
+            out.append("  <url>")
+            out.append(f"    <loc>{page_url(lang, path)}</loc>")
+            out.append(f"    <lastmod>{today}</lastmod>")
+            for l in LANGS: out.append(f'    <xhtml:link rel="alternate" hreflang="{l}" href="{page_url(l, path)}"/>')
+            out.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{page_url("en", path)}"/>')
+            for n in imgs(path): out.append(f"    <image:image><image:loc>{img_url(n)}</image:loc></image:image>")
+            out.append("  </url>")
     out.append("</urlset>")
     return "\n".join(out) + "\n"
 
@@ -316,15 +331,20 @@ def llms():
          "> " + T["about"]["en"], "",
          "Kasbah La Moun is a riad for couples: eight suites for two, a heated pool, a private hammam, breakfast until noon and two hosts, Mouna and Nicolas.", "",
          "## Facts", "",
-         "- Address: Rue du Palais Royal, Kasbah, Marrakech, Morocco (inside the royal Kasbah quarter, beside the Royal Palace)",
+         "- Address: 198 Tarik Dar Al Makhzen (Rue du Palais Royal), Al Mechouar, Kasbah, Marrakech, Morocco (inside the royal Kasbah quarter, beside the Royal Palace; cars can reach the door)",
+         "- Guests: adults only, from 18 years old; up to 2 or 3 adults per suite",
+         "- Hammam: the riad's own hammam, privatised for each booking; duo massage room",
+         "- Languages spoken by the team: Arabic, French, English",
+         "- Restaurant: for guests of the riad only; Moroccan home cooking, fish and seafood, by the chef",
          "- Nearby: Saadian Tombs and El Badi Palace, a short walk",
          "- Size: 750 m², three patios (palm patio with fountain, glass-roof patio, pool terrace)",
          "- Suites: 8, from 30 to 75 m², every one with a bed of 180 cm or more",
          "- Included: breakfast, served until noon; mint tea and Moroccan pastries on arrival; tea every afternoon in the patio",
-         "- Hosts: Mouna and Nicolas",
+         "- Hosts: Mouna and Nicolas, a couple from the property world who created the riad with love, for couples",
          "- Website languages: English, French, Spanish, Portuguese",
          "- Booking: on the website, with live availability and the day's rates",
-         "- Contact: WhatsApp +212 669 159 387, contact@kasbahlamoun.com, Instagram @kasbahlamoun", "",
+         "- Contact: WhatsApp +212 669 159 387, phone +212 524 390 239, contact@kasbahlamoun.com, Instagram @kasbahlamoun",
+         f"- Reviews: TripAdvisor {TRIPADVISOR_URL}", "",
          "## The eight suites", ""]
     for sid, name, cls, m2, guests, bed, line, photo in SUITES:
         L.append(f"- Suite {name} ({cls}, {m2} m², {bed[0]}, up to {guests} guests): {line[0]}")
@@ -337,5 +357,10 @@ def llms():
           f"- [Accueil, français]({page_url('fr')})",
           f"- [Inicio, español]({page_url('es')})",
           f"- [Início, português]({page_url('pt')})",
+          f"- [The eight suites]({page_url('en', 'suites/')}): one page per suite, with photos and facts",
+          f"- [Restaurant]({page_url('en', 'restaurant/')}): Moroccan home cooking, for guests only",
+          f"- [Hammam and spa]({page_url('en', 'spa/')}): private hammam, duo massage room, prices",
+          f"- [Experiences]({page_url('en', 'experiences/')}): concierge, outings around Marrakech",
+          f"- [Contact]({page_url('en', 'contact/')}): address, phones, map, airport transfer",
           f"- [Photos and facts for search engines]({SITE_URL}/sitemap.xml)", ""]
     return "\n".join(L)

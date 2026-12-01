@@ -1,20 +1,25 @@
 # Kasbah La Moun
 
-> Kasbah La Moun is a riad of eight suites for couples in the Kasbah of Marrakech, on Rue du Palais Royal, beside the Royal Palace and a short walk from the Saadian Tombs and El Badi Palace. Its 750 m² open onto three patios: a palm patio with a fountain, a glass-roof patio and a heated pool by the terrace, with a private hammam and a salon with a fireplace. The suites measure 30 to 75 m²; the Royale suite, Amour, has a private terrace with a jacuzzi. Breakfast is included and served until noon. The hosts, Mouna and Nicolas, welcome guests with mint tea and Moroccan pastries.
+> Kasbah La Moun is a riad of eight suites for couples in the Kasbah of Marrakech, on Rue du Palais Royal, beside the Royal Palace and a short walk from the Saadian Tombs and El Badi Palace. Its 750 m² open onto three patios: a palm patio with a fountain, a glass-roof patio and a heated pool by the terrace, with a private hammam and a salon with a fireplace. The suites measure 30 to 75 m²; the Royale suite, Amour, has a private terrace with a jacuzzi. Breakfast is included and served until noon. The riad is for adults only (18 and over) and its hammam is privatised for each booking. The hosts, Mouna and Nicolas, came from the property world and created the riad with love, as a couple, for couples; the team speaks Arabic, French and English.
 
 Kasbah La Moun is a riad for couples: eight suites for two, a heated pool, a private hammam, breakfast until noon and two hosts, Mouna and Nicolas.
 
 ## Facts
 
-- Address: Rue du Palais Royal, Kasbah, Marrakech, Morocco (inside the royal Kasbah quarter, beside the Royal Palace)
+- Address: 198 Tarik Dar Al Makhzen (Rue du Palais Royal), Al Mechouar, Kasbah, Marrakech, Morocco (inside the royal Kasbah quarter, beside the Royal Palace; cars can reach the door)
+- Guests: adults only, from 18 years old; up to 2 or 3 adults per suite
+- Hammam: the riad's own hammam, privatised for each booking; duo massage room
+- Languages spoken by the team: Arabic, French, English
+- Restaurant: for guests of the riad only; Moroccan home cooking, fish and seafood, by the chef
 - Nearby: Saadian Tombs and El Badi Palace, a short walk
 - Size: 750 m², three patios (palm patio with fountain, glass-roof patio, pool terrace)
 - Suites: 8, from 30 to 75 m², every one with a bed of 180 cm or more
 - Included: breakfast, served until noon; mint tea and Moroccan pastries on arrival; tea every afternoon in the patio
-- Hosts: Mouna and Nicolas
+- Hosts: Mouna and Nicolas, a couple from the property world who created the riad with love, for couples
 - Website languages: English, French, Spanish, Portuguese
 - Booking: on the website, with live availability and the day's rates
-- Contact: WhatsApp +212 669 159 387, contact@kasbahlamoun.com, Instagram @kasbahlamoun
+- Contact: WhatsApp +212 669 159 387, phone +212 524 390 239, contact@kasbahlamoun.com, Instagram @kasbahlamoun
+- Reviews: TripAdvisor https://www.tripadvisor.fr/Hotel_Review-g293734-d34062816-Reviews-Kasbah_La_Moun_Luxury_Riad_Spa-Marrakech_Marrakech_Safi.html
 
 ## The eight suites
 
@@ -39,7 +44,7 @@ Kasbah La Moun is a riad for couples: eight suites for two, a heated pool, a pri
 
 ### Is Kasbah La Moun a good riad for couples?
 
-Yes. Kasbah La Moun is a riad of eight suites for two in the Kasbah of Marrakech, around a palm patio and a heated pool, with a private hammam. Breakfast is included and served until noon, and every suite has a bed of 180 cm or more.
+Yes. Kasbah La Moun is a riad of eight suites for two in the Kasbah of Marrakech, around a palm patio and a heated pool, with a private hammam. It welcomes adults only, from 18, and every suite has a bed of 180 cm or more; breakfast is served until noon.
 
 ### Which suite is the most romantic?
 
@@ -47,7 +52,7 @@ Amour, the Royale suite: 75 m², a 200 cm bed, a lounge and a private terrace wi
 
 ### Is there a hammam and a pool at the riad?
 
-Yes. The riad has its own hammam and a heated pool by the terrace. A traditional hammam of 45 minutes costs 400 MAD and the two-hour signature ritual 1,000 MAD; book them with the suite or later from your guest guide.
+Yes. The riad has its own hammam, privatised for the two of you, and a heated pool by the terrace. A traditional hammam of 45 minutes costs 400 MAD and the two-hour signature ritual 1,000 MAD; book them with the suite or later from your guest guide.
 
 ### Can we have dinner for two at the riad?
 
@@ -59,7 +64,7 @@ Tell the reception on WhatsApp when you book, with your dates. Mouna and Nicolas
 
 ### Where is the riad, and how do we get there from the airport?
 
-Kasbah La Moun stands on Rue du Palais Royal, inside the royal Kasbah quarter of Marrakech, a short walk from the Saadian Tombs and El Badi Palace. A private airport transfer costs 200 MAD, 300 MAD at night.
+Kasbah La Moun stands at 198 Tarik Dar Al Makhzen (Rue du Palais Royal), inside the royal Kasbah quarter of Marrakech, a short walk from the Saadian Tombs and El Badi Palace. A private airport transfer costs 200 MAD, 300 MAD at night.
 
 ## Pages
 
@@ -67,4 +72,9 @@ Kasbah La Moun stands on Rue du Palais Royal, inside the royal Kasbah quarter of
 - [Accueil, français](https://lamoun.netlify.app/fr/)
 - [Inicio, español](https://lamoun.netlify.app/es/)
 - [Início, português](https://lamoun.netlify.app/pt/)
+- [The eight suites](https://lamoun.netlify.app/suites/): one page per suite, with photos and facts
+- [Restaurant](https://lamoun.netlify.app/restaurant/): Moroccan home cooking, for guests only
+- [Hammam and spa](https://lamoun.netlify.app/spa/): private hammam, duo massage room, prices
+- [Experiences](https://lamoun.netlify.app/experiences/): concierge, outings around Marrakech
+- [Contact](https://lamoun.netlify.app/contact/): address, phones, map, airport transfer
 - [Photos and facts for search engines](https://lamoun.netlify.app/sitemap.xml)

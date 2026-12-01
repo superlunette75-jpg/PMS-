@@ -11,6 +11,70 @@
   to = "/agences/"
   status = 301
 
+# the old Wix site (kasbahlamoun.com): its French pages sat at the root and its English pages under /en/.
+# Once the domain points here, each old address moves for good to the page that replaced it.
+# (/restaurant and /contact need no rule: the new English pages live at those addresses.)
+[[redirects]]
+  from = "/en"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/en/"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/en/hebergement"
+  to = "/suites/"
+  status = 301
+[[redirects]]
+  from = "/en/restaurant"
+  to = "/restaurant/"
+  status = 301
+[[redirects]]
+  from = "/en/de-spa-bien-%C3%AAtre"
+  to = "/spa/"
+  status = 301
+[[redirects]]
+  from = "/en/de-spa-bien-être"
+  to = "/spa/"
+  status = 301
+[[redirects]]
+  from = "/en/exp%C3%A9riences"
+  to = "/experiences/"
+  status = 301
+[[redirects]]
+  from = "/en/expériences"
+  to = "/experiences/"
+  status = 301
+[[redirects]]
+  from = "/en/contact"
+  to = "/contact/"
+  status = 301
+[[redirects]]
+  from = "/hebergement"
+  to = "/fr/suites/"
+  status = 301
+[[redirects]]
+  from = "/de-spa-bien-%C3%AAtre"
+  to = "/fr/spa/"
+  status = 301
+[[redirects]]
+  from = "/de-spa-bien-être"
+  to = "/fr/spa/"
+  status = 301
+[[redirects]]
+  from = "/exp%C3%A9riences"
+  to = "/fr/experiences/"
+  status = 301
+[[redirects]]
+  from = "/expériences"
+  to = "/fr/experiences/"
+  status = 301
+[[redirects]]
+  from = "/en/*"
+  to = "/"
+  status = 301
+
 [[headers]]
   for = "/*"
   [headers.values]

@@ -35,6 +35,7 @@ PT = {
   ">Arrival<": ">Chegada<",
   ">Departure<": ">Partida<",
   ">Guests<": ">Pessoas<",
+  ">Adults<": ">Adultos<",
   ">See the rates<": ">Ver os preços<",
   # visit
   ">Where the riad stands<": ">Onde fica o riad<",
@@ -87,6 +88,7 @@ PT = {
   # hosts
   "Mouna and Nicolas, your hosts, by the palm fountain in the patio with their small white dog": "Mouna e Nicolas, os seus anfitriões, junto à fonte do pátio com o seu pequeno cão branco",
   ">Your hosts, Mouna and Nicolas<": ">Os seus anfitriões, Mouna e Nicolas<",
+  ">Mouna and Nicolas come from the property world. They created Kasbah La Moun with love: a riad made by a couple, for couples, holding everything they care about most. They welcome you with a mint tea and Moroccan pastries, and breakfast is served until noon.<": ">Mouna e Nicolas vêm do setor imobiliário. Criaram Kasbah La Moun com amor: um riad pensado por um casal para os casais, que reúne tudo o que mais estimam. Recebem-vos com um chá de menta e doces marroquinos, e o pequeno-almoço é servido até ao meio-dia.<",
   ">They welcome you with a mint tea and Moroccan pastries, and tea again every afternoon in the patio. Breakfast is included and served until noon, so your mornings stay slow.<": ">Recebem-vos com um chá de menta e doces marroquinos, e de novo chá todas as tardes no pátio. O pequeno-almoço está incluído e é servido até ao meio-dia: as suas manhãs continuam sem pressa.<",
   # extras
   ">Dinner for two, hammam and transfers at the riad<": ">Jantar a dois, hammam e transfers no riad<",
@@ -105,7 +107,7 @@ PT = {
   ">Send my request<": ">Enviar o meu pedido<",
   # footer
   ">Eight suites for two, from 30 to 75 m², on Rue du Palais Royal.<": ">Oito suites para dois, de 30 a 75 m², na Rue du Palais Royal.<",
-  ">Map of the Kasbah<": ">Mapa da Kasbah<",
+  ">Open in Google Maps<": ">Abrir no Google Maps<",
   "<h3>Contact</h3>": "<h3>Contacto</h3>",
   ">WhatsApp the reception<": ">Escrever à receção por WhatsApp<",
   ">Email the riad<": ">Escrever ao riad<",

@@ -69,3 +69,16 @@ Il écrit, à chaque `python3 scripts/build_site_i18n.py` :
   et `site/llms.txt` (le résumé du riad pour les assistants IA).
 Quand le domaine kasbahlamoun.com pointera vers Netlify : changer `SITE_URL` dans `scripts/site_seo.py`, relancer le build.
 Après la mise en ligne : déclarer `sitemap.xml` dans Google Search Console et Bing Webmaster Tools.
+
+## Pages intérieures, styles, polices et devises (2026-12-01)
+
+- **Ordre de fabrication** après toute modification :
+  1. `python3 scripts/build_site_css.py` : fusionne `system.css`, `ui/cards.css`, `motion/motion.css`, `layout/layout.css`, les couleurs, `klm/klm.css` et `klm/pages.css` en un seul `assets/site.css`. On modifie les fichiers sources, jamais `site.css`.
+  2. `python3 scripts/build_site_i18n.py` : pages d'accueil et agences en FR, ES et PT, robots, sitemap et llms.
+  3. `python3 scripts/build_site_pages.py` : les 52 pages intérieures et les liens « Découvrir le riad » du pied de page.
+- **Pages intérieures** (textes dans `scripts/site_pages.py`, en 4 langues) :
+  - `/suites/` (l'ancien `/hebergement`) et une page par suite, `/suites/<id>/` ;
+  - `/restaurant/`, `/spa/`, `/experiences/`, `/contact/`.
+- **Polices** : EB Garamond et Jost sont hébergées dans `assets/fonts/` (latin et latin-ext). Plus aucun appel à Google Fonts.
+- **Devises** : `assets/klm/currency.js` convertit tout « N MAD » affiché en EUR, GBP ou USD, au taux du jour donné par open.er-api.com (gardé 12 h dans le navigateur). Par défaut : EUR en FR, ES et PT ; en anglais, USD pour les États-Unis, GBP pour le Royaume-Uni, sinon EUR. Le visiteur peut changer de devise. Le riad facture toujours en MAD, et l'espace agences reste en MAD.
+- **Ancien site** : `netlify.toml` redirige en 301 les adresses de l'ancien site Wix vers les pages qui les remplacent (`/hebergement`, `/de-spa-bien-être`, `/expériences`, `/en/...`). Ces redirections ne servent qu'une fois kasbahlamoun.com branché sur Netlify.

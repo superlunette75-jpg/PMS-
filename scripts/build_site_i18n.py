@@ -43,7 +43,7 @@ HOME = [
   (">Your stay for two<", ">Votre séjour à deux<", ">Su estancia para dos<"),
   (">Arrival<", ">Arrivée<", ">Llegada<"),
   (">Departure<", ">Départ<", ">Salida<"),
-  (">Guests<", ">Personnes<", ">Personas<"),
+  (">Adults<", ">Adultes<", ">Adultos<"),
   (">See the rates<", ">Voir les prix<", ">Ver los precios<"),
   # visit
   (">Where the riad stands<", ">Où se trouve le riad<", ">Dónde está el riad<"),
@@ -96,7 +96,7 @@ HOME = [
   # hosts
   ("Mouna and Nicolas, your hosts, by the palm fountain in the patio with their small white dog", "Mouna et Nicolas, vos hôtes, près de la fontaine du patio avec leur petit chien blanc", "Mouna y Nicolas, sus anfitriones, junto a la fuente del patio con su perrito blanco"),
   (">Your hosts, Mouna and Nicolas<", ">Vos hôtes, Mouna et Nicolas<", ">Sus anfitriones, Mouna y Nicolas<"),
-  (">They welcome you with a mint tea and Moroccan pastries, and tea again every afternoon in the patio. Breakfast is included and served until noon, so your mornings stay slow.<", ">Ils vous accueillent avec un thé à la menthe et des pâtisseries marocaines, puis le thé à nouveau chaque après-midi dans le patio. Le petit-déjeuner est inclus et servi jusqu'à midi : vos matinées restent lentes.<", ">Les reciben con un té a la menta y pasteles marroquíes, y de nuevo té cada tarde en el patio. El desayuno está incluido y se sirve hasta las 12: sus mañanas siguen sin prisa.<"),
+  (">Mouna and Nicolas come from the property world. They created Kasbah La Moun with love: a riad made by a couple, for couples, holding everything they care about most. They welcome you with a mint tea and Moroccan pastries, and breakfast is served until noon.<", ">Mouna et Nicolas viennent de l'immobilier. Ils ont créé Kasbah La Moun avec amour : un riad imaginé par un couple, pour les couples, qui porte tout ce qui leur est cher. Ils vous accueillent avec un thé à la menthe et des pâtisseries marocaines, et le petit-déjeuner est servi jusqu'à midi.<", ">Mouna y Nicolas vienen del sector inmobiliario. Crearon Kasbah La Moun con amor: un riad pensado por una pareja para las parejas, que reúne todo lo que más quieren. Les reciben con un té a la menta y pasteles marroquíes, y el desayuno se sirve hasta las 12.<"),
   # extras
   (">Dinner for two, hammam and transfers at the riad<", ">Dîner à deux, hammam et transferts au riad<", ">Cena para dos, hammam y traslados en el riad<"),
   (">Add them when you book, or later from your guest guide. The reception confirms each one on WhatsApp.<", ">Ajoutez-les en réservant, ou plus tard depuis votre guide de séjour. La réception confirme chacun sur WhatsApp.<", ">Añádalos al reservar, o más tarde desde su guía de estancia. La recepción confirma cada uno por WhatsApp.<"),
@@ -114,7 +114,7 @@ HOME = [
   (">Send my request<", ">Envoyer ma demande<", ">Enviar mi solicitud<"),
   # footer
   (">Eight suites for two, from 30 to 75 m², on Rue du Palais Royal.<", ">Huit suites pour deux, de 30 à 75 m², rue du Palais Royal.<", ">Ocho suites para dos, de 30 a 75 m², en la calle del Palacio Real.<"),
-  (">Map of the Kasbah<", ">Plan de la Kasbah<", ">Mapa de la Kasbah<"),
+  (">Open in Google Maps<", ">Ouvrir dans Google Maps<", ">Abrir en Google Maps<"),
   ("<h3>Contact</h3>", "<h3>Contact</h3>", "<h3>Contacto</h3>"),
   (">WhatsApp the reception<", ">Écrire à la réception sur WhatsApp<", ">Escribir a la recepción por WhatsApp<"),
   (">Email the riad<", ">Écrire au riad<", ">Escribir al riad<"),
