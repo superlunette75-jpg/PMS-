@@ -87,7 +87,7 @@ PT = {
   # hosts
   "Mouna and Nicolas, your hosts, by the palm fountain in the patio with their small white dog": "Mouna e Nicolas, os seus anfitriões, junto à fonte do pátio com o seu pequeno cão branco",
   ">Your hosts, Mouna and Nicolas<": ">Os seus anfitriões, Mouna e Nicolas<",
-  ">They welcome you with a mint tea and Moroccan pastries, and tea again every afternoon in the patio. Breakfast is included and served until noon, so your mornings stay slow.<": ">Recebem-no com um chá de menta e doces marroquinos, e de novo chá todas as tardes no pátio. O pequeno-almoço está incluído e é servido até ao meio-dia: as suas manhãs continuam sem pressa.<",
+  ">They welcome you with a mint tea and Moroccan pastries, and tea again every afternoon in the patio. Breakfast is included and served until noon, so your mornings stay slow.<": ">Recebem-vos com um chá de menta e doces marroquinos, e de novo chá todas as tardes no pátio. O pequeno-almoço está incluído e é servido até ao meio-dia: as suas manhãs continuam sem pressa.<",
   # extras
   ">Dinner for two, hammam and transfers at the riad<": ">Jantar a dois, hammam e transfers no riad<",
   ">Add them when you book, or later from your guest guide. The reception confirms each one on WhatsApp.<": ">Adicione-os ao reservar, ou mais tarde no seu guia de estadia. A receção confirma cada um por WhatsApp.<",

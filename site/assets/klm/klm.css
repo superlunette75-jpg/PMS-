@@ -406,3 +406,9 @@ html.gal-open { overflow: hidden; }
   .faq__item h3 { font-size: 15px; }
   .faq__item p { font-size: 14px; line-height: 1.45; }
 }
+
+/* phone and tablet menu: the language links sit under the booking button */
+@media (max-width: 1023px) {
+  .nav.is-open .nav__actions .lang-switch { display: inline-flex; order: 3; justify-content: center; gap: 4px; font-size: 15px; }
+  .nav.is-open .nav__actions .lang-switch a { min-width: 48px; min-height: 48px; }
+}

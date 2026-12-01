@@ -12,7 +12,8 @@ Only facts the riad gave are written here. Change SITE_URL once the own domain p
 import json, os, struct
 from datetime import date
 
-SITE_URL = "https://lamoun.netlify.app"   # the live address; becomes https://www.kasbahlamoun.com when the domain points here
+SITE_URL = "https://lamoun.netlify.app"
+CONTENT_DATE = "2026-12-01"   # the day the pages' words or photos last changed: set it by hand when they change (sitemap lastmod, dateModified)   # the live address; becomes https://www.kasbahlamoun.com when the domain points here
 LANGS = ("en", "fr", "es", "pt")
 LOCALE = {"en": "en_GB", "fr": "fr_FR", "es": "es_ES", "pt": "pt_PT"}
 IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "img")
@@ -32,14 +33,14 @@ def webp_size(name):
     v = int.from_bytes(b[21:25], "little"); return (v & 0x3FFF) + 1, ((v >> 14) & 0x3FFF) + 1
 
 T = {  # the words of the head and the graph
-  "title": {"en": "Kasbah La Moun: a riad for couples in the Marrakech Kasbah",
-            "fr": "Kasbah La Moun : un riad pour les couples dans la Kasbah de Marrakech",
-            "es": "Kasbah La Moun: un riad para parejas en la Kasbah de Marrakech",
-            "pt": "Kasbah La Moun: um riad para casais na Kasbah de Marraquexe"},
-  "desc": {"en": "A riad for couples in the Marrakech Kasbah: eight suites for two around a palm patio and a heated pool, a private hammam and breakfast until noon.",
-           "fr": "Un riad pour les couples dans la Kasbah de Marrakech : huit suites pour deux autour d'un patio de palmiers et d'une piscine chauffée, hammam privé, petit-déjeuner jusqu'à midi.",
-           "es": "Un riad para parejas en la Kasbah de Marrakech: ocho suites para dos alrededor de un patio con palmera y una piscina climatizada, hammam privado y desayuno hasta las 12.",
-            "pt": "Um riad para casais na Kasbah de Marraquexe: oito suites para dois à volta de um pátio com palmeira e de uma piscina aquecida, hammam privado e pequeno-almoço até ao meio-dia."},
+  "title": {"en": "Romantic riad for couples in Marrakech | Kasbah La Moun",
+            "fr": "Riad romantique pour couples à Marrakech | Kasbah La Moun",
+            "es": "Riad romántico para parejas en Marrakech | Kasbah La Moun",
+            "pt": "Riad romântico para casais em Marraquexe | Kasbah La Moun"},
+  "desc": {"en": "Romantic riad for couples in the Marrakech Kasbah: eight suites for two, a heated pool, a private hammam and breakfast until noon, beside the Royal Palace.",
+            "fr": "Riad romantique pour couples dans la Kasbah de Marrakech : huit suites pour deux, piscine chauffée, hammam privé et petit-déjeuner jusqu'à midi.",
+            "es": "Riad romántico para parejas en la Kasbah de Marrakech: ocho suites para dos, piscina climatizada, hammam privado y desayuno hasta las 12.",
+            "pt": "Riad romântico para casais na Kasbah de Marraquexe (Marrakech): oito suites para dois, piscina aquecida, hammam privado e pequeno-almoço."},
   "og_desc": {"en": "Eight suites for two around a palm patio and a heated pool, beside the Royal Palace of Marrakech.",
               "fr": "Huit suites pour deux autour d'un patio de palmiers et d'une piscine chauffée, à côté du Palais Royal de Marrakech.",
               "es": "Ocho suites para dos alrededor de un patio con palmera y una piscina climatizada, junto al Palacio Real de Marrakech.",
@@ -225,7 +226,7 @@ def graph(lang):
     hosts = [{"@type": "Person", "@id": SITE_URL + "/#" + n.lower(), "name": n, "jobTitle": T["host"][lang], "worksFor": {"@id": hotel_id}} for n in ("Mouna", "Nicolas")]
     hotel = {
         "@type": ["Hotel", "BedAndBreakfast"], "@id": hotel_id, "name": "Kasbah La Moun", "alternateName": "Riad Kasbah La Moun",
-        "url": url, "description": T["about"][lang], "slogan": T["desc"][lang],
+        "url": SITE_URL + "/", "description": T["about"][lang], "slogan": T["desc"][lang],
         "image": [p["url"] for p in photos], "logo": img_url("logo.png"), "photo": [{"@id": p["@id"]} for p in photos],
         "telephone": "+212669159387", "email": "contact@kasbahlamoun.com",
         "address": {"@type": "PostalAddress", "streetAddress": "Rue du Palais Royal", "addressLocality": "Marrakech",
@@ -233,7 +234,9 @@ def graph(lang):
         "containedInPlace": {"@type": "Place", "name": "Kasbah, Marrakech"},
         "hasMap": "https://www.openstreetmap.org/search?query=Rue%20du%20Palais%20Royal%20Kasbah%20Marrakech",
         "sameAs": ["https://www.instagram.com/kasbahlamoun/"],
-        "numberOfRooms": 8, "availableLanguage": ["en", "fr", "es"],
+        "numberOfRooms": 8,
+        "contactPoint": {"@type": "ContactPoint", "contactType": "reservations", "telephone": "+212669159387",
+                         "email": "contact@kasbahlamoun.com", "availableLanguage": ["English", "French", "Spanish"]},
         "audience": {"@type": "PeopleAudience", "audienceType": T["audience"][lang]},
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": a[i], "value": True} for a in AMENITIES],
         "containsPlace": rooms, "employee": [{"@id": h["@id"]} for h in hosts],
@@ -243,7 +246,7 @@ def graph(lang):
     webpage = {
         "@type": ["WebPage", "FAQPage"], "@id": url + "#webpage", "url": url, "name": T["title"][lang], "description": T["desc"][lang],
         "inLanguage": lang, "isPartOf": {"@id": SITE_URL + "/#website"}, "about": {"@id": hotel_id}, "mainEntityOfPage": {"@id": hotel_id},
-        "primaryImageOfPage": {"@id": photos[0]["@id"]}, "dateModified": date.today().isoformat(),
+        "primaryImageOfPage": {"@id": photos[0]["@id"]}, "dateModified": CONTENT_DATE,
         "mainEntity": [{"@type": "Question", "name": f[lang][0], "acceptedAnswer": {"@type": "Answer", "text": f[lang][1]}} for f in FAQ],
     }
     website = {"@type": "WebSite", "@id": SITE_URL + "/#website", "url": SITE_URL + "/", "name": "Kasbah La Moun",
@@ -283,7 +286,7 @@ def head(lang):
     return "\n".join(lines)
 
 def sitemap():
-    today = date.today().isoformat()
+    today = CONTENT_DATE
     imgs = [n for n, _ in PHOTOS] + [s[7] for s in SUITES]
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
