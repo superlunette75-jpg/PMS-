@@ -39,7 +39,7 @@
 
   /* ---------- language: the suites' details, the add-ons and the descriptions in the page's language ---------- */
   var T = window.KLM_T || function (k) { return k; }, LANG = window.KLM_LANG || "en", TD = window.KLM_DATA_I18N;
-  var LOCALE = { en: "en-GB", fr: "fr-FR", es: "es-ES" }[LANG] || "en-GB";
+  var LOCALE = { en: "en-GB", fr: "fr-FR", es: "es-ES", pt: "pt-PT" }[LANG] || "en-GB";
   var ROOT = (document.querySelector('meta[name="klm-root"]') || {}).content || "";
   if (TD) {
     SUITES.forEach(function (s) {

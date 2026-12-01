@@ -40,9 +40,9 @@ Sert le site avec de faux prix (code agence de test : `DEMO-AGENCE`). Ce fichier
 
 Publier le dossier `site/` (fichier `netlify.toml` inclus : redirection `/agencies`, `noindex` sur `/agences/`). Ne pas publier `dev-server.local.mjs` ni `.taste-skill/` (voir `.gitignore`).
 
-## Langues (anglais, français, espagnol)
+## Langues (anglais, français, espagnol, portugais)
 
-- La page anglaise (`index.html`, `agences/index.html`) est la source. Après l'avoir modifiée : `python3 scripts/build_site_i18n.py` écrit `fr/` et `es/`. Une phrase anglaise changée sans sa traduction arrête le script (rien ne reste à moitié traduit).
+- La page anglaise (`index.html`, `agences/index.html`) est la source. Après l'avoir modifiée : `python3 scripts/build_site_i18n.py` écrit `fr/`, `es/` et `pt/`. Une phrase anglaise changée sans sa traduction arrête le script (rien ne reste à moitié traduit). Le portugais (du Portugal) de chaque phrase est dans `scripts/site_pt.py`, celui des textes écrits par les scripts dans `assets/klm/i18n.js`. Dans l'en-tête, les boutons de langue n'apparaissent qu'à partir de 1280 px de large ; en dessous, ils sont dans le pied de page.
 - Les mots écrits par les scripts (prix, boutons, messages WhatsApp, galerie) sont dans `assets/klm/i18n.js`.
 
 ## Disponibilités en direct (Octorate)

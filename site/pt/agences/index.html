@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt" data-type="place" data-radius="soft" data-buttons="block" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kasbah La Moun: tarifas para agências de viagens</title>
+<link rel="alternate" hreflang="en" href="/agences/">
+<link rel="alternate" hreflang="fr" href="/fr/agences/">
+<link rel="alternate" hreflang="es" href="/es/agences/">
+<link rel="alternate" hreflang="pt" href="/pt/agences/">
+<link rel="alternate" hreflang="x-default" href="/agences/">
+<meta name="description" content="Tarifas de agência das oito suites de Kasbah La Moun, Marraquexe, com o código que o riad envia às agências parceiras.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="klm-root" content="../../">
+<link rel="icon" href="../../img/logo-mark.png" type="image/png">
+<meta name="theme-color" content="#f5f1e9">
+<meta name="site-kind" content="other">
+<meta name="page-type" content="place">
+<meta name="page-kind" content="place">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..600&family=Jost:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/system.css">
+<link rel="stylesheet" href="../../assets/ui/cards.css">
+<link rel="stylesheet" href="../../assets/motion/motion.css">
+<link rel="stylesheet" href="../../assets/layout/layout.css">
+<style>
+:root {
+  --p-bg: #f5f1e9; --p-surface: #ebe4d6; --p-ink: #1d2928; --p-muted: #5b6360;
+  --p-accent: #0d4741; --p-accent-ink: #f5f1e9; --p-action: #0d4741; --p-action-ink: #f5f1e9;
+  --p-inv-bg: #1d2928; --p-inv-surface: #2a3533; --p-inv-ink: #f5f1e9; --p-inv-muted: #9b9f99;
+  --p-inv-accent: #f5f1e9; --p-inv-accent-ink: #1d2928; --p-inv-action: #f5f1e9; --p-inv-action-ink: #1d2928;
+  --font-display: "EB Garamond", Georgia, serif;
+  --font-text: "Jost", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.012em;
+}
+</style>
+<link rel="stylesheet" href="../../assets/klm/klm.css">
+<link rel="stylesheet" href="../../assets/klm/agences.css">
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="../../assets/moments/moments.js">
+<link rel="modulepreload" href="../../assets/moments/lib.js">
+<link rel="modulepreload" href="../../assets/moments/picture-develops/moment.js">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Saltar para o conteúdo</a>
+    <a class="nav__logo" href="../"><img src="../../img/logo-mark-96.png" alt="" width="32" height="32">Kasbah La Moun</a>
+    <nav class="nav__links" aria-label="Área de agências">
+      <div class="nav__item" data-when="in"><a class="nav__link" href="#book">Tarifas</a></div>
+      <div class="nav__item" data-when="in"><a class="nav__link" href="#calendar">Calendário</a></div>
+      <div class="nav__item" data-when="in"><a class="nav__link" href="#suites-table">Suites</a></div>
+    </nav>
+    <div class="nav__actions">
+      <span class="lang-switch" aria-label="Idioma"><a href="/agences/" hreflang="en" lang="en">EN</a><a href="/fr/agences/" hreflang="fr" lang="fr">FR</a><a href="/es/agences/" hreflang="es" lang="es">ES</a><a href="/pt/agences/" hreflang="pt" lang="pt" aria-current="true">PT</a></span>
+      <button class="btn btn--secondary" type="button" data-signout data-when="in">Terminar sessão</button>
+      <a class="btn btn--primary" href="#login" data-when="out">Introduzir o código</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- signed out: the agency code. The code is checked by the server (Supabase function "prices"), never in this page. -->
+  <section class="hero hero--place" data-enter aria-labelledby="ag-h" id="login" data-when="out">
+    <picture class="hero__bg" style="--ly-pos: 50% 45%"><source media="(max-width: 639px)" srcset="../../img/salon-arch-m.webp"><img src="../../img/salon-arch.webp" srcset="../../img/salon-arch-m.webp 1600w, ../../img/salon-arch.webp 2400w" sizes="100vw" width="1600" height="1066" alt="Um arco branco com cortinas abertas para a sala do riad e o seu lustre" fetchpriority="high" decoding="async" data-source="client" data-subject="the salon"></picture>
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__text">
+        <h1 id="ag-h">Tarifas de agência para oito suites em Marraquexe</h1>
+        <form class="ag-login" data-login novalidate>
+          <div class="field">
+            <label for="ag-code">Código de agência</label>
+            <input id="ag-code" name="code" type="password" autocomplete="current-password" required aria-describedby="ag-code-err ag-help">
+            <p class="field__error" id="ag-code-err" hidden>Escreva o código do e-mail do riad.</p>
+          </div>
+          <button class="btn btn--primary" type="submit">Ver as tarifas de agência</button>
+          <p class="form__status" role="status" data-form-status></p>
+          <p class="t-small muted" id="ag-help">Ainda não tem código? <a class="link" href="mailto:contact@kasbahlamoun.com?subject=Agency%20code%20request">Peça um ao riad</a>.</p>
+        </form>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-h" data-when="out">
+    <div class="wrap grid">
+      <div class="span-6 ag-about">
+        <h2 id="about-h">O que mostra a área de agências</h2>
+        <ul class="ag-points">
+          <li><span>Preço do dia</span><span>O preço PriceLabs do dia menos o seu desconto de agência</span></li>
+          <li><span>Calendário</span><span>Catorze noites para as oito suites, noites ocupadas assinaladas</span></li>
+          <li><span>Plano das suites</span><span>Camas, camas individuais, andares e terraços para distribuir um grupo</span></li>
+          <li><span>Pedidos</span><span>Um e-mail à receção com a suite, as datas e as pessoas</span></li>
+        </ul>
+        <div class="btn-row"><a class="btn btn--secondary" href="mailto:contact@kasbahlamoun.com?subject=Agency%20code%20request">Pedir um código de agência</a></div>
+      </div>
+      <figure class="develop span-6 start-7" data-moment="picture-develops"><img src="../../img/verriere.webp" srcset="../../img/verriere-s.webp 1000w, ../../img/verriere-m.webp 1600w, ../../img/verriere.webp 2400w" sizes="(min-width: 1024px) 50vw, 100vw" alt="O pátio envidraçado com poltronas de vime à volta de uma mesa baixa e de uma lareira de zellige" width="1600" height="1066" loading="lazy" data-source="client" data-subject="the glass-roof patio"></figure>
+    </div>
+  </section>
+
+  <!-- signed in -->
+  <section class="section g2 ground-brand" id="book" aria-labelledby="book-h" data-when="in" hidden>
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head--split">
+          <div>
+            <h2 id="book-h">Tarifas de agência para <span data-agency>a sua agência</span></h2>
+            <p class="ag-rule" data-rule>Preço público menos 20 %, preço PriceLabs do dia.</p>
+          </div>
+          <div class="stay" data-stay role="group" aria-label="A estadia do seu cliente">
+            <div class="field"><label for="st-in">Chegada</label><input id="st-in" name="checkin" type="date" autocomplete="off"></div>
+            <div class="field"><label for="st-out">Partida</label><input id="st-out" name="checkout" type="date" autocomplete="off"></div>
+            <div class="field"><label for="st-g">Pessoas</label><select id="st-g" name="adults"><option>1</option><option selected>2</option><option>3</option></select></div>
+          </div>
+        </div>
+        <div class="reel" data-ticket="suites">
+          <div class="reel__strip" data-t-strip aria-hidden="true"></div>
+          <div class="ticket">
+            <div class="ticket__part ticket__stub">
+              <p class="ticket__lead">Reservar</p>
+              <div class="ticket__tools">
+                <span data-t-count>1 / 8</span>
+                <button class="ticket__btn" type="button" data-t-step="-1" aria-label="Suite anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+                <button class="ticket__btn" type="button" data-t-step="1" aria-label="Suite seguinte"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+              </div>
+            </div>
+            <div class="ticket__part reel__window" data-t-window aria-live="polite"></div>
+            <div class="ticket__part ticket__foot" data-t-foot></div>
+          </div>
+        </div>
+      </div>
+      <div class="group" id="calendar">
+        <div class="section-head--split">
+          <h2>Catorze noites num relance</h2>
+          <div class="ag-weeks">
+            <button class="ticket__btn" type="button" data-week="-1" aria-label="Semana anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+            <span data-range></span>
+            <button class="ticket__btn" type="button" data-week="1" aria-label="Semana seguinte"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+          </div>
+        </div>
+        <div class="ag-grid-wrap"><table class="ag-grid" data-grid><caption class="sr-only">Tarifa de agência por noite e suite</caption></table></div>
+        <p class="t-small ag-note">Preço por noite da suite, em <span data-cur>EUR</span>. Um traço: a suite está ocupada nessa noite. Um número pequeno: a estadia mínima a partir dessa noite.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="suites-table" aria-labelledby="tbl-h" data-when="in" hidden>
+    <div class="wrap">
+      <div class="section-head--split">
+        <h2 id="tbl-h">As oito suites em pormenor</h2>
+        <p class="ag-lead">Propomos a melhor distribuição para o seu grupo assim que souber o número final de pessoas.</p>
+      </div>
+      <div class="ag-table-wrap">
+        <table class="ag-table">
+          <thead><tr><th scope="col">Suite</th><th scope="col">Categoria</th><th scope="col">Andar</th><th scope="col">Vista</th><th scope="col">Casa de banho</th><th scope="col">Camas</th><th scope="col">Individuais</th><th scope="col">m²</th><th scope="col">Terraço</th></tr></thead>
+          <tbody data-specs></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h" data-when="in" hidden>
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Enviar um pedido de reserva</h2>
+        <p>A receção reserva as suites e responde por e-mail.</p>
+      </div>
+      <a class="btn btn--primary btn--xl" href="mailto:contact@kasbahlamoun.com?subject=Agency%20booking%20request">Enviar um pedido de reserva</a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-4">
+          <address class="footer__address">Rue du Palais Royal, Kasbah, Marrakech</address>
+          <p><a class="link" href="../">O site do riad</a></p>
+        </div>
+        <div class="span-6 start-7 stack-4">
+          <h3>Receção</h3>
+          <p class="footer__contact"><a class="link" href="mailto:contact@kasbahlamoun.com">Escrever ao riad</a></p>
+        </div>
+      </div>
+      <div class="footer__legal"><span>&copy; 2026 Kasbah La Moun. As tarifas de agência são confidenciais: por favor, não as publique.</span></div>
+    </div>
+  </div>
+</footer>
+
+<script src="../../assets/klm/i18n.js" defer></script>
+<script src="../../assets/klm/config.js" defer></script>
+<script src="../../assets/klm/klm.js" defer></script>
+<script src="../../assets/klm/gallery.js" defer></script>
+<script src="../../assets/klm/gallery-ui.js" defer></script>
+<script src="../../assets/klm/agences.js" defer></script>
+<script type="module" src="../../assets/system.js"></script>
+<script type="module" src="../../assets/motion/motion.js"></script>
+<script type="module" src="../../assets/layout/layout.js"></script>
+</body>
+</html>

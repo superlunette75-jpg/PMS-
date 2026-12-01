@@ -12,7 +12,7 @@ Kasbah La Moun is a riad for couples: eight suites for two, a heated pool, a pri
 - Suites: 8, from 30 to 75 m², every one with a bed of 180 cm or more
 - Included: breakfast, served until noon; mint tea and Moroccan pastries on arrival; tea every afternoon in the patio
 - Hosts: Mouna and Nicolas
-- Website languages: English, French, Spanish
+- Website languages: English, French, Spanish, Portuguese
 - Booking: on the website, with live availability and the day's rates
 - Contact: WhatsApp +212 669 159 387, contact@kasbahlamoun.com, Instagram @kasbahlamoun
 
@@ -66,4 +66,5 @@ Kasbah La Moun stands on Rue du Palais Royal, inside the royal Kasbah quarter of
 - [Home, English](https://lamoun.netlify.app/): suites, rates, the riad, the hosts, extras, questions
 - [Accueil, français](https://lamoun.netlify.app/fr/)
 - [Inicio, español](https://lamoun.netlify.app/es/)
+- [Início, português](https://lamoun.netlify.app/pt/)
 - [Photos and facts for search engines](https://lamoun.netlify.app/sitemap.xml)

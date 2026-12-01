@@ -121,7 +121,7 @@
     var cur = state.data.currency;
     var head = "<thead><tr><th scope=\"col\">Suite</th>" + dates.map(function (d) {
       var x = K.parseIso(d), we = x.getDay() === 5 || x.getDay() === 6;
-      return '<th scope="col"' + (we ? ' class="we"' : "") + "><span>" + x.toLocaleDateString({ en: "en-GB", fr: "fr-FR", es: "es-ES" }[K.lang] || "en-GB", { weekday: "short" }) + "</span>" + x.getDate() + "</th>";
+      return '<th scope="col"' + (we ? ' class="we"' : "") + "><span>" + x.toLocaleDateString({ en: "en-GB", fr: "fr-FR", es: "es-ES", pt: "pt-PT" }[K.lang] || "en-GB", { weekday: "short" }) + "</span>" + x.getDate() + "</th>";
     }).join("") + "</tr></thead>";
     var body = "<tbody>" + K.SUITES.map(function (s) {
       var room = (state.data.rooms || []).filter(function (x) { return x.id === s.id; })[0], by = {};

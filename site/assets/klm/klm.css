@@ -354,7 +354,7 @@ html.gal-open { overflow: hidden; }
 .lang-switch a[aria-current] { color: var(--ink); background: color-mix(in oklab, var(--ink) 10%, transparent); }
 .nav__actions { gap: var(--s-3); }
 .footer__legal .lang-switch a { min-height: 44px; min-width: 44px; }
-@media (max-width: 1023px) { .nav__actions .lang-switch { display: none; } }
+@media (max-width: 1279px) { .nav__actions .lang-switch { display: none; } }
 
 /* hero: on a computer the glass panel sits on the right, so the date palm stands whole on the left */
 @media (min-width: 1024px) {

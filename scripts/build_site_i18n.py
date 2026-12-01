@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Builds the French and Spanish pages of the website from the English ones.
-   site/index.html          -> site/fr/index.html, site/es/index.html
-   site/agences/index.html  -> site/fr/agences/index.html, site/es/agences/index.html
+"""Builds the French, Spanish and Portuguese pages of the website from the English ones.
+   site/index.html          -> site/fr/index.html, site/es/index.html, site/pt/index.html
+   site/agences/index.html  -> site/fr/agences/index.html, site/es/agences/index.html, site/pt/agences/index.html
 Edit the English page, then run:  python3 scripts/build_site_i18n.py
 Each (en, fr, es) line below replaces the exact English text; a line that no longer matches stops the build,
-so a changed English sentence is never left untranslated. Words written by the scripts are in site/assets/klm/i18n.js."""
+so a changed English sentence is never left untranslated. The Portuguese of each line is in site_pt.py. Words written by the scripts are in site/assets/klm/i18n.js."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import site_seo
+from site_pt import PT
 
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 
@@ -173,20 +174,20 @@ AGENCES = [
   ("Agency rates are private: please do not publish them.", "Les tarifs agences sont confidentiels : merci de ne pas les publier.", "Las tarifas de agencia son privadas: por favor, no las publique."),
 ]
 
-LANG_NAMES = {"en": "English", "fr": "Français", "es": "Español"}
+LANG_NAMES = {"en": "English", "fr": "Français", "es": "Español", "pt": "Português"}
 
 def switcher(lang, page):
     """the language links of a page: page is "" (home) or "agences/" """
     links = []
-    for l in ("en", "fr", "es"):
+    for l in site_seo.LANGS:
         href = "/" + ("" if l == "en" else l + "/") + page
         cur = ' aria-current="true"' if l == lang else ""
         links.append(f'<a href="{href}" hreflang="{l}" lang="{l}"{cur}>{l.upper()}</a>')
-    label = {"en": "Language", "fr": "Langue", "es": "Idioma"}[lang]
+    label = {"en": "Language", "fr": "Langue", "es": "Idioma", "pt": "Idioma"}[lang]
     return '<span class="lang-switch" aria-label="' + label + '">' + "".join(links) + "</span>"
 
 def alternates(page):
-    out = [f'<link rel="alternate" hreflang="{l}" href="/{"" if l == "en" else l + "/"}{page}">' for l in ("en", "fr", "es")]
+    out = [f'<link rel="alternate" hreflang="{l}" href="/{"" if l == "en" else l + "/"}{page}">' for l in site_seo.LANGS]
     out.append(f'<link rel="alternate" hreflang="x-default" href="/{page}">')
     return "\n".join(out)
 
@@ -203,16 +204,18 @@ def build(src_rel, pairs, page, depth_src):
     src = open(os.path.join(SITE, src_rel), encoding="utf-8").read()
     # the English page itself gets its switcher and alternates (idempotent)
     src = re.sub(r'<span class="lang-switch".*?</span>', switcher("en", page), src, flags=re.S)
+    # old language links go; the seo block writes absolute ones, other pages get relative ones
+    src = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n?)+', "", src)
     if "<!-- seo:start -->" not in src:
-        src = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n?)+', "", src)
         src = src.replace("</title>", "</title>\n" + alternates(page), 1)
     src = localise(src, "en", depth_src)
     open(os.path.join(SITE, src_rel), "w", encoding="utf-8").write(src)
-    for i, lang in ((1, "fr"), (2, "es")):
+    for i, lang in ((1, "fr"), (2, "es"), (3, "pt")):
         html = src
         for p in pairs:
             if p[0] not in html: sys.exit(f"[{lang}] {src_rel}: English text not found, update the table: {p[0][:80]}")
-            html = html.replace(p[0], p[i])
+            if lang == "pt" and p[0] not in PT: sys.exit(f"[pt] {src_rel}: no Portuguese in site_pt.py for: {p[0][:80]}")
+            html = html.replace(p[0], PT[p[0]] if lang == "pt" else p[i])
         html = html.replace('<html lang="en"', f'<html lang="{lang}"', 1)
         html = re.sub(r'<span class="lang-switch".*?</span>', switcher(lang, page), html, flags=re.S)
         # one folder deeper: every relative path gains a ../

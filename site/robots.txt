@@ -6,95 +6,111 @@ Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: Googlebot
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: Claude-User
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: Applebot
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: DuckAssistBot
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 User-agent: Meta-ExternalAgent
 Allow: /
 Disallow: /agences/
 Disallow: /fr/agences/
 Disallow: /es/agences/
+Disallow: /pt/agences/
 
 Sitemap: https://lamoun.netlify.app/sitemap.xml

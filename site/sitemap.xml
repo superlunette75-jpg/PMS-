@@ -6,6 +6,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://lamoun.netlify.app/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://lamoun.netlify.app/fr/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://lamoun.netlify.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://lamoun.netlify.app/pt/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lamoun.netlify.app/"/>
     <image:image><image:loc>https://lamoun.netlify.app/img/patio-wide.webp</image:loc></image:image>
     <image:image><image:loc>https://lamoun.netlify.app/img/couple.webp</image:loc></image:image>
@@ -31,6 +32,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://lamoun.netlify.app/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://lamoun.netlify.app/fr/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://lamoun.netlify.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://lamoun.netlify.app/pt/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lamoun.netlify.app/"/>
     <image:image><image:loc>https://lamoun.netlify.app/img/patio-wide.webp</image:loc></image:image>
     <image:image><image:loc>https://lamoun.netlify.app/img/couple.webp</image:loc></image:image>
@@ -56,6 +58,33 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://lamoun.netlify.app/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://lamoun.netlify.app/fr/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://lamoun.netlify.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://lamoun.netlify.app/pt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lamoun.netlify.app/"/>
+    <image:image><image:loc>https://lamoun.netlify.app/img/patio-wide.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/couple.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/hosts.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/s7-w.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/riad-pool-wide.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/riad-patio-wide.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/riad-night.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/dinner.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/door.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/s1-a.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/s2-w.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/s3-w.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/s4-w.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/s5-w.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/s6-w.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/s7-w.webp</image:loc></image:image>
+    <image:image><image:loc>https://lamoun.netlify.app/img/s8-w.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://lamoun.netlify.app/pt/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lamoun.netlify.app/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://lamoun.netlify.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://lamoun.netlify.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://lamoun.netlify.app/pt/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lamoun.netlify.app/"/>
     <image:image><image:loc>https://lamoun.netlify.app/img/patio-wide.webp</image:loc></image:image>
     <image:image><image:loc>https://lamoun.netlify.app/img/couple.webp</image:loc></image:image>
