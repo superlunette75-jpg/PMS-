@@ -190,6 +190,8 @@ async function handleHook(db: Db, req: Request) {
   const raw = await req.text();
   let b: Record<string, unknown> = {};
   try { b = JSON.parse(raw); } catch { return error("input", "JSON attendu", 406); }
+  // Octorate vérifie l'adresse avant d'abonner un webhook ({ "ping": "…" }, sans signature) : répondre 200.
+  if (b.ping != null && b.content == null) return json({ ok: true, pong: true });
   const content = typeof b.content === "string" ? b.content : JSON.stringify(b.content || {});
   const ok = await signatureOk(content, str(b.hmac, 200));
   let res: Record<string, unknown> = {};
