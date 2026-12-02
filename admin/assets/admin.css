@@ -250,3 +250,29 @@ table.plan td.wrap{white-space:normal;min-width:160px}
 .hk-table select{min-width:130px}
 .btn .ar{color:inherit;opacity:.85}
 .hk-check .ar{white-space:nowrap;margin-inline-start:auto}
+
+/* ---------- Comptabilité (compta.js) ---------- */
+.ct-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ct-send{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.ct-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
+table.ct{width:100%;border-collapse:collapse;margin:4px 0 14px;font-size:14px}
+table.ct th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line-strong);padding:6px 8px}
+table.ct td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ct .num{text-align:right;white-space:nowrap}
+table.ct tfoot td{font-weight:500;border-top:1px solid var(--line-strong);border-bottom:0}
+.ct-exp tbody tr{cursor:pointer}.ct-exp tbody tr:hover{background:var(--bg)}
+.ct-check{display:flex;gap:10px;align-items:center;margin:6px 0 12px;font-size:14px}
+.ct-check input{width:20px;height:20px}
+#ctMonth{height:36px;padding:0 8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);font:inherit}
+@media (max-width:899px){.ct-kpis{grid-template-columns:1fr}.ct-grid{grid-template-columns:1fr}.ct-send .row{width:100%}.ct-send .btn{flex:1}}
+/* Fiche PDF : composée hors écran, en A4 (190 mm utiles). */
+.sheet-holder{position:fixed;left:-10000px;top:0;width:190mm;background:#fff}
+.sheet{width:190mm;padding:0;background:#fff;color:#1f2426;font-family:var(--sans);font-size:10.5pt;line-height:1.4}
+.sheet header{display:flex;gap:14px;align-items:center;border-bottom:2px solid #2f3b3e;padding-bottom:10px;margin-bottom:8px}
+.sheet header img{width:54px;height:54px}
+.sheet h1{font-size:22pt;margin:0}.sheet header p{margin:2px 0}
+.sheet h2{font-size:15pt;margin:16px 0 6px;color:#2f3b3e}.sheet h3{font-size:11.5pt;margin:10px 0 4px;font-family:var(--sans);font-weight:500}
+.sheet table.ct{font-size:9.5pt;margin-bottom:8px}.sheet table.ct td,.sheet table.ct th{padding:4px 6px}
+.sheet .muted{color:#646b6e}
+#ctExp .row{flex-wrap:nowrap;gap:10px}#ctExp label.f{flex:1;min-width:0}
+#ctExp input:not([type=checkbox]),#ctExp select{width:100%}
