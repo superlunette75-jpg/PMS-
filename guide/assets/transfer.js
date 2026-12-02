@@ -5,14 +5,14 @@
 (function () {
   "use strict";
   var esc = RT.esc;
-  var DAY_MAD = 200, NIGHT_MAD = 300, DAY_START = 8, NIGHT_START = 20;
+  var DAY_MAD = 200, NIGHT_MAD = 300, DAY_START = 8, NIGHT_START = 20, MAX_PEOPLE = 5;   // prix HT, même prix jusqu'à 5 personnes
 
   var T = {
     fr: { title: "Riad Kasbah La Moun | Transfert", header: "Transfert privé", eyebrow: "Aéroport Marrakech-Ménara • Privé", h1: "Votre arrivée", intro: "Un chauffeur privé vous attend à l'aéroport et vous conduit jusqu'à la Kasbah.",
       sentTitle: "Demande envoyée", sentText: "L'équipe vous confirme le transfert sur WhatsApp. Et pour la suite de votre séjour ?", finish: "Terminer",
       dayLabel: "par trajet, de 8h à 20h", nightLabel: "par trajet, de 20h à 8h", priceWait: "Total selon l'heure du trajet", premium: "Véhicule Premium garanti, le chauffeur maîtrise le trajet.",
       price: "par trajet", priceTbc: "Tarif confirmé par l'équipe sur WhatsApp", arrival: "Transfert arrivée", arrivalSub: "Aéroport vers le riad",
-      name: "Nom du client", namePh: "Nom et prénom", people: "Nombre de personnes", flight: "Numéro de vol", flightPh: "Ex. AT 800", date: "Date d'arrivée", time: "Heure d'arrivée",
+      name: "Nom du client", namePh: "Nom et prénom", people: "Nombre de personnes (5 max.)", peopleMax: "Même prix jusqu'à 5 personnes. Au-delà, écrivez-nous.", ht: "HT", flight: "Numéro de vol", flightPh: "Ex. AT 800", date: "Date d'arrivée", time: "Heure d'arrivée",
       round: "Aller-retour", roundSub: "Ajouter le transfert retour vers l'aéroport", back: "Transfert retour", backSub: "Riad vers l'aéroport",
       backFlight: "Numéro de vol retour", backDate: "Date de départ", backTime: "Heure de départ du riad",
       trips: ["1 trajet", "2 trajets"], total: "Total", send: "Envoyer sur WhatsApp", missing: "À compléter : ", confirm: "L'équipe confirme votre transfert et son tarif sur WhatsApp.", add: "Ajouter", remove: "Retirer" },
@@ -20,7 +20,7 @@
       sentTitle: "Request sent", sentText: "The team confirms your transfer on WhatsApp. And for the rest of your stay?", finish: "Done",
       dayLabel: "per trip, 8 am to 8 pm", nightLabel: "per trip, 8 pm to 8 am", priceWait: "Total depends on the time of travel", premium: "Premium vehicle guaranteed, our driver knows the way.",
       price: "per trip", priceTbc: "Price confirmed by the team on WhatsApp", arrival: "Arrival transfer", arrivalSub: "Airport to the riad",
-      name: "Guest name", namePh: "First and last name", people: "Number of people", flight: "Flight number", flightPh: "e.g. AT 800", date: "Arrival date", time: "Arrival time",
+      name: "Guest name", namePh: "First and last name", people: "Number of people (max. 5)", peopleMax: "Same price up to 5 people. For more, write to us.", ht: "excl. tax", flight: "Flight number", flightPh: "e.g. AT 800", date: "Arrival date", time: "Arrival time",
       round: "Round trip", roundSub: "Add the return transfer to the airport", back: "Return transfer", backSub: "Riad to the airport",
       backFlight: "Return flight number", backDate: "Departure date", backTime: "Pick-up time at the riad",
       trips: ["1 trip", "2 trips"], total: "Total", send: "Send on WhatsApp", missing: "Please fill in: ", confirm: "The team confirms your transfer and its price on WhatsApp.", add: "Add", remove: "Remove" },
@@ -28,7 +28,7 @@
       sentTitle: "Solicitud enviada", sentText: "El equipo te confirma el traslado por WhatsApp. ¿Y para el resto de tu estancia?", finish: "Terminar",
       dayLabel: "por trayecto, de 8:00 a 20:00", nightLabel: "por trayecto, de 20:00 a 8:00", priceWait: "Total según la hora del trayecto", premium: "Vehículo Premium garantizado, el chófer conoce el camino.",
       price: "por trayecto", priceTbc: "Precio confirmado por el equipo por WhatsApp", arrival: "Traslado de llegada", arrivalSub: "Del aeropuerto al riad",
-      name: "Nombre del cliente", namePh: "Nombre y apellido", people: "Número de personas", flight: "Número de vuelo", flightPh: "Ej. AT 800", date: "Fecha de llegada", time: "Hora de llegada",
+      name: "Nombre del cliente", namePh: "Nombre y apellido", people: "Número de personas (máx. 5)", peopleMax: "Mismo precio hasta 5 personas. Para más, escríbenos.", ht: "sin impuestos", flight: "Número de vuelo", flightPh: "Ej. AT 800", date: "Fecha de llegada", time: "Hora de llegada",
       round: "Ida y vuelta", roundSub: "Añadir el traslado de regreso al aeropuerto", back: "Traslado de regreso", backSub: "Del riad al aeropuerto",
       backFlight: "Número de vuelo de regreso", backDate: "Fecha de salida", backTime: "Hora de salida del riad",
       trips: ["1 trayecto", "2 trayectos"], total: "Total", send: "Enviar por WhatsApp", missing: "Completa: ", confirm: "El equipo confirma tu traslado y su precio por WhatsApp.", add: "Añadir", remove: "Quitar" },
@@ -36,7 +36,7 @@
       sentTitle: "Anfrage gesendet", sentText: "Das Team bestätigt Ihren Transfer per WhatsApp. Und für den Rest Ihres Aufenthalts?", finish: "Fertig",
       dayLabel: "pro Fahrt, 8 bis 20 Uhr", nightLabel: "pro Fahrt, 20 bis 8 Uhr", priceWait: "Betrag je nach Uhrzeit der Fahrt", premium: "Premium-Fahrzeug garantiert, der Fahrer kennt den Weg.",
       price: "pro Fahrt", priceTbc: "Preis wird vom Team per WhatsApp bestätigt", arrival: "Ankunftstransfer", arrivalSub: "Flughafen zum Riad",
-      name: "Name des Gastes", namePh: "Vor- und Nachname", people: "Anzahl Personen", flight: "Flugnummer", flightPh: "z. B. AT 800", date: "Ankunftsdatum", time: "Ankunftszeit",
+      name: "Name des Gastes", namePh: "Vor- und Nachname", people: "Anzahl Personen (max. 5)", peopleMax: "Gleicher Preis bis 5 Personen. Für mehr schreiben Sie uns.", ht: "zzgl. Steuern", flight: "Flugnummer", flightPh: "z. B. AT 800", date: "Ankunftsdatum", time: "Ankunftszeit",
       round: "Hin und zurück", roundSub: "Rücktransfer zum Flughafen hinzufügen", back: "Rücktransfer", backSub: "Riad zum Flughafen",
       backFlight: "Flugnummer Rückflug", backDate: "Abreisedatum", backTime: "Abfahrtszeit am Riad",
       trips: ["1 Fahrt", "2 Fahrten"], total: "Gesamt", send: "Per WhatsApp senden", missing: "Bitte ausfüllen: ", confirm: "Das Team bestätigt Transfer und Preis per WhatsApp.", add: "Hinzufügen", remove: "Entfernen" },
@@ -44,7 +44,7 @@
       sentTitle: "تم إرسال الطلب", sentText: "يؤكد الفريق نقلكم عبر واتساب. وماذا عن بقية إقامتكم؟", finish: "إنهاء",
       dayLabel: "للرحلة، من 8:00 إلى 20:00", nightLabel: "للرحلة، من 20:00 إلى 8:00", priceWait: "المجموع حسب وقت الرحلة", premium: "سيارة فاخرة مضمونة، والسائق يعرف الطريق جيداً.",
       price: "للرحلة", priceTbc: "يؤكد الفريق السعر عبر واتساب", arrival: "نقل الوصول", arrivalSub: "من المطار إلى الرياض",
-      name: "اسم الضيف", namePh: "الاسم الكامل", people: "عدد الأشخاص", flight: "رقم الرحلة الجوية", flightPh: "مثال: AT 800", date: "تاريخ الوصول", time: "وقت الوصول",
+      name: "اسم الضيف", namePh: "الاسم الكامل", people: "عدد الأشخاص (5 كحد أقصى)", peopleMax: "نفس السعر حتى 5 أشخاص. لأكثر من ذلك، راسلونا.", ht: "قبل الضرائب", flight: "رقم الرحلة الجوية", flightPh: "مثال: AT 800", date: "تاريخ الوصول", time: "وقت الوصول",
       round: "ذهاب وإياب", roundSub: "إضافة نقل العودة إلى المطار", back: "نقل العودة", backSub: "من الرياض إلى المطار",
       backFlight: "رقم رحلة العودة", backDate: "تاريخ المغادرة", backTime: "وقت المغادرة من الرياض",
       trips: ["رحلة واحدة", "رحلتان"], total: "المجموع", send: "إرسال عبر واتساب", missing: "يرجى إكمال: ", confirm: "يؤكد الفريق النقل وسعره عبر واتساب.", add: "إضافة", remove: "حذف" }
@@ -55,8 +55,8 @@
   /* Pré-remplissage depuis le check-in en ligne (nom, voyageurs, dates, heure de départ). */
   var guest = RT.getGuest();
   if (guest) {
-    state.name = ((guest.first || "") + " " + (guest.last || "")).trim(); state.phone = guest.mobile || ""; state.people = Math.max(1, Number(guest.people) || 1);
-    state.date = guest.arrival || ""; state.backDate = guest.departure || ""; state.backTime = guest.checkout || "";
+    state.name = ((guest.first || "") + " " + (guest.last || "")).trim(); state.phone = guest.mobile || ""; state.people = Math.min(MAX_PEOPLE, Math.max(1, Number(guest.people) || 1));
+    state.date = guest.arrival || ""; state.backDate = guest.departure || "";
   }
   function trips() { return state.round ? 2 : 1; }
   /* Prix d'un trajet selon son heure ("HH:MM"), null si l'heure n'est pas encore saisie. */
@@ -67,7 +67,7 @@
   function legs() { var l = [legPrice(state.time)]; if (state.round) l.push(legPrice(state.backTime)); return l; }
   function totalText(lang, t) {
     var l = legs(); if (l.some(function (x) { return x === null; })) return t.priceWait;
-    return t.total + " : " + l.reduce(function (a, b) { return a + b; }, 0) + " " + RT.UI[lang].mad;
+    return t.total + " : " + l.reduce(function (a, b) { return a + b; }, 0) + " " + RT.UI[lang].mad + " " + t.ht;
   }
 
   function field(key, label, type, extra) {
@@ -79,11 +79,11 @@
     var t = T[lang], h = "";
     h += RT.subHeader(lang, t.header);
     h += RT.pageHero(t.eyebrow, t.h1, t.intro);
-    h += '<div class="price-badges"><div class="price-badge"><strong><bdi>' + DAY_MAD + " " + esc(RT.UI[lang].mad) + "</bdi></strong><span>" + esc(t.dayLabel) + '</span></div><div class="price-badge night"><strong><bdi>' + NIGHT_MAD + " " + esc(RT.UI[lang].mad) + "</bdi></strong><span>" + esc(t.nightLabel) + '</span></div></div><p class="premium-line">' + esc(t.premium) + "</p>";
+    h += '<div class="price-badges"><div class="price-badge"><strong><bdi>' + DAY_MAD + " " + esc(RT.UI[lang].mad) + '</bdi><small class="ht">' + esc(t.ht) + "</small></strong><span>" + esc(t.dayLabel) + '</span></div><div class="price-badge night"><strong><bdi>' + NIGHT_MAD + " " + esc(RT.UI[lang].mad) + '</bdi><small class="ht">' + esc(t.ht) + "</small></strong><span>" + esc(t.nightLabel) + '</span></div></div><p class="premium-line">' + esc(t.premium) + "</p>";
     h += '<form class="sheet form" novalidate>';
     h += '<div class="category"><p class="eyebrow">' + esc(t.arrivalSub) + "</p><h2>" + esc(t.arrival) + '</h2><div class="fields two">' +
       field("flight", t.flight, "text", ' placeholder="' + esc(t.flightPh) + '"' + FLIGHT_ATTR) +
-      '<div class="field"><span>' + esc(t.people) + '</span><div class="stepper big"><button type="button" data-people="-1" aria-label="' + esc(t.remove) + '"' + (state.people > 1 ? "" : " disabled") + '>−</button><output data-people-out aria-live="polite">' + state.people + '</output><button type="button" data-people="1" aria-label="' + esc(t.add) + '">+</button></div></div>' +
+      '<div class="field"><span>' + esc(t.people) + '</span><div class="stepper big"><button type="button" data-people="-1" aria-label="' + esc(t.remove) + '"' + (state.people > 1 ? "" : " disabled") + '>−</button><output data-people-out aria-live="polite">' + state.people + '</output><button type="button" data-people="1" aria-label="' + esc(t.add) + '"' + (state.people < MAX_PEOPLE ? "" : " disabled") + '>+</button></div><small class="field-hint">' + esc(t.peopleMax) + "</small></div>" +
       field("date", t.date, "date") + field("time", t.time, "time") + '</div><div class="fields' + (RT.stayToken() ? "" : " two") + '">' + field("name", t.name, "text", ' placeholder="' + esc(t.namePh) + '" autocomplete="name"') +
       (RT.stayToken() ? "" : field("phone", RT.UI[lang].phone, "tel", ' placeholder="' + esc(RT.UI[lang].phonePh) + '" autocomplete="tel" inputmode="tel"')) + "</div></div>";
     h += '<div class="category"><label class="switch-row"><span><strong>' + esc(t.round) + "</strong><small>" + esc(t.roundSub) + '</small></span><input type="checkbox" data-round' + (state.round ? " checked" : "") + '><i aria-hidden="true"></i></label>' +
@@ -106,7 +106,7 @@
     if (state.round) L.push("", "*Transfert retour*", "Numéro de vol : " + state.backFlight.trim().toUpperCase(), "Départ du riad : " + when(state.backDate, state.backTime));
     var l = legs(), parts = ["arrivée " + l[0] + " MAD"];
     if (state.round) parts.push("retour " + l[1] + " MAD");
-    L.push("", "Prix : " + parts.join(" + ") + (state.round ? " = " + (l[0] + l[1]) + " MAD" : "") + " (transfert privé, 200 MAD de 8h à 20h, 300 MAD de 20h à 8h)");
+    L.push("", "Prix : " + parts.join(" + ") + (state.round ? " = " + (l[0] + l[1]) + " MAD" : "") + " HT (transfert privé, 200 MAD HT de 8h à 20h, 300 MAD HT de 20h à 8h, jusqu'à 5 personnes)");
     if (lang !== "fr") L.push("Langue du client : " + LANG_FR[lang]);
     return L.join("\n");
   }
@@ -147,9 +147,10 @@
   root.addEventListener("click", function (ev) {
     var s = ev.target.closest && ev.target.closest("[data-people]");
     if (s) {
-      state.people = Math.max(1, Math.min(20, state.people + Number(s.getAttribute("data-people"))));
+      state.people = Math.max(1, Math.min(MAX_PEOPLE, state.people + Number(s.getAttribute("data-people"))));
       root.querySelector("[data-people-out]").textContent = state.people;
       root.querySelector('[data-people="-1"]').disabled = state.people <= 1;
+      root.querySelector('[data-people="1"]').disabled = state.people >= MAX_PEOPLE;
       return;
     }
     if (ev.target.closest && ev.target.closest("[data-send]")) {

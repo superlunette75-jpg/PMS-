@@ -28,7 +28,7 @@
   var T = {
     fr: {
       title: "Riad Kasbah La Moun | Guide de bienvenue",
-      checkin: ["Obligatoire avant votre arrivée", "Check-in en ligne", "Deux minutes pour remplir votre fiche client\u00a0: nous traitons votre réservation plus vite et votre suite est prête à votre arrivée.", "Faire mon check-in"], checkinDone: ["Check-in effectué", "Merci, votre fiche est bien reçue. Il ne reste qu'à organiser votre arrivée.", "Organiser mon transfert", "Modifier ma fiche"],
+      checkin: ["Obligatoire avant votre arrivée", "Check-in en ligne", "Une minute, une seule fiche par chambre\u00a0: nous traitons votre réservation plus vite et votre suite est prête à votre arrivée.", "Faire mon check-in"], checkinDone: ["Check-in effectué", "Merci, votre fiche est bien reçue. Il ne reste qu'à organiser votre arrivée.", "Organiser mon transfert", "Modifier ma fiche"],
       nav: ["Votre arrivée", "La table", "Spa", "Marrakech", "Réserver"],
       eyebrow: "Quartier royal de la Kasbah", h1: "Votre guide de bienvenue", sub: "Préparez votre venue, imaginez votre séjour.",
       features: ["8 suites seulement", "Quartier royal de la Kasbah", "Accès direct en voiture", "Piscine chauffée", "Petit-déjeuner jusqu'à midi"],
@@ -46,7 +46,7 @@
     },
     en: {
       title: "Riad Kasbah La Moun | Welcome guide",
-      checkin: ["Required before you arrive", "Online check-in", "Two minutes to fill in your guest form: we process your booking faster and your suite is ready when you arrive.", "Do my check-in"], checkinDone: ["Check-in complete", "Thank you, your form has been received. All that's left is to plan your arrival.", "Arrange my transfer", "Edit my form"],
+      checkin: ["Required before you arrive", "Online check-in", "One minute, one form per room: we process your booking faster and your suite is ready when you arrive.", "Do my check-in"], checkinDone: ["Check-in complete", "Thank you, your form has been received. All that's left is to plan your arrival.", "Arrange my transfer", "Edit my form"],
       nav: ["Your arrival", "Dining", "Spa", "Marrakech", "Book"],
       eyebrow: "Royal Kasbah quarter", h1: "Your welcome guide", sub: "Prepare your arrival, imagine your stay.",
       features: ["Only 8 suites", "Royal Kasbah quarter", "Direct car access", "Heated pool", "Breakfast until noon"],
@@ -64,7 +64,7 @@
     },
     es: {
       title: "Riad Kasbah La Moun | Guía de bienvenida",
-      checkin: ["Obligatorio antes de tu llegada", "Check-in online", "Dos minutos para rellenar tu ficha: tramitamos tu reserva más rápido y tu suite está lista a tu llegada.", "Hacer mi check-in"], checkinDone: ["Check-in completado", "Gracias, hemos recibido tu ficha. Solo queda organizar tu llegada.", "Organizar mi traslado", "Modificar mi ficha"],
+      checkin: ["Obligatorio antes de tu llegada", "Check-in online", "Un minuto, una sola ficha por habitación: tramitamos tu reserva más rápido y tu suite está lista a tu llegada.", "Hacer mi check-in"], checkinDone: ["Check-in completado", "Gracias, hemos recibido tu ficha. Solo queda organizar tu llegada.", "Organizar mi traslado", "Modificar mi ficha"],
       nav: ["Tu llegada", "La mesa", "Spa", "Marrakech", "Reservar"],
       eyebrow: "Barrio real de la Kasbah", h1: "Tu guía de bienvenida", sub: "Prepara tu llegada, imagina tu estancia.",
       features: ["Solo 8 suites", "Barrio real de la Kasbah", "Acceso directo en coche", "Piscina climatizada", "Desayuno hasta mediodía"],
@@ -82,7 +82,7 @@
     },
     de: {
       title: "Riad Kasbah La Moun | Willkommensguide",
-      checkin: ["Vor Ihrer Ankunft erforderlich", "Online-Check-in", "Zwei Minuten für Ihr Gästeformular: Wir bearbeiten Ihre Buchung schneller und Ihre Suite ist bei Ankunft bereit.", "Check-in starten"], checkinDone: ["Check-in erledigt", "Danke, Ihr Formular ist eingegangen. Jetzt nur noch Ihre Ankunft planen.", "Transfer organisieren", "Formular ändern"],
+      checkin: ["Vor Ihrer Ankunft erforderlich", "Online-Check-in", "Eine Minute, ein Formular pro Zimmer: Wir bearbeiten Ihre Buchung schneller und Ihre Suite ist bei Ankunft bereit.", "Check-in starten"], checkinDone: ["Check-in erledigt", "Danke, Ihr Formular ist eingegangen. Jetzt nur noch Ihre Ankunft planen.", "Transfer organisieren", "Formular ändern"],
       nav: ["Ihre Ankunft", "Küche", "Spa", "Marrakesch", "Buchen"],
       eyebrow: "Königliches Kasbah-Viertel", h1: "Ihr Willkommensguide", sub: "Bereiten Sie Ihre Ankunft vor, stellen Sie sich Ihren Aufenthalt vor.",
       features: ["Nur 8 Suiten", "Königliches Kasbah-Viertel", "Direkte Zufahrt mit dem Auto", "Beheizter Pool", "Frühstück bis mittags"],
@@ -100,7 +100,7 @@
     },
     ar: {
       title: "رياض قصبة لا مون | دليل الترحيب",
-      checkin: ["إلزامي قبل وصولكم", "تسجيل الوصول عبر الإنترنت", "دقيقتان لملء بطاقة الضيف: نعالج حجزكم بسرعة أكبر ويكون جناحكم جاهزاً عند وصولكم.", "سجّل وصولي"], checkinDone: ["تم تسجيل الوصول", "شكراً، استلمنا بطاقتكم. بقي فقط تنظيم وصولكم.", "نظّم نقلي", "تعديل بطاقتي"],
+      checkin: ["إلزامي قبل وصولكم", "تسجيل الوصول عبر الإنترنت", "دقيقة واحدة وبطاقة واحدة لكل غرفة: نعالج حجزكم بسرعة أكبر ويكون جناحكم جاهزاً عند وصولكم.", "سجّل وصولي"], checkinDone: ["تم تسجيل الوصول", "شكراً، استلمنا بطاقتكم. بقي فقط تنظيم وصولكم.", "نظّم نقلي", "تعديل بطاقتي"],
       nav: ["وصولكم", "المطعم", "السبا", "مراكش", "احجز"],
       eyebrow: "الحي الملكي بالقصبة", h1: "دليل الترحيب بكم", sub: "حضّروا لوصولكم وتخيّلوا إقامتكم.",
       features: ["8 أجنحة فقط", "الحي الملكي بالقصبة", "وصول مباشر بالسيارة", "مسبح مُدفأ", "فطور حتى الظهر"],

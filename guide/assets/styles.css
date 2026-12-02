@@ -612,3 +612,13 @@ body.modal-open{overflow:hidden}
 .pass-photo.busy{opacity:.6;pointer-events:none}
 .pass-pick{position:relative;cursor:pointer}
 .sr-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Check-in : champs obligatoires, photo du passeport, protection des données (retours de décembre 2026). */
+.req{color:#9a3b2c;font-weight:600}
+.req-legend{margin:0 0 14px;color:var(--slate);font-size:13px}
+.pass-label{flex-basis:100%;font-size:14px;color:var(--slate-deep)}
+.privacy{margin-top:12px;font-size:13px;line-height:1.55;color:var(--slate)}
+.privacy summary{cursor:pointer;color:var(--slate-deep);text-decoration:underline;text-underline-offset:3px}
+.privacy p{margin:8px 0 0}
+.field-hint{color:var(--slate);font-size:13px;line-height:1.4}
+.price-badge .ht{display:block;margin-top:2px;font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
