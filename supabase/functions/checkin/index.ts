@@ -1,7 +1,8 @@
 // POST /checkin : fiche client du guide -> guests + stays, passeports des adultes, copie vers la Google Sheet, alerte réception.
 // Corps : { guest: {...champs du formulaire..., adults, children, travellers: [{first, last, passport, photo: "data:image/jpeg;base64,..."}]},
 //           sheet: {...clés françaises pour la feuille...}, stayToken?: uuid }
-// Les photos de passeport vont dans le stockage privé « passports » (lecture : réception et gérants).
+// Les photos de passeport sont facultatives (le guide ne les demande plus depuis le 02/12/2026) ; si elles sont envoyées,
+// elles vont dans le stockage privé « passports » (lecture : réception et gérants).
 // Réponse : { ok, stayToken }
 import { json, error, preflight, readJson, str, int, isDate, isTime, phoneE164 } from "../_shared/http.ts";
 import { serviceClient, setting, type Db } from "../_shared/supabase.ts";
@@ -19,7 +20,7 @@ function readTravellers(raw: unknown, adults: number, first: string, last: strin
     const row = { first: i === 0 ? first : str(t.first, 80), last: i === 0 ? last : str(t.last, 80), passport: str(t.passport, 30).toUpperCase().replace(/\s+/g, ""), photo: str(t.photo, 7_000_000) };
     if (!row.first || !row.last) return `Nom manquant pour le voyageur ${i + 1}.`;
     if (!/^[A-Z0-9<-]{5,20}$/.test(row.passport)) return `Numéro de passeport invalide pour le voyageur ${i + 1}.`;
-    if (!/^data:image\/(jpeg|png);base64,/.test(row.photo)) return `Photo du passeport manquante pour le voyageur ${i + 1}.`;
+    if (row.photo && !/^data:image\/(jpeg|png);base64,/.test(row.photo)) row.photo = "";   // photo facultative
     out.push(row);
   }
   return out;
@@ -28,7 +29,8 @@ function readTravellers(raw: unknown, adults: number, first: string, last: strin
 async function storePhotos(db: Db, stayId: string, list: Traveller[]) {
   const saved = [];
   for (let i = 0; i < list.length; i++) {
-    const t = list[i], m = t.photo.match(/^data:image\/(jpeg|png);base64,(.+)$/)!;
+    const t = list[i], m = t.photo.match(/^data:image\/(jpeg|png);base64,(.+)$/);
+    if (!m) { saved.push({ first: t.first, last: t.last, passport: t.passport }); continue; }
     const bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
     if (bytes.length > MAX_PHOTO) throw new Error("photo trop lourde");
     const path = `${stayId}/${i + 1}-${crypto.randomUUID().slice(0, 8)}.${m[1] === "png" ? "png" : "jpg"}`;

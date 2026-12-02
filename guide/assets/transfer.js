@@ -14,7 +14,7 @@
       price: "par trajet", priceTbc: "Tarif confirmé par l'équipe sur WhatsApp", arrival: "Transfert arrivée", arrivalSub: "Aéroport vers le riad",
       name: "Nom du client", namePh: "Nom et prénom", people: "Nombre de personnes (5 max.)", peopleMax: "Même prix jusqu'à 5 personnes. Au-delà, écrivez-nous.", ht: "HT", flight: "Numéro de vol", flightPh: "Ex. AT 800", date: "Date d'arrivée", time: "Heure d'arrivée",
       round: "Aller-retour", roundSub: "Ajouter le transfert retour vers l'aéroport", back: "Transfert retour", backSub: "Riad vers l'aéroport",
-      backFlight: "Numéro de vol retour", backDate: "Date de départ", backTime: "Heure de départ du riad",
+      backFlight: "Numéro de vol retour (facultatif)", backDate: "Date de départ", backTime: "Heure de départ du riad",
       trips: ["1 trajet", "2 trajets"], total: "Total", send: "Envoyer sur WhatsApp", missing: "À compléter : ", confirm: "L'équipe confirme votre transfert et son tarif sur WhatsApp.", add: "Ajouter", remove: "Retirer" },
     en: { title: "Riad Kasbah La Moun | Transfer", header: "Private transfer", eyebrow: "Marrakech Menara Airport • Private", h1: "Your arrival", intro: "A private driver meets you at the airport and drives you to the Kasbah.",
       sentTitle: "Request sent", sentText: "The team confirms your transfer on WhatsApp. And for the rest of your stay?", finish: "Done",
@@ -22,7 +22,7 @@
       price: "per trip", priceTbc: "Price confirmed by the team on WhatsApp", arrival: "Arrival transfer", arrivalSub: "Airport to the riad",
       name: "Guest name", namePh: "First and last name", people: "Number of people (max. 5)", peopleMax: "Same price up to 5 people. For more, write to us.", ht: "excl. tax", flight: "Flight number", flightPh: "e.g. AT 800", date: "Arrival date", time: "Arrival time",
       round: "Round trip", roundSub: "Add the return transfer to the airport", back: "Return transfer", backSub: "Riad to the airport",
-      backFlight: "Return flight number", backDate: "Departure date", backTime: "Pick-up time at the riad",
+      backFlight: "Return flight number (optional)", backDate: "Departure date", backTime: "Pick-up time at the riad",
       trips: ["1 trip", "2 trips"], total: "Total", send: "Send on WhatsApp", missing: "Please fill in: ", confirm: "The team confirms your transfer and its price on WhatsApp.", add: "Add", remove: "Remove" },
     es: { title: "Riad Kasbah La Moun | Traslado", header: "Traslado privado", eyebrow: "Aeropuerto Marrakech-Menara • Privado", h1: "Tu llegada", intro: "Un chófer privado te espera en el aeropuerto y te lleva hasta la Kasbah.",
       sentTitle: "Solicitud enviada", sentText: "El equipo te confirma el traslado por WhatsApp. ¿Y para el resto de tu estancia?", finish: "Terminar",
@@ -30,7 +30,7 @@
       price: "por trayecto", priceTbc: "Precio confirmado por el equipo por WhatsApp", arrival: "Traslado de llegada", arrivalSub: "Del aeropuerto al riad",
       name: "Nombre del cliente", namePh: "Nombre y apellido", people: "Número de personas (máx. 5)", peopleMax: "Mismo precio hasta 5 personas. Para más, escríbenos.", ht: "sin impuestos", flight: "Número de vuelo", flightPh: "Ej. AT 800", date: "Fecha de llegada", time: "Hora de llegada",
       round: "Ida y vuelta", roundSub: "Añadir el traslado de regreso al aeropuerto", back: "Traslado de regreso", backSub: "Del riad al aeropuerto",
-      backFlight: "Número de vuelo de regreso", backDate: "Fecha de salida", backTime: "Hora de salida del riad",
+      backFlight: "Número de vuelo de regreso (opcional)", backDate: "Fecha de salida", backTime: "Hora de salida del riad",
       trips: ["1 trayecto", "2 trayectos"], total: "Total", send: "Enviar por WhatsApp", missing: "Completa: ", confirm: "El equipo confirma tu traslado y su precio por WhatsApp.", add: "Añadir", remove: "Quitar" },
     de: { title: "Riad Kasbah La Moun | Transfer", header: "Privater Transfer", eyebrow: "Flughafen Marrakesch-Menara • Privat", h1: "Ihre Ankunft", intro: "Ein privater Fahrer erwartet Sie am Flughafen und bringt Sie zur Kasbah.",
       sentTitle: "Anfrage gesendet", sentText: "Das Team bestätigt Ihren Transfer per WhatsApp. Und für den Rest Ihres Aufenthalts?", finish: "Fertig",
@@ -38,7 +38,7 @@
       price: "pro Fahrt", priceTbc: "Preis wird vom Team per WhatsApp bestätigt", arrival: "Ankunftstransfer", arrivalSub: "Flughafen zum Riad",
       name: "Name des Gastes", namePh: "Vor- und Nachname", people: "Anzahl Personen (max. 5)", peopleMax: "Gleicher Preis bis 5 Personen. Für mehr schreiben Sie uns.", ht: "zzgl. Steuern", flight: "Flugnummer", flightPh: "z. B. AT 800", date: "Ankunftsdatum", time: "Ankunftszeit",
       round: "Hin und zurück", roundSub: "Rücktransfer zum Flughafen hinzufügen", back: "Rücktransfer", backSub: "Riad zum Flughafen",
-      backFlight: "Flugnummer Rückflug", backDate: "Abreisedatum", backTime: "Abfahrtszeit am Riad",
+      backFlight: "Flugnummer Rückflug (optional)", backDate: "Abreisedatum", backTime: "Abfahrtszeit am Riad",
       trips: ["1 Fahrt", "2 Fahrten"], total: "Gesamt", send: "Per WhatsApp senden", missing: "Bitte ausfüllen: ", confirm: "Das Team bestätigt Transfer und Preis per WhatsApp.", add: "Hinzufügen", remove: "Entfernen" },
     ar: { title: "رياض قصبة لا مون | النقل", header: "نقل خاص", eyebrow: "مطار مراكش المنارة • خاص", h1: "وصولكم", intro: "سائق خاص في انتظاركم بالمطار لإيصالكم إلى القصبة.",
       sentTitle: "تم إرسال الطلب", sentText: "يؤكد الفريق نقلكم عبر واتساب. وماذا عن بقية إقامتكم؟", finish: "إنهاء",
@@ -46,7 +46,7 @@
       price: "للرحلة", priceTbc: "يؤكد الفريق السعر عبر واتساب", arrival: "نقل الوصول", arrivalSub: "من المطار إلى الرياض",
       name: "اسم الضيف", namePh: "الاسم الكامل", people: "عدد الأشخاص (5 كحد أقصى)", peopleMax: "نفس السعر حتى 5 أشخاص. لأكثر من ذلك، راسلونا.", ht: "قبل الضرائب", flight: "رقم الرحلة الجوية", flightPh: "مثال: AT 800", date: "تاريخ الوصول", time: "وقت الوصول",
       round: "ذهاب وإياب", roundSub: "إضافة نقل العودة إلى المطار", back: "نقل العودة", backSub: "من الرياض إلى المطار",
-      backFlight: "رقم رحلة العودة", backDate: "تاريخ المغادرة", backTime: "وقت المغادرة من الرياض",
+      backFlight: "رقم رحلة العودة (اختياري)", backDate: "تاريخ المغادرة", backTime: "وقت المغادرة من الرياض",
       trips: ["رحلة واحدة", "رحلتان"], total: "المجموع", send: "إرسال عبر واتساب", missing: "يرجى إكمال: ", confirm: "يؤكد الفريق النقل وسعره عبر واتساب.", add: "إضافة", remove: "حذف" }
   };
   var LANG_FR = { fr: "français", en: "anglais", es: "espagnol", de: "allemand", ar: "arabe" };
@@ -103,7 +103,7 @@
     var L = ["Bonjour, je souhaite réserver un transfert privé avec le Riad Kasbah La Moun.", "", "*Transfert arrivée*",
       "Numéro de vol : " + state.flight.trim().toUpperCase(), "Arrivée : " + when(state.date, state.time),
       "Nombre de personnes : " + state.people, "Nom : " + state.name.trim()];
-    if (state.round) L.push("", "*Transfert retour*", "Numéro de vol : " + state.backFlight.trim().toUpperCase(), "Départ du riad : " + when(state.backDate, state.backTime));
+    if (state.round) L.push("", "*Transfert retour*", "Numéro de vol : " + (state.backFlight.trim().toUpperCase() || "non précisé"), "Départ du riad : " + when(state.backDate, state.backTime));
     var l = legs(), parts = ["arrivée " + l[0] + " MAD"];
     if (state.round) parts.push("retour " + l[1] + " MAD");
     L.push("", "Prix : " + parts.join(" + ") + (state.round ? " = " + (l[0] + l[1]) + " MAD" : "") + " HT (transfert privé, 200 MAD HT de 8h à 20h, 300 MAD HT de 20h à 8h, jusqu'à 5 personnes)");
@@ -118,7 +118,7 @@
     if (!state.time) m.push(t.time);
     if (!state.name.trim()) m.push(t.name);
     if (RT.API.base && !RT.stayToken() && !state.phone.trim()) m.push(ui.phone);
-    if (state.round) { if (!state.backFlight.trim()) m.push(t.backFlight); if (!state.backDate) m.push(t.backDate); if (!state.backTime) m.push(t.backTime); }
+    if (state.round) { if (!state.backDate) m.push(t.backDate); if (!state.backTime) m.push(t.backTime); }   // numéro du vol retour facultatif
     return m;
   }
 
