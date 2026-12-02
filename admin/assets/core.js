@@ -14,7 +14,7 @@
   LM.KIND = { transfer: "Transfert", spa: "Spa", dinner: "Dîner", concierge: "Conciergerie", block: "Fermeture" };
   LM.COLOR = { transfer: "#2f6f7a", spa: "#6b5a9e", dinner: "#a07a1c", concierge: "#3f7d4a", block: "#9a9e9b" };
   LM.STATUS = { pending: "En attente", confirmed: "Confirmé", declined: "Refusé", cancelled: "Annulé", done: "Terminé" };
-  LM.ROLE = { reception: "Réception", driver: "Chauffeur", spa: "Spa", kitchen: "Cuisine", guide: "Guide", housekeeping: "Ménage" };
+  LM.ROLE = { reception: "Réception", driver: "Chauffeur", spa: "Spa", kitchen: "Cuisine", guide: "Guide", housekeeping: "Ménage", agent: "Agent polyvalent" };
   LM.ACCESS = { manager: "Gérant", reception: "Réception", own: "Métier (son planning)" };
   LM.ACCESS_HELP = { manager: "voit tout, y compris le tableau de bord et les chiffres", reception: "agenda, demandes et clients, sans les chiffres", own: "seulement son planning et ses créneaux" };
 

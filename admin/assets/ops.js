@@ -243,7 +243,7 @@
   function jobPanel(j) { LM.openPanel(jobCard(j)); }
 
   LM.view("planning", function () {
-    var from = LM.today(), until = LM.addDays(from, 14), hk = LM.me.role === "housekeeping";
+    var from = LM.today(), until = LM.addDays(from, 14), hk = LM.me.role === "housekeeping" || LM.me.role === "agent";
     function draw() {
       var reqs = [sb.rpc("my_jobs", { p_from: new Date(from + "T00:00:00Z").toISOString(), p_to: new Date(until + "T00:00:00Z").toISOString() })];
       if (hk) reqs.push(sb.rpc("house_board", { p_date: from }), sb.rpc("house_board", { p_date: LM.addDays(from, 1) }));
@@ -384,7 +384,7 @@
   LM.view("aide", function () {
     var bot = LM.cache.settings.telegram_bot_username || "KasbahLaMounbot";
     app.innerHTML = head("Comment ça marche") +
-      '<div class="card"><h2>Qui voit quoi</h2><ul><li><b>Gérant</b> : tout, dont le <b>Tableau de bord</b> (chiffres Little Hotel) et la gestion de l\'équipe.</li><li><b>Réception</b> : Aujourd\'hui, Agenda, Demandes, Clients. Pas les chiffres.</li><li><b>Métier</b> (chauffeur, spa, cuisine, guide, ménage) : seulement <b>Mon planning</b> et ses créneaux dans l\'agenda. Le ménage voit aussi les suites à préparer et à refaire.</li></ul><p class="small muted">Le niveau d\'accès se choisit dans Réglages > Équipe. La base de données applique ces règles : un compte métier ne peut pas lire les autres données, même en bricolant.</p></div>' +
+      '<div class="card"><h2>Qui voit quoi</h2><ul><li><b>Gérant</b> : tout, dont le <b>Tableau de bord</b> (chiffres Little Hotel) et la gestion de l\'équipe.</li><li><b>Réception</b> : Aujourd\'hui, Agenda, Demandes, Clients. Pas les chiffres.</li><li><b>Métier</b> (chauffeur, spa, cuisine, guide, ménage, agent polyvalent) : seulement <b>Mon planning</b> et ses créneaux dans l\'agenda. Le ménage et les agents voient aussi les arrivées, les départs et les suites occupées (sans téléphone ni montant).</li></ul><p class="small muted">Le niveau d\'accès se choisit dans Réglages > Équipe. La base de données applique ces règles : un compte métier ne peut pas lire les autres données, même en bricolant.</p></div>' +
       '<div class="card"><h2>Le client</h2><p>Il ouvre le guide de bienvenue, fait son check-in (obligatoire), puis réserve transfert, spa, dîner ou guide. Pour le spa, il ne voit que les créneaux libres. Il suit le statut dans « Mon séjour ».</p></div>' +
       '<div class="card"><h2>L\'équipe</h2><p>Chaque demande arrive <b>sur Telegram</b> (bot @' + esc(bot) + ') et en <b>notification</b> sur le téléphone de la personne concernée et de la réception, avec le numéro WhatsApp du client. Accepter ou refuser, depuis Telegram ou l\'appli : tout se met à jour partout. La réception peut <b>attribuer</b> une demande à quelqu\'un depuis l\'agenda.</p></div>' +
       '<div class="card"><h2>Installer l\'appli</h2><p><b>iPhone</b> : ouvrir le lien dans Safari, bouton Partager, puis « Sur l\'écran d\'accueil ». Les notifications ne marchent qu\'une fois l\'appli installée (iOS 16.4 ou plus).<br><b>Android et ordinateur</b> : bouton « Installer l\'appli » (menu Plus, ou en bas de la barre latérale).<br>Ensuite : « Activer les notifications ».</p></div>' +
