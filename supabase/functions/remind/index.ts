@@ -1,13 +1,15 @@
 // Rappels (appelée par pg_cron toutes les 15 min, en-tête x-cron-secret = CRON_SECRET) :
 //  - à chaque membre, en privé, N minutes avant chacun de ses créneaux (reminder_before_min) ;
 //  - le soir (reminder_eve_hour), à chaque membre son programme de demain, et au groupe le récapitulatif
-//    de demain (arrivées, départs, transferts, spa, dîners, guides).
+//    de demain (arrivées, départs, transferts, spa, dîners, guides) ;
+//  - le matin (hk_list_hour, 8 h) : tâches de ménage du jour calculées et réparties, puis à chaque femme de chambre sa liste.
 import { json, error } from "../_shared/http.ts";
 import { serviceClient, settingsMap, Db } from "../_shared/supabase.ts";
 import { send, esc } from "../_shared/telegram.ts";
 import { KIND_EMOJI, KIND_LABEL } from "../_shared/notify.ts";
 import { pushTo } from "../_shared/push.ts";
 import { zonedToUtc, addMin, fmtTime, localDate, localHour, frDate } from "../_shared/time.ts";
+import { generate, morningLists } from "../_shared/house.ts";
 
 function line(e: any, tz: string): string {
   const g = e.orders?.guests; const name = g ? [g.first_name, g.last_name].filter(Boolean).join(" ") : "";
@@ -83,6 +85,12 @@ Deno.serve(async (req) => {
   const db = serviceClient(); const s = await settingsMap(db); const tz = s.timezone || "Africa/Casablanca";
   const force = new URL(req.url).searchParams.get("force"); // force=evening pour tester le récapitulatif
   const out: Record<string, number> = { soon: await soon(db, tz, Number(s.reminder_before_min) || 60) };
+  const hour = localHour(new Date(), tz);
+  if (force === "house" || hour === (Number(s.hk_list_hour) || 8)) {
+    const day = localDate(new Date(), tz);
+    out.house = (await generate(db, day, s)).total;
+    out.houseLists = await morningLists(db, day);
+  } else if (hour >= 5 && hour < 22) await generate(db, localDate(new Date(), tz), s);   // réservations du jour : tâches à jour
   if (force === "evening" || localHour(new Date(), tz) === (Number(s.reminder_eve_hour) || 20)) out.evening = await evening(db, tz, s);
   return json({ ok: true, ...out });
 });

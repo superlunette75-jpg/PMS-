@@ -21,6 +21,7 @@
   /* ---------- Icônes ---------- */
   var P = {
     jour: '<path d="M12 3v2M12 19v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M3 12h2M19 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>',
+    menage: '<path d="M14 3l-3.5 9M8 12h7l2 9H6z"/><path d="M9.5 16.5v4M12.5 16.5v4"/>',
     planning: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     agenda: '<rect x="4" y="5.5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
     demandes: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
@@ -46,6 +47,7 @@
   var ALL = ["manager", "reception", "own"], OFFICE = ["manager", "reception"];
   LM.VIEWS = [
     { id: "jour", label: "Aujourd'hui", acc: OFFICE },
+    { id: "menage", label: "Ménage", acc: ALL, roles: ["housekeeping", "agent"] },
     { id: "planning", label: "Mon planning", short: "Planning", acc: ["own"] },
     { id: "agenda", label: "Agenda", acc: ALL },
     { id: "demandes", label: "Demandes", acc: OFFICE, badge: true },
@@ -55,12 +57,19 @@
     { id: "aide", label: "Aide", acc: ALL },
     { id: "plus", label: "Plus", acc: ALL, phoneOnly: true }
   ];
-  var TABS = { manager: ["jour", "agenda", "demandes", "stats", "plus"], reception: ["jour", "agenda", "demandes", "clients", "plus"], own: ["planning", "agenda", "plus"] };
+  var TABS = { manager: ["jour", "agenda", "demandes", "stats", "plus"], reception: ["jour", "menage", "agenda", "demandes", "plus"], own: ["planning", "agenda", "plus"], house: ["menage", "agenda", "plus"] };
   LM.access = function () { return (LM.me && LM.me.access) || "own"; };
+  /* Femmes de chambre et agents polyvalents : l'écran Ménage d'abord. */
+  LM.isHouse = function () { return !!LM.me && (LM.me.role === "housekeeping" || LM.me.role === "agent"); };
+  LM.tabs = function () { return LM.access() === "own" && LM.isHouse() ? TABS.house : TABS[LM.access()]; };
   LM.isOffice = function () { return LM.access() === "manager" || LM.access() === "reception"; };
   LM.isManager = function () { return LM.access() === "manager"; };
-  LM.can = function (id) { var v = LM.VIEWS.find(function (x) { return x.id === id; }); return !!v && v.acc.indexOf(LM.access()) >= 0; };
-  LM.home = function () { return LM.isOffice() ? "jour" : "planning"; };
+  LM.can = function (id) {
+    var v = LM.VIEWS.find(function (x) { return x.id === id; });
+    if (!v || v.acc.indexOf(LM.access()) < 0) return false;
+    return !v.roles || LM.isOffice() || v.roles.indexOf(LM.me && LM.me.role) >= 0;
+  };
+  LM.home = function () { return LM.isOffice() ? "jour" : LM.isHouse() ? "menage" : "planning"; };
   LM.view = function (id, fn) { LM.views[id] = fn; };
 
   /* ---------- Outils ---------- */
@@ -166,14 +175,14 @@
   function link(v, tab) { return '<a href="#' + v.id + '" data-view="' + v.id + '">' + LM.icon(v.id) + "<span>" + LM.esc(tab && v.short ? v.short : v.label) + "</span>" + (v.badge ? '<b class="badge" data-badge hidden></b>' : "") + "</a>"; }
   function buildNav() {
     var acc = LM.access();
-    $("sideNav").innerHTML = LM.VIEWS.filter(function (v) { return !v.phoneOnly && v.acc.indexOf(acc) >= 0; }).map(function (v) { return link(v); }).join("");
+    $("sideNav").innerHTML = LM.VIEWS.filter(function (v) { return !v.phoneOnly && LM.can(v.id); }).map(function (v) { return link(v); }).join("");
     $("sideFoot").innerHTML = '<div class="who"><b>' + LM.esc(LM.me.name) + "</b>" + LM.esc(LM.ACCESS[acc] || "") + "</div>" +
       '<button type="button" class="act" data-install hidden>' + LM.icon("install") + "<span>Installer l'appli</span></button>" +
       '<button type="button" class="act" data-notif hidden>' + LM.icon("bell") + "<span>Activer les notifications</span></button>" +
       '<button type="button" class="act" data-pwd>' + LM.icon("key") + "<span>Mot de passe</span></button>" +
       '<button type="button" class="act" data-logout>' + LM.icon("logout") + "<span>Se déconnecter</span></button>";
-    tabs.innerHTML = TABS[acc].map(function (id) { return link(LM.VIEWS.find(function (v) { return v.id === id; }), true); }).join("");
-    tabs.style.setProperty("--n", TABS[acc].length);
+    tabs.innerHTML = LM.tabs().map(function (id) { return link(LM.VIEWS.find(function (v) { return v.id === id; }), true); }).join("");
+    tabs.style.setProperty("--n", LM.tabs().length);
   }
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-pwd],[data-logout],[data-install],[data-notif]"); if (!t) return;
@@ -194,7 +203,7 @@
     $("appTitle").textContent = meta ? meta.label : "La Moun";
     document.title = (meta ? meta.label + " · " : "") + "La Moun Équipe";
     document.querySelectorAll("#sideNav a, #tabs a").forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-view") === v); });
-    if (TABS[LM.access()].indexOf(v) < 0) { var p = tabs.querySelector('[data-view="plus"]'); if (p) p.classList.add("on"); }
+    if (LM.tabs().indexOf(v) < 0) { var p = tabs.querySelector('[data-view="plus"]'); if (p) p.classList.add("on"); }
     window.scrollTo(0, 0);
     LM.cal = null; LM.refresh = null;
     try { LM.views[v](); } catch (err) { LM.fail(err); }
