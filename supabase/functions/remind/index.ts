@@ -10,6 +10,7 @@ import { KIND_EMOJI, KIND_LABEL } from "../_shared/notify.ts";
 import { pushTo } from "../_shared/push.ts";
 import { zonedToUtc, addMin, fmtTime, localDate, localHour, frDate } from "../_shared/time.ts";
 import { generate, morningLists } from "../_shared/house.ts";
+import { dayMoves, movesHtml } from "../_shared/daybook.ts";
 
 function line(e: any, tz: string): string {
   const g = e.orders?.guests; const name = g ? [g.first_name, g.last_name].filter(Boolean).join(" ") : "";
@@ -37,6 +38,14 @@ async function soon(db: Db, tz: string, beforeMin: number) {
   return sent;
 }
 
+/* Récapitulatif de demain pour le groupe : arrivées et départs lus dans les réservations du PMS (Octorate),
+   avec l'état du check-in en ligne, puis les prestations. */
+async function digestText(db: Db, tz: string, s: Record<string, string>, tomorrow: string, events: any[]) {
+  const L = [`📋 <b>Demain ${frDate(tomorrow)}</b>\n`, movesHtml(await dayMoves(db, tomorrow), Number(s.rooms_total) || 8)];
+  L.push(`\n<b>Programme (${events.length})</b>` + (events.length ? events.map((e) => "\n" + line(e, tz)).join("") : "\n—"));
+  return L.join("\n");
+}
+
 async function evening(db: Db, tz: string, s: Record<string, string>) {
   const now = new Date(); const tomorrow = localDate(addMin(now, 24 * 60), tz);
   const start = zonedToUtc(tomorrow, "00:00", tz), end = addMin(start, 24 * 60);
@@ -62,14 +71,7 @@ async function evening(db: Db, tz: string, s: Record<string, string>) {
     const key = "digest:" + tomorrow;
     const { data: dup } = await db.from("notifications").select("id").eq("kind", key).maybeSingle();
     if (!dup) {
-      const { data: arr } = await db.from("stays").select("suite, people, transfer_wish, guests(first_name, last_name)").eq("arrival", tomorrow);
-      const { data: dep } = await db.from("stays").select("suite, checkout_time, guests(first_name, last_name)").eq("departure", tomorrow);
-      const nm = (x: any) => [x.guests?.first_name, x.guests?.last_name].filter(Boolean).join(" ");
-      const L = [`📋 <b>Demain ${frDate(tomorrow)}</b>`];
-      L.push(`\n<b>Arrivées (${arr?.length || 0})</b>` + (arr || []).map((a: any) => `\n🔑 ${esc(nm(a))} · ${a.people} pers.${a.suite ? " · Suite " + esc(a.suite) : ""}${a.transfer_wish === "yes" ? " · transfert souhaité" : ""}`).join(""));
-      L.push(`\n<b>Départs (${dep?.length || 0})</b>` + (dep || []).map((d: any) => `\n🚪 ${esc(nm(d))}${d.suite ? " · Suite " + esc(d.suite) : ""}${d.checkout_time ? " · " + String(d.checkout_time).slice(0, 5) : ""}`).join(""));
-      L.push(`\n<b>Programme (${events?.length || 0})</b>` + (events || []).map((e) => "\n" + line(e, tz)).join(""));
-      const m = await send(s.telegram_group_id, L.join("\n"));
+      const m = await send(s.telegram_group_id, await digestText(db, tz, s, tomorrow, events || []));
       await db.from("notifications").insert({ chat_id: s.telegram_group_id, message_id: m?.message_id || null, kind: key });
       sent++;
     }
@@ -83,7 +85,13 @@ Deno.serve(async (req) => {
   const okSecret = (secret && req.headers.get("x-cron-secret") === secret) || (auth === "Bearer " + Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
   if (!okSecret) return error("auth", "Non autorisé", 401);
   const db = serviceClient(); const s = await settingsMap(db); const tz = s.timezone || "Africa/Casablanca";
-  const force = new URL(req.url).searchParams.get("force"); // force=evening pour tester le récapitulatif
+  const force = new URL(req.url).searchParams.get("force"); // force=evening pour tester le récapitulatif ; force=preview : le texte, sans rien envoyer
+  if (force === "preview") {
+    const now = new Date(), tomorrow = localDate(addMin(now, 24 * 60), tz), start = zonedToUtc(tomorrow, "00:00", tz);
+    const { data: events } = await db.from("events").select("id, title, starts_at, status, staff_id, kind, orders(kind, guests(first_name, last_name, phone_e164), stays(suite))")
+      .gte("starts_at", start.toISOString()).lt("starts_at", addMin(start, 24 * 60).toISOString()).in("status", ["pending", "confirmed"]).order("starts_at");
+    return json({ ok: true, preview: await digestText(db, tz, s, tomorrow, events || []) });
+  }
   const out: Record<string, number> = { soon: await soon(db, tz, Number(s.reminder_before_min) || 60) };
   const hour = localHour(new Date(), tz);
   if (force === "house" || hour === (Number(s.hk_list_hour) || 8)) {

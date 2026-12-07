@@ -5,6 +5,7 @@ import { serviceClient, settingsMap, Db } from "../_shared/supabase.ts";
 import { send, answer, esc } from "../_shared/telegram.ts";
 import { applyDecision, STATUS_LABEL } from "../_shared/notify.ts";
 import { fmtTime, localDate, zonedToUtc, addMin, frDate } from "../_shared/time.ts";
+import { dayMoves, movesHtml } from "../_shared/daybook.ts";
 
 const ACTION: Record<string, { to: string; from: string[]; label: string }> = {
   ok: { to: "confirmed", from: ["pending"], label: "Accepté ✅" },
@@ -25,7 +26,13 @@ async function agenda(db: Db, staff: any, tz: string): Promise<string> {
     .gte("starts_at", start.toISOString()).lt("starts_at", end.toISOString()).in("status", ["pending", "confirmed"]).order("starts_at");
   if (staff.role !== "reception") q = q.eq("staff_id", staff.id);
   const { data } = await q;
-  if (!data?.length) return "Rien au programme aujourd'hui ni demain.";
+  // Réception et gérants : arrivées, départs et suites occupées (réservations du PMS), aujourd'hui et demain.
+  let moves = "";
+  if (staff.role === "reception" || staff.access === "manager" || staff.access === "reception") {
+    const tomorrow = localDate(addMin(start, 36 * 60), tz);
+    for (const d of [today, tomorrow]) moves += `<b>${d === today ? "Aujourd'hui" : "Demain"} (${frDate(d)})</b>\n` + movesHtml(await dayMoves(db, d)) + "\n\n";
+  }
+  if (!data?.length) return moves + "Aucune prestation (transfert, spa, dîner…) aujourd'hui ni demain.";
   const byDay: Record<string, string[]> = {};
   for (const e of data) {
     const day = localDate(new Date(e.starts_at), tz);
@@ -33,7 +40,7 @@ async function agenda(db: Db, staff: any, tz: string): Promise<string> {
     const suite = (e as any).orders?.stays?.suite;
     (byDay[day] ||= []).push(`${fmtTime(new Date(e.starts_at), tz)} ${esc(e.title)}${name ? " · " + esc(name) : ""}${suite ? " · Suite " + esc(suite) : ""}${e.status === "pending" ? " ⏳" : ""}`);
   }
-  return Object.keys(byDay).sort().map((d) => `<b>${d === today ? "Aujourd'hui" : "Demain"} (${frDate(d)})</b>\n` + byDay[d].join("\n")).join("\n\n");
+  return moves + (moves ? "<b>Prestations</b>\n" : "") + Object.keys(byDay).sort().map((d) => `<b>${d === today ? "Aujourd'hui" : "Demain"} (${frDate(d)})</b>\n` + byDay[d].join("\n")).join("\n\n");
 }
 
 Deno.serve(async (req) => {
