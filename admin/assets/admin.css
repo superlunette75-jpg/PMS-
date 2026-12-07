@@ -276,3 +276,17 @@ table.ct tfoot td{font-weight:500;border-top:1px solid var(--line-strong);border
 .sheet .muted{color:#646b6e}
 #ctExp .row{flex-wrap:nowrap;gap:10px}#ctExp label.f{flex:1;min-width:0}
 #ctExp input:not([type=checkbox]),#ctExp select{width:100%}
+
+/* ---------- Lingerie et stock (stock.js) ---------- */
+.st-alert{border-left:5px solid #d9b44a}
+.st-table tr.st-low td{background:var(--no-bg)}
+.st-qty{display:grid;gap:8px;margin:8px 0 14px}
+.st-qty label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+.st-qty label span{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+.st-qty label small{font-size:12px}
+.st-qty input{width:92px;flex:none;height:44px;font-size:18px;text-align:center;border:1px solid var(--line-strong);border-radius:var(--radius);background:#fff}
+.st-list{list-style:none;margin:6px 0 0;padding:0}
+.st-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--line)}
+.st-list li.st-low{background:var(--no-bg);border-radius:6px}
+.st-n{display:flex;flex-direction:column;align-items:flex-end;flex:none;text-align:right}
+.st-n b{font-size:22px;line-height:1}.st-n small{font-size:12px;color:var(--muted)}.st-n .pill{margin:4px 0 0}

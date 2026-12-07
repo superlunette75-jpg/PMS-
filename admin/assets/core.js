@@ -22,6 +22,7 @@
   var P = {
     jour: '<path d="M12 3v2M12 19v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M3 12h2M19 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>',
     menage: '<path d="M14 3l-3.5 9M8 12h7l2 9H6z"/><path d="M9.5 16.5v4M12.5 16.5v4"/>',
+    stock: '<path d="M4 8l8-4 8 4v10l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v10"/>',
     planning: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     agenda: '<rect x="4" y="5.5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
     demandes: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
@@ -49,6 +50,7 @@
   LM.VIEWS = [
     { id: "jour", label: "Aujourd'hui", acc: OFFICE },
     { id: "menage", label: "Ménage", acc: ALL, roles: ["housekeeping", "agent"] },
+    { id: "stock", label: "Lingerie et stock", short: "Stock", acc: ALL, roles: ["housekeeping", "agent"] },
     { id: "planning", label: "Mon planning", short: "Planning", acc: ["own"] },
     { id: "agenda", label: "Agenda", acc: ALL },
     { id: "demandes", label: "Demandes", acc: OFFICE, badge: true },

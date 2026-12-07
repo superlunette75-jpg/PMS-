@@ -43,6 +43,18 @@ async function soon(db: Db, tz: string, beforeMin: number) {
 async function digestText(db: Db, tz: string, s: Record<string, string>, tomorrow: string, events: any[]) {
   const L = [`📋 <b>Demain ${frDate(tomorrow)}</b>\n`, movesHtml(await dayMoves(db, tomorrow), Number(s.rooms_total) || 8)];
   L.push(`\n<b>Programme (${events.length})</b>` + (events.length ? events.map((e) => "\n" + line(e, tz)).join("") : "\n—"));
+  // Lingerie et stock : articles sous le seuil, linge chez la blanchisserie, pièces manquantes des 7 derniers jours.
+  const { data: lv } = await db.rpc("stock_levels");
+  const low = (lv || []).filter((i: any) => i.counted_at && i.min_qty > 0 && i.qty < i.min_qty);
+  const out = (lv || []).reduce((n: number, i: any) => n + (i.at_laundry || 0), 0);
+  const { data: miss } = await db.from("laundry_batches").select("missing").eq("status", "closed").gt("missing", 0).gte("returned_at", new Date(Date.now() - 7 * 86400e3).toISOString());
+  const lost = (miss || []).reduce((n: number, b: any) => n + (b.missing || 0), 0);
+  if (low.length || out || lost) {
+    L.push("\n<b>📦 Lingerie et stock</b>");
+    if (low.length) L.push("À racheter : " + low.map((i: any) => `${esc(i.name)} (${i.qty}/${i.min_qty})`).join(", "));
+    if (out) L.push(`🧺 ${out} pièce(s) chez la blanchisserie`);
+    if (lost) L.push(`⚠️ ${lost} pièce(s) manquante(s) au retour de la blanchisserie (7 derniers jours)`);
+  }
   return L.join("\n");
 }
 

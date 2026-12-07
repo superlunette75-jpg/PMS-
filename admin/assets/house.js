@@ -130,7 +130,18 @@
           '<td data-label="Femme de chambre"><select data-assign="' + x.id + '"><option value="">—</option>' + maids.map(function (m) { return '<option value="' + m.id + '"' + (x.staff_id === m.id ? " selected" : "") + ">" + esc(m.name) + "</option>"; }).join("") + "</select></td>" +
           '<td data-label="Statut">' + stPill(x.status) + (x.done_at ? '<div class="small muted">' + LM.time(x.done_at) + "</div>" : "") + "</td><td>" + acts + "</td></tr>";
       }).join("") + "</tbody></table>" : '<p class="muted">Aucune suite à faire ce jour-là.</p>') + "</div>";
+    h += passagesHtml(d, team);
     return h;
+  }
+
+  /* Passages : qui est passé dans quelle suite, de quelle heure à quelle heure (boutons Commencer / Terminé). */
+  function passagesHtml(d, team) {
+    var p = d.tasks.filter(function (x) { return x.started_at || x.done_at; }).sort(function (a, b) { return String(a.started_at || a.done_at).localeCompare(String(b.started_at || b.done_at)); });
+    var mins = function (x) { return x.started_at && x.done_at ? Math.max(1, Math.round((new Date(x.done_at) - new Date(x.started_at)) / 60000)) : null; };
+    return '<div class="card"><h2>' + bi("Passages", "المرور") + ' <small class="muted">' + p.length + "</small></h2>" + (p.length ? '<table class="stack hk-table"><thead><tr><th>Suite</th><th>Femme de chambre</th><th>Tâche</th><th>Début</th><th>Fin</th><th>Durée</th></tr></thead><tbody>' + p.map(function (x) {
+      var m = mins(x);
+      return '<tr><td data-label="Suite"><b>' + esc(suiteLabel(x.room)) + '</b></td><td data-label="Femme de chambre">' + esc(team[x.staff_id] || "—") + '</td><td data-label="Tâche">' + esc(KIND[x.kind][0]) + '</td><td data-label="Début">' + (x.started_at ? LM.time(x.started_at) : "—") + '</td><td data-label="Fin">' + (x.done_at ? LM.time(x.done_at) : '<span class="muted">en cours</span>') + '</td><td data-label="Durée">' + (m ? m + " min" : "—") + "</td></tr>";
+    }).join("") + "</tbody></table>" : '<p class="muted small">Personne n\'a encore commencé de suite ce jour-là. Les passages s\'enregistrent quand une femme de chambre touche Commencer puis Terminé.</p>') + "</div>";
   }
 
   /* ---------- Écran ---------- */

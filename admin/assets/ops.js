@@ -395,7 +395,7 @@
   LM.view("plus", function () {
     var acc = LM.access(), tabsIds = LM.tabs();
     var more = LM.VIEWS.filter(function (v) { return !v.phoneOnly && LM.can(v.id) && tabsIds.indexOf(v.id) < 0; });
-    var sub = { compta: "Revenus, dépenses, fiche pour le comptable", menage: "Suites à faire, problèmes, passation", planning: "Mes créneaux", clients: "Arrivées, départs, recherche", stats: "Chiffres Little Hotel", reglages: "Compte, équipe, ressources", aide: "Qui voit quoi, installation" };
+    var sub = { stock: "Linge, blanchisserie, produits", compta: "Revenus, dépenses, fiche pour le comptable", menage: "Suites à faire, problèmes, passation", planning: "Mes créneaux", clients: "Arrivées, départs, recherche", stats: "Chiffres Little Hotel", reglages: "Compte, équipe, ressources", aide: "Qui voit quoi, installation" };
     app.innerHTML = '<p class="muted small" style="margin:0 0 10px">' + esc(LM.me.name) + " · " + esc(LM.ACCESS[acc]) + "</p>" + (LM.pwa ? LM.pwa.bannerHtml(true) : "") +
       '<div class="menu">' + more.map(function (v) { return '<a href="#' + v.id + '">' + LM.icon(v.id) + "<span>" + esc(v.label) + (sub[v.id] ? '<span class="sub">' + sub[v.id] + "</span>" : "") + "</span></a>"; }).join("") +
       '<button type="button" data-install hidden>' + LM.icon("install") + "<span>Installer l'appli<span class='sub'>Sur l'écran d'accueil, comme une vraie appli</span></span></button>" +
