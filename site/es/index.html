@@ -62,6 +62,7 @@
     <a class="skip-link" href="#top">Ir al contenido</a>
     <a class="nav__logo" href="#top"><img src="../img/logo-mark-96.png" alt="" width="32" height="32" decoding="async">Kasbah La Moun</a>
     <nav class="nav__links" aria-label="Menú principal">
+      <div class="nav__item"><a class="nav__link" href="#riad">El riad</a></div>
       <div class="nav__item">
         <a class="nav__link" href="#suites">Suites <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="nav__menu">
@@ -73,9 +74,8 @@
           </div>
         </div>
       </div>
-      <div class="nav__item"><a class="nav__link" href="#riad">El riad</a></div>
-      <div class="nav__item"><a class="nav__link" href="#extras">Cena y spa</a></div>
       <div class="nav__item"><a class="nav__link" href="#visit">Cómo llegar</a></div>
+      <div class="nav__item"><a class="nav__link" href="#extras">Cena y spa</a></div>
     </nav>
     <div class="nav__actions">
       <span class="lang-switch" aria-label="Idioma"><a href="/" hreflang="en" lang="en">EN</a><a href="/fr/" hreflang="fr" lang="fr">FR</a><a href="/es/" hreflang="es" lang="es" aria-current="true">ES</a><a href="/pt/" hreflang="pt" lang="pt">PT</a></span>
@@ -108,26 +108,32 @@
     </div></div>
   </section>
 
-  <section class="section" id="visit" data-place="visit" aria-labelledby="visit-h">
+  <section class="section glass-band" id="riad" aria-labelledby="riad-h">
+    <picture class="glass-band__bg"><source media="(max-width: 639px)" srcset="../img/riad-patio-wide-m.webp"><img src="../img/riad-patio-wide.webp" srcset="../img/riad-patio-wide-m.webp 1600w, ../img/riad-patio-wide.webp 2400w" sizes="100vw" width="1700" height="1700" alt="El patio visto desde arriba: una palmera datilera en su fuente redonda de zellige verde, arcos blancos y terrazas" loading="lazy" decoding="async"></picture>
     <div class="wrap">
-      <div class="section-head"><h2 id="visit-h">Dónde está el riad</h2></div>
-      <div class="grid">
-        <div class="visit visit--card span-6">
-          <div class="visit__cols">
-            <div class="visit__col stack-4">
-              <address class="visit__address">198 Tarik Dar Al Makhzen<br>Al Mechouar, Kasbah, Marrakech</address>
-              <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Riad%20Kasbah%20La%20Moun%2C%20198%20Tarik%20Dar%20Al%20Makhzen%2C%20Marrakech" target="_blank" rel="noopener">Cómo llegar</a>
-            </div>
-            <div class="visit__col stack-4">
-              <p>Dentro de las murallas del barrio real de la Kasbah, a pocos pasos de las Tumbas Saadíes y del palacio El Badi.</p>
-            </div>
-          </div>
-          <ul class="visit__rows">
-            <li><span>Desde el aeropuerto</span><span><a class="link" href="#extras" data-extra="transfer">Traslado privado, 200 MAD</a></span></li>
-            <li><span>Ya ha reservado</span><span><a class="link" href="https://kasbah-la-moun-l.netlify.app/checkin/" data-cfg-href="checkinUrl">Check-in en línea</a></span></li>
-          </ul>
-        </div>
-        <figure class="pl-photo span-6 start-7"><img src="../img/entrance.webp" srcset="../img/entrance-s.webp 1000w, ../img/entrance-m.webp 1600w, ../img/entrance.webp 2400w" width="2400" height="1655" sizes="(min-width: 1024px) 588px, 100vw" alt="Un arco con cortinas abierto al patio de la palmera y su fuente de zellige verde" loading="lazy" data-source="client" data-subject="the entrance arch"></figure>
+      <div class="glass glass--panel">
+        <h2 id="riad-h">750 m² de riad alrededor de tres patios</h2>
+        <p>Un patio con palmera y su fuente, un patio acristalado, una piscina climatizada junto a la terraza, un hammam privado y un salón con chimenea: un rincón tranquilo para dos a cualquier hora.</p>
+        <ul class="glass__facts"><li><b>3</b> patios</li><li><b>8</b> suites</li><li><b>1</b> piscina climatizada</li></ul>
+        <a class="btn btn--glass" href="#suites">Ver las ocho suites</a>
+      </div>
+      <ul class="glass-spaces">
+        <li><button class="glass glass--space" type="button" data-space="patio"><img src="../img/g/patio/01-t.webp" alt="" width="520" height="520" loading="lazy" decoding="async"><span><b>Los patios</b><small data-count="patio">35 photos</small></span></button></li>
+        <li><button class="glass glass--space" type="button" data-space="pool"><img src="../img/g/pool/01-t.webp" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>Piscina y terraza</b><small data-count="pool">16 photos</small></span></button></li>
+        <li><button class="glass glass--space" type="button" data-space="spa"><img src="../img/g/spa/01-t.webp" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>Hammam y spa</b><small data-count="spa">7 photos</small></span></button></li>
+        <li><button class="glass glass--space" type="button" data-space="salon"><img src="../img/g/salon/01-t.webp" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>El salón</b><small data-count="salon">14 photos</small></span></button></li>
+        <li><button class="glass glass--space" type="button" data-space="night"><img src="../img/g/night/01-t.webp" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>El riad de noche</b><small data-count="night">15 photos</small></span></button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section glass-band glass-band--hosts" id="hosts" aria-labelledby="hosts-h">
+    <picture class="glass-band__bg"><img src="../img/hosts.webp" srcset="../img/hosts-s.webp 1000w, ../img/hosts-m.webp 1600w, ../img/hosts.webp 2000w" sizes="(max-width: 639px) 150vw, 100vw" width="2000" height="1328" alt="Mouna y Nicolas, sus anfitriones, junto a la fuente del patio con su perrito blanco" loading="lazy" decoding="async"></picture>
+    <div class="wrap">
+      <div class="glass glass--panel glass--hosts">
+        <h2 id="hosts-h">Sus anfitriones, Mouna y Nicolas</h2>
+        <p>Mouna y Nicolas vienen del sector inmobiliario. Crearon Kasbah La Moun con amor: un riad pensado por una pareja para las parejas, que reúne todo lo que más quieren. Les reciben con un té a la menta y pasteles marroquíes, y el desayuno se sirve hasta las 12.</p>
+        <a class="btn btn--glass" href="#suites">Reservar una suite</a>
       </div>
     </div>
   </section>
@@ -183,36 +189,31 @@
     </div>
   </section>
 
-  <section class="section glass-band" id="riad" aria-labelledby="riad-h">
-    <picture class="glass-band__bg"><source media="(max-width: 639px)" srcset="../img/riad-patio-wide-m.webp"><img src="../img/riad-patio-wide.webp" srcset="../img/riad-patio-wide-m.webp 1600w, ../img/riad-patio-wide.webp 2400w" sizes="100vw" width="1700" height="1700" alt="El patio visto desde arriba: una palmera datilera en su fuente redonda de zellige verde, arcos blancos y terrazas" loading="lazy" decoding="async"></picture>
+  <section class="section" id="visit" data-place="visit" aria-labelledby="visit-h">
     <div class="wrap">
-      <div class="glass glass--panel">
-        <h2 id="riad-h">750 m² de riad alrededor de tres patios</h2>
-        <p>Un patio con palmera y su fuente, un patio acristalado, una piscina climatizada junto a la terraza, un hammam privado y un salón con chimenea: un rincón tranquilo para dos a cualquier hora.</p>
-        <ul class="glass__facts"><li><b>3</b> patios</li><li><b>8</b> suites</li><li><b>1</b> piscina climatizada</li></ul>
-      </div>
-      <ul class="glass-spaces">
-        <li><button class="glass glass--space" type="button" data-space="patio"><img src="../img/g/patio/01-t.webp" alt="" width="520" height="520" loading="lazy" decoding="async"><span><b>Los patios</b><small data-count="patio">35 photos</small></span></button></li>
-        <li><button class="glass glass--space" type="button" data-space="pool"><img src="../img/g/pool/01-t.webp" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>Piscina y terraza</b><small data-count="pool">16 photos</small></span></button></li>
-        <li><button class="glass glass--space" type="button" data-space="spa"><img src="../img/g/spa/01-t.webp" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>Hammam y spa</b><small data-count="spa">7 photos</small></span></button></li>
-        <li><button class="glass glass--space" type="button" data-space="salon"><img src="../img/g/salon/01-t.webp" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>El salón</b><small data-count="salon">14 photos</small></span></button></li>
-        <li><button class="glass glass--space" type="button" data-space="night"><img src="../img/g/night/01-t.webp" alt="" width="520" height="390" loading="lazy" decoding="async"><span><b>El riad de noche</b><small data-count="night">15 photos</small></span></button></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section glass-band glass-band--hosts" id="hosts" aria-labelledby="hosts-h">
-    <picture class="glass-band__bg"><img src="../img/hosts.webp" srcset="../img/hosts-s.webp 1000w, ../img/hosts-m.webp 1600w, ../img/hosts.webp 2000w" sizes="(max-width: 639px) 150vw, 100vw" width="2000" height="1328" alt="Mouna y Nicolas, sus anfitriones, junto a la fuente del patio con su perrito blanco" loading="lazy" decoding="async"></picture>
-    <div class="wrap">
-      <div class="glass glass--panel glass--hosts">
-        <h2 id="hosts-h">Sus anfitriones, Mouna y Nicolas</h2>
-        <p>Mouna y Nicolas vienen del sector inmobiliario. Crearon Kasbah La Moun con amor: un riad pensado por una pareja para las parejas, que reúne todo lo que más quieren. Les reciben con un té a la menta y pasteles marroquíes, y el desayuno se sirve hasta las 12.</p>
-        <a class="btn btn--glass" href="#suites">Reservar una suite</a>
+      <div class="section-head"><h2 id="visit-h">Dónde está el riad</h2></div>
+      <div class="grid">
+        <div class="visit visit--card span-6">
+          <div class="visit__cols">
+            <div class="visit__col stack-4">
+              <address class="visit__address">198 Tarik Dar Al Makhzen<br>Al Mechouar, Kasbah, Marrakech</address>
+              <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Riad%20Kasbah%20La%20Moun%2C%20198%20Tarik%20Dar%20Al%20Makhzen%2C%20Marrakech" target="_blank" rel="noopener">Cómo llegar</a>
+            </div>
+            <div class="visit__col stack-4">
+              <p>Dentro de las murallas del barrio real de la Kasbah, a pocos pasos de las Tumbas Saadíes y del palacio El Badi.</p>
+            </div>
+          </div>
+          <ul class="visit__rows">
+            <li><span>Desde el aeropuerto</span><span><a class="link" href="#extras" data-extra="transfer">Traslado privado, 200 MAD</a></span></li>
+            <li><span>Ya ha reservado</span><span><a class="link" href="https://kasbah-la-moun-l.netlify.app/checkin/" data-cfg-href="checkinUrl">Check-in en línea</a></span></li>
+          </ul>
+        </div>
+        <figure class="pl-photo span-6 start-7"><img src="../img/entrance.webp" srcset="../img/entrance-s.webp 1000w, ../img/entrance-m.webp 1600w, ../img/entrance.webp 2400w" width="2400" height="1655" sizes="(min-width: 1024px) 588px, 100vw" alt="Un arco con cortinas abierto al patio de la palmera y su fuente de zellige verde" loading="lazy" data-source="client" data-subject="the entrance arch"></figure>
       </div>
     </div>
   </section>
 
-  <section class="section" id="extras" aria-labelledby="extras-h">
+  <section class="section" id="extras" aria-labelledby="extras-h" style="--hm: 2">
     <div class="wrap">
       <div class="grid">
         <div class="extras-copy">
@@ -224,6 +225,8 @@
             <li><span>Ritual firma, 2 h</span><span>1.000 MAD</span></li>
             <li><span>Traslado al aeropuerto</span><span>200 MAD, 300 MAD de noche</span></li>
           </ul>
+          <p>Después organicen sus días con la conserjería: la medina y los zocos, el desierto de Agafay, el Atlas, un globo al amanecer.</p>
+          <p><a class="link" href="experiences/">Ver las experiencias</a></p>
           <p><a class="link" href="https://kasbah-la-moun-l.netlify.app/reserver/" data-cfg-href="ordersUrl">Pedir desde su guía <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></p>
         </div>
         <div class="reel reel--solo" data-ticket="extras"><div class="ticket">
@@ -295,6 +298,8 @@
           </p>
         </div>
       </div>
+      
+      
       
       
       

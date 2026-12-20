@@ -105,6 +105,9 @@ PT = {
   ">A Moroccan dinner served on the terrace or in the patio, on reservation. 495 MAD per person.<": ">Um jantar marroquino servido no terraço ou no pátio, mediante reserva. 495 MAD por pessoa.<",
   "A table laid for dinner on the pool terrace, under a woven straw mirror": "Uma mesa posta para o jantar no terraço da piscina, sob um espelho de palha entrançada",
   ">Send my request<": ">Enviar o meu pedido<",
+  ">See the eight suites<": ">Ver as oito suites<",
+  ">Then plan your days with the concierge: the medina and souks, the Agafay desert, the Atlas, a hot-air balloon at dawn.<": ">Depois organizem os vossos dias com o concierge: a medina e os souks, o deserto de Agafay, o Atlas, um balão ao nascer do sol.<",
+  ">See the experiences<": ">Ver as experiências<",
   # footer
   ">Eight suites for two, from 30 to 75 m², on Rue du Palais Royal.<": ">Oito suites para dois, de 30 a 75 m², na Rue du Palais Royal.<",
   ">Open in Google Maps<": ">Abrir no Google Maps<",
