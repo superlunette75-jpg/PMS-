@@ -1,9 +1,9 @@
 /* Kasbah La Moun website: prices shown in the visitor's currency.
    The riad's prices are in Moroccan dirhams (MAD). This script converts every "N MAD" written on a public page
-   into euros, pounds or dollars at the day's rate, and lets the visitor choose. The riad still charges in MAD:
-   the note under the suites says so, and the WhatsApp messages and the booking engine keep the dirhams.
+   into euros, pounds or dollars at the day's rate, and lets the visitor choose. The note under the suites says
+   the final amount is the one on the booking page.
    Rates: open.er-api.com (free, no key, updated once a day), kept 12 hours in the browser.
-   Default: EUR on /fr/, /es/, /pt/; on the English page USD for US browsers, GBP for UK ones, else EUR.
+   Default: EUR in every language (the visitor can still pick GBP, USD or MAD; the choice is remembered).
    Not used on the agency area (agencies are quoted in MAD). */
 (function () {
   "use strict";
@@ -17,13 +17,8 @@
   var rates = null;
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  function defaultCur() {
-    if (LANG !== "en") return "EUR";
-    var nl = (navigator.language || "").toLowerCase();
-    if (nl === "en-us") return "USD";
-    if (nl === "en-gb") return "GBP";
-    return "EUR";
-  }
+  /* Euros for everyone by default: the booking engine and the channels sell in euros. */
+  function defaultCur() { return "EUR"; }
   var cur = store(KEY_CUR);
   if (CURS.indexOf(cur) < 0) cur = defaultCur();
 

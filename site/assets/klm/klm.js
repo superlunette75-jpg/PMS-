@@ -84,6 +84,20 @@
       });
     });
   }
+  /* The public "from" prices: the lowest nightly rate on the Octorate engine (prices?action=from), same shape as fetchPrices. */
+  var fromCache = null;
+  function fetchFrom() {
+    if (!C.pricesApi) return Promise.reject(new Error("no-api"));
+    if (fromCache) return fromCache;
+    fromCache = fetch(C.pricesApi + "?action=from").then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error("from"); return j; }); });
+    fromCache.catch(function () { fromCache = null; });
+    return fromCache;
+  }
+  /* The lowest "from" price of all the suites. */
+  function lowestFrom(payload) {
+    var all = ((payload && payload.rooms) || []).map(function (r) { return fromPrice(payload, r.id); }).filter(function (v) { return v > 0; });
+    return all.length ? Math.min.apply(null, all) : null;
+  }
   /* Which suites are free for a stay, and their total, read live from the Octorate booking engine (prices?action=avail). */
   var availCache = {};
   function fetchAvailability(stay) {
@@ -328,5 +342,5 @@
   }
 
   window.KLM = { C: C, SUITES: SUITES, ALTS: ALTS, EXTRAS: EXTRAS, $: $, $$: $$, esc: esc, iso: iso, addDays: addDays, parseIso: parseIso, nights: nights,
-    money: money, longDate: longDate, shortDate: shortDate, photo: photo, t: T, lang: LANG, root: ROOT, wa: wa, fetchPrices: fetchPrices, fetchAvailability: fetchAvailability, fromPrice: fromPrice, stayPrice: stayPrice, bookingUrl: bookingUrl, Ticket: Ticket, stayFields: stayFields };
+    money: money, longDate: longDate, shortDate: shortDate, photo: photo, t: T, lang: LANG, root: ROOT, wa: wa, fetchPrices: fetchPrices, fetchFrom: fetchFrom, lowestFrom: lowestFrom, fetchAvailability: fetchAvailability, fromPrice: fromPrice, stayPrice: stayPrice, bookingUrl: bookingUrl, Ticket: Ticket, stayFields: stayFields };
 })();

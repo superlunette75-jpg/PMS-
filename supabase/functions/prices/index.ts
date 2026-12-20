@@ -113,9 +113,48 @@ async function octorateAvailability(db: Db, checkin: string, checkout: string, p
   return payload;
 }
 
+/* ---------- public "from" prices, read from the Octorate engine ----------
+   GET /prices?action=from -> same shape as the PriceLabs payload (rooms[].days[] with a nightly price), so the site
+   shows the lowest nightly rate a guest really pays on the engine (breakfast included, any rate plan) over the next
+   ~60 days. PriceLabs is only the price suggestion pushed to Octorate: the engine adds its rate plans on top, so
+   PriceLabs figures must not be shown to the public. Sampled on 2-night stays every 5 days, kept 6 hours. */
+const FROM_TTL_MS = 6 * 3600 * 1000;
+function isoDay(d: Date) { return d.toISOString().slice(0, 10); }
+async function octorateFrom(db: Db) {
+  const today = new Date(); today.setUTCHours(0, 0, 0, 0);
+  const key = "from:" + isoDay(today);
+  const { data: hit } = await db.from("site_price_cache").select("payload, fetched_at").eq("key", key).maybeSingle();
+  if (hit && Date.now() - Date.parse(hit.fetched_at) < FROM_TTL_MS) return hit.payload;
+  const stays: [string, string][] = [];
+  for (let off = 2; off <= 60; off += 5) {
+    const a = new Date(today.getTime() + off * 864e5), b = new Date(a.getTime() + 2 * 864e5);
+    stays.push([isoDay(a), isoDay(b)]);
+  }
+  const results = await Promise.allSettled(stays.map(([ci, co]) => octorateAvailability(db, ci, co, 2)));
+  let currency = "MAD";
+  const rooms = NAME_KEYS.map(([id]) => ({ id, name: NAMES[id] || id, days: [] as Day[] }));
+  results.forEach((r, i) => {
+    if (r.status !== "fulfilled") return;
+    const p = r.value as { currency: string; suites: Record<string, { available: boolean; total: number | null }> };
+    currency = p.currency || currency;
+    for (const room of rooms) {
+      const s = p.suites[room.id];
+      if (s?.available && s.total) room.days.push({ date: stays[i][0], price: Math.round(s.total / 2), minStay: 1, available: true });
+    }
+  });
+  if (!results.some((r) => r.status === "fulfilled")) throw new Error("octorate-from");
+  const payload = { ok: true, source: "octorate", currency, audience: "public", rooms, updatedAt: new Date().toISOString() };
+  await db.from("site_price_cache").upsert({ key, payload, fetched_at: new Date().toISOString() });
+  return payload;
+}
+
 Deno.serve(async (req) => {
   const pre = preflight(req); if (pre) return pre;
   const u = new URL(req.url);
+  if (u.searchParams.get("action") === "from") {
+    try { return json(await octorateFrom(serviceClient()), 200, { "Cache-Control": "public, max-age=1800" }); }
+    catch (e) { console.error(e); return error("from", "Prix indisponibles pour le moment.", 503); }
+  }
   if (u.searchParams.get("action") === "avail") {
     const ci = str(u.searchParams.get("checkin"), 10), co = str(u.searchParams.get("checkout"), 10);
     const pax = Math.max(1, Math.min(6, Number(u.searchParams.get("pax")) || 2));

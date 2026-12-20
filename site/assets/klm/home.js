@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var K = window.KLM, C = K.C, $ = K.$, $$ = K.$$, esc = K.esc, T = K.t, R = K.root;
-  var prices = null; /* PriceLabs: the "from" rates */
+  var prices = null; /* Octorate: the "from" rates (prices?action=from) */
   var avail = null;  /* Octorate: which suites are free on the chosen dates, and their totals */
 
   /* links that follow config.js */
@@ -24,13 +24,8 @@
       return '<p class="ticket__price">' + T("oct_total", { p: K.money(a.total, avail.currency), n: n, nights: nightsWord(n) }) + "<small>" + small + "</small></p>";
     }
     if (prices) {
+      /* no dates, or Octorate has not answered yet: the suite's lowest rate on the engine */
       var cur = prices.currency;
-      if (st.checkin && st.checkout) {
-        var p = K.stayPrice(prices, s.id, st.checkin, st.checkout);
-        if (p && p.unavailable) return '<p class="ticket__price">' + T("taken") + "<small>" + T("taken_hint") + "</small></p>";
-        if (p && p.tooShort) return '<p class="ticket__price">' + T("min_nights", { n: p.minStay }) + "<small>" + T("on_dates") + "</small></p>";
-        if (p) return '<p class="ticket__price">' + T("stay_total", { p: K.money(p.total, cur), n: p.nights, nights: nightsWord(p.nights) }) + "<small>" + T("about_night", { p: K.money(p.perNight, cur) }) + "</small></p>";
-      }
       var f = K.fromPrice(prices, s.id);
       if (f) return '<p class="ticket__price">' + T("from_night", { p: K.money(f, cur) }) + "<small>" + T("final_rate") + "</small></p>";
     }
@@ -151,14 +146,15 @@
   stay.on(function () { extras.refresh(); });
   $$("[data-extra]").forEach(function (a) { a.addEventListener("click", function () { extras.select(a.getAttribute("data-extra")); }); });
 
-  /* ---- PriceLabs: the "from" on each tile and on the reel ---- */
-  var today = new Date();
-  K.fetchPrices({ from: K.iso(today), to: K.iso(K.addDays(today, C.fromWindowDays || 60)) }).then(function (p) {
+  /* ---- the "from" prices, read from the Octorate engine: on each tile, on the reel and in the hero ---- */
+  K.fetchFrom().then(function (p) {
     prices = p;
     $$("[data-from]").forEach(function (el) {
       var f = K.fromPrice(p, el.getAttribute("data-from"));
       if (f) el.textContent = T("from_tile", { p: K.money(f, p.currency) });
     });
+    var low = K.lowestFrom(p);
+    if (low) $$("[data-from-all]").forEach(function (el) { el.innerHTML = T("from_all", { p: K.money(low, p.currency) }); el.hidden = false; });
     suites.refresh();
   }).catch(function () { /* no prices: the reel says "Rates on the booking page" */ });
 })();

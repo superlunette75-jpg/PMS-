@@ -273,6 +273,8 @@ html.gal-open { overflow: hidden; }
 .glass--hero .hero__lead { margin: 0; color: rgba(255, 255, 255, .92); font-size: 18px; line-height: 1.5; max-width: 44ch; }
 .hero__book { margin-top: 4px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .24); }
 .hero__cta { display: none; }
+.hero__from { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.hero__from b { font-weight: 600; font-size: 18px; }
 .glass--hero > .hero__cta { margin-top: 6px; }
 @media (max-width: 1279px) { .hero__book { display: none; } .hero__cta { display: flex; } }
 @media (max-width: 639px) {
