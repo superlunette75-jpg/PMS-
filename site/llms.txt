@@ -68,13 +68,13 @@ Kasbah La Moun stands at 198 Tarik Dar Al Makhzen (Rue du Palais Royal), inside 
 
 ## Pages
 
-- [Home, English](https://lamoun.netlify.app/): suites, rates, the riad, the hosts, extras, questions
-- [Accueil, français](https://lamoun.netlify.app/fr/)
-- [Inicio, español](https://lamoun.netlify.app/es/)
-- [Início, português](https://lamoun.netlify.app/pt/)
-- [The eight suites](https://lamoun.netlify.app/suites/): one page per suite, with photos and facts
-- [Restaurant](https://lamoun.netlify.app/restaurant/): Moroccan home cooking, for guests only
-- [Hammam and spa](https://lamoun.netlify.app/spa/): private hammam, duo massage room, prices
-- [Experiences](https://lamoun.netlify.app/experiences/): concierge, outings around Marrakech
-- [Contact](https://lamoun.netlify.app/contact/): address, phones, map, airport transfer
-- [Photos and facts for search engines](https://lamoun.netlify.app/sitemap.xml)
+- [Home, English](https://www.kasbahlamoun.com/): suites, rates, the riad, the hosts, extras, questions
+- [Accueil, français](https://www.kasbahlamoun.com/fr/)
+- [Inicio, español](https://www.kasbahlamoun.com/es/)
+- [Início, português](https://www.kasbahlamoun.com/pt/)
+- [The eight suites](https://www.kasbahlamoun.com/suites/): one page per suite, with photos and facts
+- [Restaurant](https://www.kasbahlamoun.com/restaurant/): Moroccan home cooking, for guests only
+- [Hammam and spa](https://www.kasbahlamoun.com/spa/): private hammam, duo massage room, prices
+- [Experiences](https://www.kasbahlamoun.com/experiences/): concierge, outings around Marrakech
+- [Contact](https://www.kasbahlamoun.com/contact/): address, phones, map, airport transfer
+- [Photos and facts for search engines](https://www.kasbahlamoun.com/sitemap.xml)

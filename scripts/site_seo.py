@@ -12,7 +12,7 @@ Only facts the riad gave are written here. Change SITE_URL once the own domain p
 import json, os, struct
 from datetime import date
 
-SITE_URL = "https://lamoun.netlify.app"
+SITE_URL = "https://www.kasbahlamoun.com"
 MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Riad%20Kasbah%20La%20Moun%2C%20198%20Tarik%20Dar%20Al%20Makhzen%2C%20Marrakech"
 TRIPADVISOR_URL = "https://www.tripadvisor.fr/Hotel_Review-g293734-d34062816-Reviews-Kasbah_La_Moun_Luxury_Riad_Spa-Marrakech_Marrakech_Safi.html"
 CONTENT_DATE = "2026-12-01"   # the day the pages' words or photos last changed: set it by hand when they change (sitemap lastmod, dateModified)   # the live address; becomes https://www.kasbahlamoun.com when the domain points here
