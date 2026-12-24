@@ -7,7 +7,7 @@
   var IMG = K.root + "img/";
   var nw = function (n) { return n > 1 ? T("nights") : T("night"); };
   var KEY = "klm-agency-code";
-  var state = { code: null, data: null, agency: "", start: new Date(), ticket: null, stay: null };
+  var state = { code: null, data: null, stayData: null, agency: "", start: new Date(), ticket: null, stay: null };
 
 
   function show(signedIn) {
@@ -49,24 +49,64 @@
   }
   $("[data-signout]").addEventListener("click", function () {
     try { sessionStorage.removeItem(KEY); } catch (e) {}
-    state.code = null; state.data = null; input.value = "";
+    state.code = null; state.data = null; state.stayData = null; input.value = "";
     show(false); input.focus();
   });
 
   /* ---------- the ticket: agency rate and request ---------- */
   function facts(s) { return [s.m2 + " m²", s.floor, s.bath, s.beds].join(" · "); }
-  function request(s) {
-    var st = state.stay.get(), p = st.checkin && st.checkout ? K.stayPrice(state.data, s.id, st.checkin, st.checkout) : null;
-    var lines = [T("ag_req_from", { a: state.agency }), T("ag_req_suite", { name: s.name, cls: s.cls })];
-    if (st.checkin && st.checkout) lines.push(T("wa_dates", { a: K.longDate(st.checkin), b: K.longDate(st.checkout) }));
-    lines.push(T("wa_guests", { n: st.adults }));
-    if (p && p.total) lines.push(T("ag_req_rate", { p: K.money(p.total, state.data.currency), n: p.nights, nights: nw(p.nights) }));
-    lines.push(T("ag_req_client"));
-    return lines.join("\n");
+  /* the stay's rates: from the 14-night grid, else loaded for the stay itself (any date of the year) */
+  function price(s) {
+    var st = state.stay.get(); if (!st.checkin || !st.checkout) return null;
+    return K.stayPrice(state.data, s.id, st.checkin, st.checkout) || K.stayPrice(state.stayData, s.id, st.checkin, st.checkout);
+  }
+
+  /* ---------- the option letter: the server checks the suite, works out the figures and writes the letter ---------- */
+  var dlg = null, me = { contact: "", email: "" };
+  function option(s) {
+    var st = state.stay.get(), p = price(s);
+    if (!dlg) {
+      dlg = document.createElement("dialog"); dlg.className = "ag-option"; dlg.setAttribute("aria-labelledby", "opt-h");
+      dlg.addEventListener("click", function (e) { if (e.target === dlg || e.target.closest("[data-opt-close]")) dlg.close(); });
+      document.body.appendChild(dlg);
+    }
+    var close = '<button class="btn btn--secondary" type="button" data-opt-close>' + T("opt_close") + "</button>";
+    dlg.innerHTML = '<form class="ag-option__in" novalidate><h2 id="opt-h">' + esc(T("suite_name", { name: s.name })) + "</h2>" +
+      "<p>" + esc(T("wa_dates", { a: K.longDate(st.checkin), b: K.longDate(st.checkout) })) + "<br>" + T("ag_rate_total", { p: K.money(p.total, state.data.currency), n: p.nights, nights: nw(p.nights) }) + "</p>" +
+      '<p class="muted">' + esc(T("opt_intro")) + "</p>" +
+      '<div class="field"><label for="opt-c">' + T("opt_contact") + '</label><input id="opt-c" name="contact" autocomplete="name" maxlength="80" required></div>' +
+      '<div class="field"><label for="opt-e">' + T("opt_email") + '</label><input id="opt-e" name="email" type="email" autocomplete="email" maxlength="160" required></div>' +
+      '<div class="field"><label for="opt-g">' + T("opt_guests") + '</label><input id="opt-g" name="guests" autocomplete="off" maxlength="200" required></div>' +
+      '<p class="form__status" role="status"></p><div class="btn-row"><button class="btn btn--primary" type="submit">' + T("opt_send") + "</button>" + close + "</div></form>";
+    var f = $("form", dlg), say = $("[role=status]", dlg), go = $("[type=submit]", dlg);
+    f.contact.value = me.contact; f.email.value = me.email;
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      me = { contact: f.contact.value.trim(), email: f.email.value.trim() };
+      var guests = f.guests.value.trim();
+      if (!me.contact || !guests || !me.email || !f.email.checkValidity()) { say.textContent = T("opt_fields"); (!me.contact ? f.contact : !me.email || !f.email.checkValidity() ? f.email : f.guests).focus(); return; }
+      go.disabled = true; say.textContent = T("opt_sending");
+      fetch(C.agencyApi, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: state.code, suite: s.id, checkin: st.checkin, checkout: st.checkout, adults: st.adults, contact: me.contact, email: me.email, guests: guests }) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          if (j.ok) return letter(j, close);
+          go.disabled = false;
+          say.textContent = { taken: T("opt_taken"), min: T("opt_min", { n: j.minStay }), late: T("opt_late", { e: C.email }), fields: T("opt_fields"), "bad-code": T("ag_bad") }[j.code] || T("opt_err", { e: C.email });
+        }).catch(function () { go.disabled = false; say.textContent = T("opt_err", { e: C.email }); });
+    });
+    dlg.showModal();
+  }
+  function letter(j, close) {
+    dlg.innerHTML = '<div class="ag-option__in"><h2 id="opt-h" tabindex="-1">' + T("opt_done") + "</h2><p>" + esc(T(j.emailed ? "opt_mailed" : "opt_wait", { e: j.email })) + "</p>" +
+      '<div class="ag-letter" lang="en" tabindex="0">' + esc(j.letter) + '</div><p class="form__status" role="status"></p>' +
+      '<div class="btn-row"><button class="btn btn--primary" type="button" data-opt-copy>' + T("opt_copy") + "</button>" + close + "</div></div>";
+    dlg.scrollTop = 0; $("#opt-h").focus();
+    $("[data-opt-copy]", dlg).addEventListener("click", function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(j.letter).then(function () { $("[role=status]", dlg).textContent = T("opt_copied"); }, function () {});
+    });
   }
   function foot(s) {
     var st = state.stay.get(), cur = state.data.currency, html;
-    var p = st.checkin && st.checkout ? K.stayPrice(state.data, s.id, st.checkin, st.checkout) : null;
+    var p = price(s), ready = p && !p.unavailable && !p.tooShort;
     if (p && p.unavailable) html = '<p class="ticket__price">' + T("taken") + "<small>" + T("taken_hint") + "</small></p>";
     else if (p && p.tooShort) html = '<p class="ticket__price">' + T("min_nights", { n: p.minStay }) + "<small>" + T("on_dates") + "</small></p>";
     else if (p) html = '<p class="ticket__price">' + T("ag_rate_total", { p: K.money(p.total, cur), n: p.nights, nights: nw(p.nights) }) + "<small>" + T("ag_about", { p: K.money(p.perNight, cur) }) + "</small></p>";
@@ -74,8 +114,8 @@
       var f = K.fromPrice(state.data, s.id);
       html = '<p class="ticket__price">' + (f ? T("from_night", { p: K.money(f, cur) }) : T("ag_choose")) + "<small>" + T("ag_next14") + "</small></p>";
     }
-    var mail = "mailto:" + C.email + "?subject=" + encodeURIComponent(T("ag_subject", { name: s.name })) + "&body=" + encodeURIComponent(request(s));
-    var btn = '<a class="btn btn--primary" href="' + esc(mail) + '">' + T("ag_request") + "</a>";
+    /* without dates the button leads to the date fields; on taken or too short stays there is no letter */
+    var btn = p && !ready ? "" : '<button class="btn btn--primary" type="button" data-option="' + (ready ? s.id : "") + '">' + T(ready ? "opt_get" : "ag_choose") + "</button>";
     if (state.data.bookingCode && C.octorateUrl) {
       btn += '<a class="btn btn--secondary" href="' + esc(K.bookingUrl(s, st)) + '" target="_blank" rel="noopener">' + esc(T("ag_book_code", { c: state.data.bookingCode })) + "</a>";
     }
@@ -99,12 +139,16 @@
         foot: foot,
         side: function (s) { return { label: s.name, img: IMG + K.photo(s, "-s") + ".webp" }; }
       });
-      $("[data-ticket=suites]").addEventListener("click", function (e) { var g = e.target.closest("[data-gallery]"); if (g && K.openGallery) K.openGallery(g.getAttribute("data-gallery")); });
+      $("[data-ticket=suites]").addEventListener("click", function (e) { var g = e.target.closest("[data-gallery]"); if (g && K.openGallery) K.openGallery(g.getAttribute("data-gallery"));
+        var o = e.target.closest("[data-option]"); if (!o) return;
+        var id = o.getAttribute("data-option"), su = K.SUITES.filter(function (x) { return x.id === id; })[0];
+        if (su) option(su); else $("#st-in").focus();
+      });
       state.stay.on(function () {
         var st = state.stay.get();
-        if (st.checkin && st.checkout && !K.stayPrice(state.data, "paix", st.checkin, st.checkout)) {
-          load(state.code, st.checkin < range().from ? st.checkin : range().from, st.checkout > range().to ? st.checkout : range().to)
-            .then(function (dd) { state.data = dd; state.ticket.refresh(); grid(); }).catch(function () {});
+        if (st.checkin && st.checkout > st.checkin && !price(K.SUITES[0])) {
+          var last = K.iso(K.addDays(K.parseIso(st.checkout), -1));
+          load(state.code, st.checkin, last).then(function (dd) { state.stayData = dd; state.ticket.refresh(); }).catch(function () {});
         }
         state.ticket.refresh();
       });

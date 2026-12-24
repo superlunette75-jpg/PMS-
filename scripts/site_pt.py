@@ -136,7 +136,7 @@ PT = {
   "<li><span>Daily rates</span><span>The day's PriceLabs rate less your agency discount</span></li>": "<li><span>Preço do dia</span><span>O preço PriceLabs do dia menos o seu desconto de agência</span></li>",
   "<li><span>Calendar</span><span>Fourteen nights for the eight suites, taken nights marked</span></li>": "<li><span>Calendário</span><span>Catorze noites para as oito suites, noites ocupadas assinaladas</span></li>",
   "<li><span>Suite plan</span><span>Beds, twin set-ups, floors and terraces for group allocation</span></li>": "<li><span>Plano das suites</span><span>Camas, camas individuais, andares e terraços para distribuir um grupo</span></li>",
-  "<li><span>Requests</span><span>One email to the reception with the suite, dates and guests</span></li>": "<li><span>Pedidos</span><span>Um e-mail à receção com a suite, as datas e as pessoas</span></li>",
+  "<li><span>Requests</span><span>The suite held for you, and the option letter with the deposit worked out</span></li>": "<li><span>Pedidos</span><span>A suite guardada para si e a carta de opção com o sinal calculado</span></li>",
   ">Request an agency code<": ">Pedir um código de agência<",
   "The glass-roof patio with rattan armchairs around a low table and a tiled fireplace": "O pátio envidraçado com poltronas de vime à volta de uma mesa baixa e de uma lareira de zellige",
   ">Agency rates for <span": ">Tarifas de agência para <span",
@@ -154,7 +154,7 @@ PT = {
   '<th scope="col">Suite</th><th scope="col">Class</th><th scope="col">Floor</th><th scope="col">View</th><th scope="col">Bathroom</th><th scope="col">Beds</th><th scope="col">Twin</th><th scope="col">m²</th><th scope="col">Terrace</th>':
     '<th scope="col">Suite</th><th scope="col">Categoria</th><th scope="col">Andar</th><th scope="col">Vista</th><th scope="col">Casa de banho</th><th scope="col">Camas</th><th scope="col">Individuais</th><th scope="col">m²</th><th scope="col">Terraço</th>',
   ">Send a booking request<": ">Enviar um pedido de reserva<",
-  ">The reception holds the suites and replies by email.<": ">A receção reserva as suites e responde por e-mail.<",
+  ">Choose the dates and the suite: the option letter follows.<": ">Escolha as datas e a suite: a carta de opção segue.<",
   ">The riad's website<": ">O site do riad<",
   "<h3>Reception</h3>": "<h3>Receção</h3>",
   "Agency rates are private: please do not publish them.": "As tarifas de agência são confidenciais: por favor, não as publique.",

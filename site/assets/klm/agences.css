@@ -39,3 +39,14 @@
 .develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 1023px) { .develop { height: auto; aspect-ratio: 4 / 3; margin-top: var(--s-7); } }
 @media (max-width: 639px) { .ag-points li { grid-template-columns: 1fr; gap: var(--s-1); } }
+
+/* the option letter */
+.ag-option { width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: var(--r-sm); background: var(--p-bg); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+.ag-option::backdrop { background: rgba(20, 28, 25, .6); }
+.ag-option__in { display: grid; gap: var(--s-4); padding: clamp(20px, 5vw, 36px); }
+.ag-option h2 { font-size: 30px; line-height: 1.15; margin: 0; }
+.ag-option h2:focus { outline: none; }
+.ag-option p { margin: 0; font-size: 16px; line-height: 1.5; }
+.ag-option .form__status:empty { display: none; }
+.ag-option input { width: 100%; height: 48px; padding: 0 var(--s-4); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--p-bg); font: 400 16px/1 var(--font-text); color: inherit; }
+.ag-letter { max-height: 46vh; overflow: auto; padding: var(--s-4); border: 1px solid var(--line); background: #fff; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; }

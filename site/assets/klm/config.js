@@ -5,6 +5,9 @@ window.KLM_CONFIG = {
      shows "Rates on the booking page" instead of a price, and the agency area says the rates are not online yet. */
   pricesApi: "https://xysskjvpotmpekmtgzhp.supabase.co/functions/v1/prices",
 
+  /* Agency area: holds the suite and writes the option letter (Supabase function "agency"). */
+  agencyApi: "https://xysskjvpotmpekmtgzhp.supabase.co/functions/v1/agency",
+
   /* Octorate booking engine. Paste the engine link Octorate gives the riad, with these markers where the dates and
      guests go: {checkin} {checkout} (YYYY-MM-DD) {adults} {children} {lang}. Example of the usual shape:
      "https://book.octorate.com/octobook/site/reservation/result.xhtml?codice=XXXXX&checkin={checkin}&checkout={checkout}&pax={adults}&lang={lang}"

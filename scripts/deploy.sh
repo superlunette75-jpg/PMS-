@@ -22,10 +22,10 @@ case "${1:-}" in
     echo "== seed"; sql_file "$ROOT/supabase/seed.sql" ;;
   functions)
     cd "$ROOT"
-    for fn in ${FUNCS:-checkin order availability telegram remind ical status account push octorate house}; do
+    for fn in ${FUNCS:-checkin order availability telegram remind ical status account push octorate house agency}; do
       echo "== $fn"
       args=(-F "metadata={\"name\":\"$fn\",\"entrypoint_path\":\"supabase/functions/$fn/index.ts\",\"verify_jwt\":false};type=application/json")
-      for f in supabase/functions/$fn/index.ts supabase/functions/_shared/*.ts; do args+=(-F "file=@$f;filename=$f"); done
+      for f in supabase/functions/$fn/*.ts supabase/functions/_shared/*.ts; do args+=(-F "file=@$f;filename=$f"); done
       curl -sS -X POST "$API/functions/deploy?slug=$fn" "${AUTH[@]}" "${args[@]}" | python3 -c 'import json,sys; j=json.load(sys.stdin); print(j.get("slug") or j)'
     done ;;
   secrets)
