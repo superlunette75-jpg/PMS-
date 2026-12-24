@@ -9,8 +9,8 @@
 //  POST /octorate/hook             webhooks Octorate (signés HMAC-SHA1 avec la clé webhook)
 //  POST /octorate?action=apistatus gérant : état de la connexion ; action=apisync : relit les réservations à venir
 //  Mode (réglage octorate_api_mode) : « test » = rien n'est écrit dans les réservations ; « live » = réservations + équipe prévenue.
-import { json, error, preflight, readJson, str } from "../_shared/http.ts";
-import { OCT_AUTHORIZE, OCT_EVENTS, octEnabled, redirectUri, hookUrl, exchangeCode, accessFor, apiLogin, get, post, list, signatureOk, fromApi, ApiRes } from "../_shared/octorate_api.ts";
+import { json, error, preflight, readJson, str, CORS } from "../_shared/http.ts";
+import { OCT_AUTHORIZE, OCT_EVENTS, octEnabled, redirectUri, hookUrl, exchangeCode, accessFor, apiLogin, get, post, list, signatureOk, fromApi, ApiRes, OctExtra, OCT_API } from "../_shared/octorate_api.ts";
 import { serviceClient, settingsMap, staffFromAuth, Db } from "../_shared/supabase.ts";
 import { send, esc, tgEnabled } from "../_shared/telegram.ts";
 import { pushTo, officeIds } from "../_shared/push.ts";
@@ -165,7 +165,8 @@ const addDays = (d: string, n: number) => new Date(new Date(d + "T12:00:00Z").ge
    Octorate envoie une ligne par chambre (même référence) : elles sont regroupées dans une seule réservation, avec le détail
    par chambre dans oct_rooms. Une réservation importée de Little Hotel (ou reçue par e-mail) aux mêmes dates et dans la même
    suite est reprise telle quelle (sa référence et ses paiements restent), au lieu de créer un doublon. */
-type OctRoom = { room: string | null; cancelled: boolean; arrival: string; departure: string; total: number | null; currency: string | null; adults: number | null; children: number | null };
+type OctRoom = { room: string | null; cancelled: boolean; arrival: string; departure: string; total: number | null; currency: string | null; adults: number | null; children: number | null;
+  extras?: OctExtra[]; commission?: number; city_tax?: number; paid?: number; gross?: number };
 const splitRooms = (x: unknown) => String(x || "").split(",").map((t) => t.trim()).filter(Boolean);
 const RES_COLS = "ref, status, arrival, departure, rooms, source, oct_rooms";
 
@@ -189,8 +190,11 @@ async function applyApi(db: Db, p: ApiRes, s: Record<string, string>, quiet = fa
 
   // Détail par chambre, puis la réservation entière (chambres actives ; toutes annulées = réservation annulée).
   const map: Record<string, OctRoom> = { ...((ex?.oct_rooms as Record<string, OctRoom> | null) || {}) };
-  map[p.id || p.ref || ref] = { room: p.rooms || p.roomType || null, cancelled: p.kind === "cancelled", arrival: p.arrival, departure: p.departure,
-    total: p.total ?? null, currency: p.currency || null, adults: p.adults ?? null, children: p.children ?? null };
+  // Le détail (extras, commission, taxe, payé) n'est pas dans la liste des réservations : on garde celui du dernier webhook.
+  const key = p.id || p.ref || ref, prev = map[key] || ({} as OctRoom);
+  map[key] = { room: p.rooms || p.roomType || null, cancelled: p.kind === "cancelled", arrival: p.arrival, departure: p.departure,
+    total: p.total ?? null, currency: p.currency || null, adults: p.adults ?? null, children: p.children ?? null,
+    extras: p.extras ?? prev.extras, commission: p.commission ?? prev.commission, city_tax: p.cityTax ?? prev.city_tax, paid: p.paid ?? prev.paid, gross: p.gross ?? prev.gross };
   const all = Object.values(map), act = all.filter((x) => !x.cancelled), use = act.length ? act : all;
   const cancelled = !act.length;
   const sum = (k: "total" | "adults" | "children") => use.every((x) => x[k] != null) ? use.reduce((a, x) => a + (x[k] as number), 0) : undefined;
@@ -200,13 +204,21 @@ async function applyApi(db: Db, p: ApiRes, s: Record<string, string>, quiet = fa
     rooms: [...new Set(use.map((x) => x.room).filter(Boolean) as string[])].sort().join(", ") || undefined,
     total: cur.length <= 1 ? sum("total") : undefined, currency: cur.length === 1 ? cur[0]! : undefined, adults: sum("adults"), children: sum("children") ?? 0 };
   const r = { ...row(q, ref, p.id || "", cancelled ? CANCELLED : CONFIRMED), source: "octorate-api", oct_ref: ref, oct_rooms: map, rooms_count: use.length } as Record<string, unknown>;
+  // Extras, commission, taxe de séjour et payé de toutes les chambres actives.
+  const known = (k: keyof OctRoom) => use.some((x) => x[k] != null);
+  if (known("extras")) r.oct_extras = use.flatMap((x) => (x.extras || []).map((e) => ({ ...e, room: x.room })));
+  if (known("commission")) r.oct_commission = use.reduce((a, x) => a + (Number(x.commission) || 0), 0);
+  if (known("city_tax")) r.oct_city_tax = use.reduce((a, x) => a + (Number(x.city_tax) || 0), 0);
+  if (known("paid")) r.oct_paid = use.reduce((a, x) => a + (Number(x.paid) || 0), 0);
+  if (known("gross")) r.oct_gross = use.reduce((a, x) => a + (Number(x.gross) || 0), 0);
   if (cancelled) r.cancelled_on = today();
   const name = [p.firstName, p.lastName].filter(Boolean).join(" ") || "Client";
 
   if (ex) {
     // Ligne Little Hotel / e-mail reprise (elle garde son ancienne référence) : seuls les faits de la réservation changent,
     // à la reprise comme ensuite ; le client, les montants et les paiements de Little Hotel restent.
-    const keep = adopt || ex.ref !== ref ? ["source", "source_ref", "oct_ref", "oct_rooms", "arrival", "departure", "nights", "rooms", "rooms_count", "status", "cancelled_on", "updated_at"] : null;
+    const keep = adopt || ex.ref !== ref ? ["source", "source_ref", "oct_ref", "oct_rooms", "arrival", "departure", "nights", "rooms", "rooms_count", "status", "cancelled_on", "updated_at",
+      "oct_extras", "oct_commission", "oct_city_tax", "oct_paid", "oct_gross"] : null;
     const patch: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(r)) if (v != null && v !== "" && k !== "ref" && k !== "booked_on" && (!keep || keep.includes(k))) patch[k] = v;
     if (patch.channel === "Octorate") delete patch.channel;   // canal inconnu : on garde celui qu'on avait
@@ -327,6 +339,69 @@ async function apiSync(db: Db) {
   return report;
 }
 
+/* ---------- Factures et reçus Octorate (lecture seule) ---------- */
+const OCT_V2 = OCT_API.replace(/\/v1$/, "/v2");
+async function syncInvoices(db: Db, dateType = "LAST_SIXTY_DAYS") {
+  const { data: links } = await db.from("octorate_links").select("*");
+  const report = { at: new Date().toISOString(), read: 0, errors: [] as string[] };
+  for (const l of links || []) {
+    try {
+      const tk = await accessFor(db, l);
+      for (let page = 0; page < 10; page++) {
+        const q = new URLSearchParams({ dateType, size: "200", page: String(page), fields: "id,type,date,total,totalNet,description,reservationRefers,reservations,encryptedId,items" });
+        const items = list(await getV2(tk, l.accommodation_id, q));
+        const rows = items.map((x) => ({
+          id: Number(x.id), accommodation_id: l.accommodation_id, type: str(x.type, 40) || null, day: str(x.date, 10) || null,
+          number: /\bon\s+([0-9A-Za-z-]+)\s*\//.exec(String(x.description || ""))?.[1] || null,
+          total: Number(x.total) || 0, total_net: x.totalNet != null ? Math.round(Number(x.totalNet) * 100) / 100 : null,
+          refers: Array.isArray(x.reservationRefers) ? x.reservationRefers.map(String) : [], oct_res_ids: Array.isArray(x.reservations) ? x.reservations.map(Number) : [],
+          encrypted_id: str(x.encryptedId, 200) || null, items: Array.isArray(x.items) ? x.items : [], description: str(x.description, 300) || null, synced_at: new Date().toISOString() }));
+        if (rows.length) await db.from("oct_invoices").upsert(rows, { onConflict: "id" });
+        report.read += rows.length;
+        if (items.length < 200) break;
+      }
+    } catch (err) { report.errors.push(`${l.name || l.accommodation_id} : ${err instanceof Error ? err.message : err}`); }
+  }
+  await db.from("settings").upsert({ key: "octorate_invoices_sync", value: JSON.stringify(report) });
+  return report;
+}
+async function getV2(token: string, acc: string, q: URLSearchParams) {
+  const r = await fetch(`${OCT_V2}/invoice/${encodeURIComponent(acc)}?${q}`, { headers: { Authorization: "Bearer " + token, Accept: "application/json" } });
+  const t = await r.text();
+  if (!r.ok) throw new Error(`Octorate factures : HTTP ${r.status} ${t.slice(0, 200)}`);
+  return JSON.parse(t);
+}
+async function invoicePdf(db: Db, id: number) {
+  const { data: inv } = await db.from("oct_invoices").select("accommodation_id, encrypted_id, type, number").eq("id", id).maybeSingle();
+  if (!inv?.encrypted_id) return error("notfound", "Document introuvable : actualisez les factures.", 404);
+  const { data: link } = await db.from("octorate_links").select("*").eq("accommodation_id", inv.accommodation_id).maybeSingle();
+  if (!link) return error("config", "Établissement non relié à Octorate.", 500);
+  const tk = await accessFor(db, link);
+  const r = await fetch(`${OCT_V2}/invoice/pdf/${encodeURIComponent(inv.accommodation_id)}/summary/${encodeURIComponent(inv.encrypted_id)}?language=FR`, { headers: { Authorization: "Bearer " + tk, Accept: "application/pdf" } });
+  if (!r.ok) return error("octorate", `Octorate n'a pas rendu le PDF (HTTP ${r.status}).`, 502);
+  const name = `${inv.type === "INVOICE" ? "Facture" : "Recu"}-${inv.number || id}.pdf`;
+  return new Response(r.body, { status: 200, headers: { ...CORS, "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${name}"`, "Cache-Control": "private, no-store" } });
+}
+/* Ré-applique le dernier webhook gardé de chaque réservation Octorate (sans prévenir l'équipe) : remplit extras,
+   commission, taxe de séjour et payé des réservations déjà connues. */
+async function replayHooks(db: Db) {
+  const s = await settingsMap(db); s.__quiet = "1";
+  if (s.octorate_api_mode !== "live") return { skipped: "mode test" };
+  const { data } = await db.from("octorate_events").select("reference, received_at, payload").like("type", "RESERVATION_%").eq("signature_ok", true).order("received_at", { ascending: false }).limit(3000);
+  const seen = new Set<string>(); const report = { applied: 0, errors: [] as string[] };
+  for (const e of data || []) {
+    if (!e.reference || seen.has(e.reference)) continue; seen.add(e.reference);
+    try {
+      const b = e.payload as Record<string, unknown>;
+      const res = JSON.parse(typeof b.content === "string" ? b.content : JSON.stringify(b.content || {}));
+      const p = fromApi(res); if (String(b.type) === "RESERVATION_CANCELLED") p.kind = "cancelled";
+      const r = await applyApi(db, p, s, true);
+      if (r.status === "applied") report.applied++; else report.errors.push(`${r.ref || e.reference} : ${r.error}`);
+    } catch (err) { report.errors.push(`${e.reference} : ${err instanceof Error ? err.message : err}`); }
+  }
+  return report;
+}
+
 Deno.serve(async (req) => {
   const pre = preflight(req); if (pre) return pre;
   const db = serviceClient();
@@ -339,7 +414,14 @@ Deno.serve(async (req) => {
 
   const cron = Deno.env.get("CRON_SECRET") && req.headers.get("x-cron-secret") === Deno.env.get("CRON_SECRET");
   const me = cron ? null : await staffFromAuth(db, req);
+  // PDF d'une facture ou d'un reçu Octorate : réception et gérants.
+  if (action === "invoicepdf") {
+    if (!me || !["manager", "reception"].includes(me.access)) return error("auth", "Réservé à la réception.", 403);
+    return invoicePdf(db, Number((await readJson<{ id?: number }>(req)).id) || 0);
+  }
   if (!cron && me?.access !== "manager") return error("auth", "Réservé aux gérants.", 403);
+  if (action === "invoices") return json({ ok: true, report: await syncInvoices(db) });
+  if (action === "replay") return json({ ok: true, report: await replayHooks(db) });
   if (action === "ical") return json({ ok: true, report: await syncIcal(db) });
   if (action === "reparse" && me) {
     const b = await readJson<{ id?: string }>(req);

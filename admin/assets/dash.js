@@ -61,7 +61,7 @@
 
         function resLi(x, showDue) {
           var st = stayFor(x, stays);
-          return "<li><b>" + esc(fullName(x)) + (st ? ' <span class="pill ok" title="Check-in en ligne fait">check-in ✓</span>' : "") + (showDue && x.due > 0 ? ' <span class="pill due">dû ' + LM.mad(x.due) + "</span>" : "") + "</b><span class='meta'>Suite " + esc(LM.suiteNos(x.rooms) || "?") + " · " + ((x.adults || 0) + (x.children || 0)) + " pers. · " + x.nights + " nuit" + (x.nights > 1 ? "s" : "") + (x.eta ? " · arrivée " + esc(LM.eta(x.eta)) : "") + " · " + esc(CHANNEL[x.channel] || x.channel || "") + "</span></li>";
+          return '<li data-res="' + esc(x.ref) + '" style="cursor:pointer"><b>' + esc(fullName(x)) + (st ? ' <span class="pill ok" title="Check-in en ligne fait">check-in ✓</span>' : "") + (showDue && x.due > 0 ? ' <span class="pill due">dû ' + LM.mad(x.due) + "</span>" : "") + "</b><span class='meta'>Suite " + esc(LM.suiteNos(x.rooms) || "?") + " · " + ((x.adults || 0) + (x.children || 0)) + " pers. · " + x.nights + " nuit" + (x.nights > 1 ? "s" : "") + (x.eta ? " · arrivée " + esc(LM.eta(x.eta)) : "") + " · " + esc(CHANNEL[x.channel] || x.channel || "") + "</span></li>";
         }
         function evLi(x) {
           var o = x.o, d = o.details || {};
@@ -76,7 +76,7 @@
           lane("spa", "hammam", "Spa aujourd'hui (hammam, massages)", spaT, evLi, "Rien au spa") +
           lane("dinner", "dinner", "Dîners ce soir", dinner, evLi, "Aucun dîner réservé") +
           lane("transfer", "transfer", "Transferts aujourd'hui", transfer, evLi, "Aucun transfert") +
-          lane("house", "house", "Clients présents", house, function (x) { return "<li><b>Suite " + esc(LM.suiteNos(x.rooms) || "?") + " · " + esc(fullName(x)) + "</b><span class='meta'>" + ((x.adults || 0) + (x.children || 0)) + " pers. · jusqu'au " + LM.dm(x.departure) + "</span></li>"; }, "Personne") +
+          lane("house", "house", "Clients présents", house, function (x) { return '<li data-res="' + esc(x.ref) + '" style="cursor:pointer"><b>Suite ' + esc(LM.suiteNos(x.rooms) || "?") + " · " + esc(fullName(x)) + "</b><span class='meta'>" + ((x.adults || 0) + (x.children || 0)) + " pers. · jusqu'au " + LM.dm(x.departure) + "</span></li>"; }, "Personne") +
           "</div>";
 
         /* Planning des 14 jours, comme l'onglet « KLM Daily Guest Planning » */
@@ -92,9 +92,9 @@
             var spa = evs("spa", function (o) { return when(o) + " " + esc((o.order_items || []).map(function (i) { return i.label_fr.replace(/\s*\d+\s*min.*/, ""); }).join(", ")); }) || "";
             var din = evs("dinner", function (o) { return when(o) + " · " + ((o.details && o.details.guests) || "?"); }) || "";
             var occ = [st && (st.purpose_other || st.purpose), x.notes].filter(Boolean).map(esc).join(" · ");
-            return "<tr>" + cellDate(x.arrival) + "<td>" + esc(LM.eta(x.eta)) + "</td>" + cellDate(x.departure) + "<td>" + esc(LM.suiteNos(x.rooms) || "?") + "</td><td>" + esc(fullName(x)) + (st ? " ✓" : "") + '</td><td class="num">' + ((x.adults || 0) + (x.children || 0)) + "</td><td>" + esc(CHANNEL[x.channel] || x.channel || "") + "</td><td>" + tr + "</td><td>" + spa + "</td><td>" + din + '</td><td class="wrap">' + occ + '</td><td class="num">' + (x.due > 0 ? LM.mad(x.due) : "") + "</td></tr>";
+            return '<tr data-res="' + esc(x.ref) + '" style="cursor:pointer">' + cellDate(x.arrival) + "<td>" + esc(LM.eta(x.eta)) + "</td>" + cellDate(x.departure) + "<td>" + esc(LM.suiteNos(x.rooms) || "?") + "</td><td>" + esc(fullName(x)) + (st ? " ✓" : "") + '</td><td class="num">' + ((x.adults || 0) + (x.children || 0)) + "</td><td>" + esc(CHANNEL[x.channel] || x.channel || "") + "</td><td>" + tr + "</td><td>" + spa + "</td><td>" + din + '</td><td class="wrap">' + occ + '</td><td class="num">' + (x.due > 0 ? LM.mad(x.due) : "") + "</td></tr>";
           }).join("") : '<tr><td colspan="12" class="empty">Aucune réservation sur les 14 prochains jours. Importez un export Little Hotel récent (Tableau de bord > Importer).</td></tr>') +
-          '</tbody></table></div><div class="keys"><span><i style="background:var(--today)"></i>aujourd\'hui</span><span><i style="background:var(--tomorrow)"></i>demain</span><span>✓ check-in en ligne fait</span></div></div>';
+          '</tbody></table></div><div class="keys"><span><i style="background:var(--today)"></i>aujourd\'hui</span><span><i style="background:var(--tomorrow)"></i>demain</span><span>✓ check-in en ligne fait</span><span>Touchez un client pour voir ses extras et ses factures</span></div></div>';
         app.innerHTML = h;
         if (LM.pwa) LM.pwa.bindBanner(app);
         document.getElementById("newOrderJ").addEventListener("click", LM.orderForm);

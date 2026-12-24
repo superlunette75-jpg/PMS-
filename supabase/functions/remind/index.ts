@@ -8,7 +8,7 @@ import { serviceClient, settingsMap, Db } from "../_shared/supabase.ts";
 import { send, esc } from "../_shared/telegram.ts";
 import { KIND_EMOJI, KIND_LABEL } from "../_shared/notify.ts";
 import { pushTo } from "../_shared/push.ts";
-import { zonedToUtc, addMin, fmtTime, localDate, localHour, frDate } from "../_shared/time.ts";
+import { zonedToUtc, addMin, fmtTime, localDate, localHour, localMinute, frDate } from "../_shared/time.ts";
 import { generate, morningLists } from "../_shared/house.ts";
 import { dayMoves, movesHtml } from "../_shared/daybook.ts";
 
@@ -106,6 +106,13 @@ Deno.serve(async (req) => {
   }
   const out: Record<string, number> = { soon: await soon(db, tz, Number(s.reminder_before_min) || 60) };
   const hour = localHour(new Date(), tz);
+  // 4 h : factures et reçus Octorate des 60 derniers jours relus (un appel par page, 0,01 € chacun).
+  if (force === "invoices" || (hour === 4 && localMinute(new Date(), tz) < 15)) {
+    try {
+      const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/octorate?action=invoices", { method: "POST", headers: { "x-cron-secret": secret, "Content-Type": "application/json" }, body: "{}" });
+      out.invoices = (await r.json())?.report?.read ?? -1;
+    } catch (e) { console.error("invoices", e); out.invoices = -1; }
+  }
   if (force === "house" || hour === (Number(s.hk_list_hour) || 8)) {
     const day = localDate(new Date(), tz);
     out.house = (await generate(db, day, s)).total;

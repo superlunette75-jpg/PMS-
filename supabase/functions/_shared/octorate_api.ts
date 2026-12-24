@@ -107,7 +107,10 @@ function day(v: unknown): string | undefined {
 }
 function num(v: unknown): number | undefined { const n = Number(v); return v == null || v === "" || !Number.isFinite(n) ? undefined : n; }
 
-export type ApiRes = ParsedMail & { id?: string; accommodationId?: string; status: string };
+export type OctExtra = { ref: string | null; name: string; qty: number; price: number; product: string | null; day: string | null };
+/* Détail lu dans priceBreakdown (webhooks et réservation complète ; absent de la liste des réservations : undefined = inconnu). */
+export type ApiRes = ParsedMail & { id?: string; accommodationId?: string; status: string;
+  extras?: OctExtra[]; commission?: number; cityTax?: number; paid?: number; gross?: number };
 
 export function fromApi(r: Record<string, unknown>): ApiRes {
   const guests = (Array.isArray(r.guests) ? r.guests : []) as Record<string, unknown>[];
@@ -136,11 +139,22 @@ export function fromApi(r: Record<string, unknown>): ApiRes {
     rooms: suiteName(r.roomName as string | undefined),
     adults: num(r.totalGuest) != null ? Math.max(0, (num(r.totalGuest) || 0) - (num(r.totalChildren) || 0) - (num(r.totalInfants) || 0)) : undefined,
     children: (num(r.totalChildren) || 0) + (num(r.totalInfants) || 0),
-    total: num(r.totalGross) ?? num(r.roomGross),
+    // Hébergement seul : totalGross comprend aussi les extras, comptés à part.
+    total: num(r.roomGross) ?? num(r.totalGross),
+    gross: num(r.totalGross),
     currency: cur ? String(cur).toUpperCase() : undefined,
     notes: (r.channelNotes as string) || undefined,
     missing: [],
   };
+  const pb = Array.isArray(r.priceBreakdown) ? r.priceBreakdown as Record<string, unknown>[] : null;
+  if (pb) {
+    const sum = (t: string) => pb.filter((x) => x.type === t).reduce((a, x) => a + (num(x.price) || 0), 0);
+    p.extras = pb.filter((x) => x.type === "EXTRA").map((x) => ({ ref: x.reference != null ? String(x.reference) : null, name: String(x.name || "Extra"),
+      qty: num(x.quantity) ?? 1, price: num(x.price) ?? 0, product: x.product != null ? String(x.product) : null, day: day(x.productionDate) || day(x.day) || null }));
+    p.commission = sum("COMMISSION");
+    p.cityTax = sum("TOURIST_TAX") || num(r.touristTax) || 0;
+  } else if (num(r.touristTax) != null) p.cityTax = num(r.touristTax);
+  if (num(r.totalPaid) != null) p.paid = num(r.totalPaid);
   if (!p.email) delete p.email;
   if (!p.phone) delete p.phone;
   for (const [k, label] of [["ref", "référence"], ["arrival", "arrivée"], ["departure", "départ"], ["rooms", "suite"]] as const) if (!p[k]) p.missing.push(label);
