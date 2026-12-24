@@ -14,7 +14,7 @@ const MAX_SPAN_DAYS = 120;
 
 type Day = { date: string; price: number; minStay: number; available: boolean };
 type Room = { id: string; name: string; days: Day[] };
-type Payload = { ok: true; currency: string; audience: "public" | "agency"; agency?: string; discount?: number; bookingCode?: string; rooms: Room[]; updatedAt: string };
+type Payload = { ok: true; currency: string; audience: "public" | "agency"; agency?: string; bookingCode?: string; rooms: Room[]; updatedAt: string };
 
 function spanDays(a: string, b: string) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
 async function sha256(s: string) {
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
   if (!agency) return json(pub, 200, { "Cache-Control": "public, max-age=900" });
   const k = 1 - Number(agency.discount);
   const out: Payload = {
-    ...pub, audience: "agency", agency: agency.name, discount: Number(agency.discount), bookingCode: agency.booking_code || undefined,
+    ...pub, audience: "agency", agency: agency.name, bookingCode: agency.booking_code || undefined,
     rooms: pub.rooms.map((r) => ({ ...r, days: r.days.map((d) => ({ ...d, price: Math.round(d.price * k) })) })),
   };
   return json(out, 200, { "Cache-Control": "no-store" });

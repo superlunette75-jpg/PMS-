@@ -55,7 +55,7 @@ Dernière mise à jour : 2026-11-29, par la conversation Site web.
 
 ## 5. Contrat technique entre les deux conversations (construit le 2026-11-29, pas encore déployé)
 
-La conversation Site web a écrit la fonction (`supabase/functions/prices`) et la migration `0005_site_prices.sql` ; le site (`kasbah-la-moun/site/`) les utilise. Réponse en plus du contrat : `discount` et `bookingCode` (code promo Octorate de l'agence, facultatif).
+La conversation Site web a écrit la fonction (`supabase/functions/prices`) et la migration `0005_site_prices.sql` ; le site (`kasbah-la-moun/site/`) les utilise. Réponse en plus du contrat : `bookingCode` (code promo Octorate de l'agence, facultatif).
 
 ```
 GET  https://xysskjvpotmpekmtgzhp.supabase.co/functions/v1/prices?from=2026-12-01&to=2026-12-31
@@ -95,3 +95,4 @@ Réponse : { ok: true, currency: "EUR", audience: "public" | "agency", agency?: 
 - 2026-12-20 (site) : ordre de l'accueil revu pour vendre étape par étape : le riad, les hôtes, les suites, l'arrivée et le transfert, la table et le spa, puis les expériences et les questions. Boutons « Voir les huit suites » et « Voir les expériences » ajoutés.
 - 2026-12-20 (site) : site validé dans Google Search Console (fichier site/googlec185ffa91aba9972.html, à ne jamais supprimer), sitemap envoyé.
 - 2026-12-24 (site + PMS) : lettre d'option automatique pour les agences (texte de Nicolas). Dans `/agences/`, l'agence choisit suite et dates, donne nom, e-mail et voyageurs ; la fonction `agency` revérifie la suite (Octorate + options en cours), recalcule prix, taxe de séjour et acompte, enregistre dans `agency_options` (migration 0013) et prévient l'équipe (Telegram, notifications). Conditions modifiables dans l'appli équipe, Réglages > Agences : `agency_option_hours` (48, valeur choisie par défaut, à confirmer par le riad), `agency_deposit_pct` (30), `agency_city_tax` (30 MAD). Envoi par un script Gmail à part (bouton « Copier le script »), qui lit `agency?action=outbox` chaque minute ; tant qu'il n'est pas installé, la lettre s'affiche à l'agence et la réception l'envoie. Octorate est en lecture seule : la suite est à fermer à la main. Une agence nommée « TEST … » ne prévient personne.
+- 2026-12-24 (site) : le pourcentage de remise n'est plus montré aux agences (page, message d'accès, réponse de `prices`). Il reste visible et modifiable dans l'appli équipe seulement.

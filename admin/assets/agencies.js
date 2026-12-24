@@ -89,11 +89,11 @@
   }
 
   /* the code, shown once, with a ready-to-send message */
-  function showCode(name, code, discount) {
+  function showCode(name, code) {
     var link = agencyLink();
     var msg = [
       "Hello,", "",
-      "Here is your access to the Kasbah La Moun agency rates" + (discount != null ? " (public rate less " + pct(discount) + "%)" : "") + ".",
+      "Here is your access to the Kasbah La Moun agency rates" + ".",
       link ? "Page: " + link : "Page: the « Travel agencies » link at the bottom of our website.",
       "Agency code: " + code, "",
       "You will see the rate of each suite night by night and can send us a booking request from there.",
@@ -149,7 +149,7 @@
         f.querySelector("button").disabled = false;
         if (r.error) return LM.fail(r.error);
         var row = (r.data || [])[0]; if (!row) return LM.toast("Code non créé");
-        f.reset(); f.pct.value = 20; load(); showCode(name, row.code, p / 100);
+        f.reset(); f.pct.value = 20; load(); showCode(name, row.code);
       });
     });
     document.getElementById("agSite").addEventListener("submit", function (e) {
@@ -188,7 +188,7 @@
           if (!confirm("Remplacer le code de " + name + " ? L'ancien code ne marchera plus.")) return;
           sb.rpc("agency_new_code", { p_id: tr.getAttribute("data-ag") }).then(function (x) {
             if (x.error) return LM.fail(x.error);
-            load(); showCode(name, x.data, Number(tr.querySelector("[name=pct]").value) / 100);
+            load(); showCode(name, x.data);
           });
         });
       });

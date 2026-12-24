@@ -124,8 +124,7 @@
 
   function paintAll() {
     $("[data-agency]").textContent = state.agency;
-    var d = state.data.discount;
-    $("[data-rule]").textContent = d ? T("ag_rule", { d: Math.round(d * 100) }) : T("ag_rule2");
+    $("[data-rule]").textContent = T("ag_rule"); /* the discount itself is never shown to the agency */
     $("[data-cur]").textContent = state.data.currency;
     if (!state.ticket) {
       state.stay = K.stayFields($("[data-stay]"));
